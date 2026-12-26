@@ -29,6 +29,7 @@ const ESSAIS = {
     ok(H.P.pub.derniere, 'dernière'); H.P.commander((m, S) => m.finir(S));
     await attendre(() => T.every((A) => A.P.pub.phase === 'fin'), 'fin');
     ok(new Set(T.map((A) => JSON.stringify(A.P.pub.joueurs.map((j) => j.pts)))).size === 1, 'mêmes scores partout');
+    ok(Object.keys(H.P.pub.titres).length > 0 && new Set(T.map((A) => JSON.stringify(A.P.pub.titres))).size === 1, 'mêmes titres partout');
     ok(H.P.commander((m, S) => m.rejouer(S)), 'rejouer');
     for (const A of T.slice(1)) await A.P.quitter();
     await attendre(() => H.P.pub.joueurs.length === 1, 'les autres sont partis');
@@ -97,7 +98,7 @@ const ESSAIS = {
     await non(() => V.reseau.ecrire(c + '/salon/pub', '{}'), 'écrire la partie'); await non(() => V.reseau.ecrire(c + '/coups/' + T[2].P.moi(), 'x'), 'jouer pour un autre');
     ok(T.every((A) => !A.P.carte.imp), 'mode mot proche : rien ne révèle l\'imposteur');
     for (const x of ['{', 'null', '[]', '"a"', JSON.stringify({ r: 1, v: 'x', t: {}, d: [] }), JSON.stringify({ r: 1, vu: true, v: [[V.P.moi(), '__proto__', 'x']] })]) await V.reseau.ecrire(c + '/coups/' + V.P.moi(), x);
-    ['{', '1', '{"phase":"x"}', '{"phase":"vote","joueurs":[null,{"id":"__proto__"},{"id":"a","nom":{}}],"votables":3,"qui":4,"devine":"z"}'].forEach((x) => { try { V.P.lirePub(x); } catch (e) { ok(false, 'pub abîmée : ' + e.message); } });
+    ['{', '1', '{"phase":"x"}', '{"phase":"vote","joueurs":[null,{"id":"__proto__"},{"id":"a","nom":{}}],"votables":3,"qui":4,"devine":"z"}', '{"phase":"fin","joueurs":[],"debat":"9","titres":{"a":"<b>","__proto__":"limier"}}', '{"phase":"fin","joueurs":[],"titres":7}'].forEach((x) => { try { const q = V.P.lirePub(x); ok(!q || (JSON.stringify(q.titres) === '{}' && q.debat === 0), 'titres ou minuteur abîmés : ' + x); } catch (e) { ok(false, 'pub abîmée : ' + e.message); } });
     await jusqua(T, () => T.every((A) => A.P.pub.phase === 'resultat'), 'la partie survit à la triche'); fermer(T);
   }
 };

@@ -8,7 +8,7 @@ window.App = window.App || {};
 App.moteur = {
   MIN: 4, MAX: 12, DEUX: 7, FAMILLE_MIN: 6,
   FORMES: ['mots', 'questions', 'mime', 'histoire'], // façons de jouer : même déroulé, seule la consigne change (textes : ecrans/formes.js)
-  REGLAGES: { mode: 'sait', nb: 1, manches: 5, tours: 2, themes: null, famille: true, forme: 'surprise' }, // surprise = une façon de jouer différente à chaque manche
+  REGLAGES: { mode: 'sait', nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise' }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
 
   /* Hasard : remplacé par une suite connue dans les tests. */
   hasard() {
@@ -31,7 +31,7 @@ App.moteur = {
     const d = this.REGLAGES, un = (v, permis, sinon) => (permis.indexOf(v) >= 0 ? v : sinon);
     const connus = App.MOTS.map((t) => t.id);
     const th = Array.isArray(r.themes) ? connus.filter((id) => r.themes.indexOf(id) >= 0) : null;
-    return { mode: un(r.mode, ['sait', 'proche'], d.mode), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours),
+    return { mode: un(r.mode, ['sait', 'proche'], d.mode), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours), debat: un(r.debat, [0, 1, 2, 3], d.debat),
       themes: th && th.length < connus.length ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme) };
   },
   /* Mots de la famille : 60 au plus, 24 lettres au plus, sans doublon. */
@@ -223,7 +223,36 @@ App.moteur = {
       }
       this.joueur(S, id).pts += g[id];
     });
+    this.retenir(S, pris, devine);
     S.gains = g; S.phase = 'resultat';
+  },
+
+  /* ---------- Titres de fin : pour rire, sans effet sur les points ---------- */
+  /* À la fin de chaque manche, on retient dans j.st : n manches, b imposteur jamais démasqué, p démasqué, m mot retrouvé,
+     f imposteurs bien désignés, x votes tombés à côté, a voix reçues à tort, v voix reçues. */
+  retenir(S, pris, devine) {
+    const voix = this.voix(S, 0);
+    this.dedans(S).forEach((id) => {
+      const j = this.joueur(S, id), s = j.st = j.st || {}, plus = (k, n) => { s[k] = (s[k] || 0) + n; }, vises = S.votes[0][id] || [];
+      plus('n', 1); plus('v', voix[id] || 0);
+      if (S.imp.indexOf(id) >= 0) plus(pris.indexOf(id) < 0 ? 'b' : devine.indexOf(id) >= 0 ? 'm' : 'p', 1);
+      else { const f = vises.filter((x) => S.imp.indexOf(x) >= 0).length; plus('f', f); plus('a', voix[id] || 0); if (vises.length && !f) plus('x', 1); }
+    });
+  },
+  /* Titre : [ce qu'il compte, minimum pour l'avoir]. Du plus flatteur au plus moqueur (textes : ecrans/resultat.js). */
+  TITRES: { insoupconnable: ['b', 1], limier: ['f', 2], rattrapage: ['m', 1], coupable: ['a', 2], ouvert: ['p', 1], flair: ['x', 2], discret: ['', 0], moral: ['', 0] },
+  /* { id: titre } : un seul titre par personne. À égalité, il va à la personne qui a le moins de points. */
+  titres(S) {
+    const r = {}, l = this.presents(S).filter((j) => j.st && j.st.n), libres = () => l.filter((j) => !r[j.id]);
+    Object.keys(this.TITRES).forEach((t) => {
+      const k = this.TITRES[t][0]; if (!k) return;
+      const c = libres().filter((j) => (j.st[k] || 0) >= this.TITRES[t][1]).sort((a, b) => b.st[k] - a.st[k] || a.pts - b.pts)[0];
+      if (c) r[c.id] = t;
+    });
+    const calme = libres().filter((j) => j.st.n >= 3 && !j.st.v).sort((a, b) => a.pts - b.pts)[0]; if (calme) r[calme.id] = 'discret';
+    // La dernière place ne repart jamais les mains vides.
+    const bas = Math.min(...l.map((j) => j.pts)), haut = Math.max(...l.map((j) => j.pts)), d = libres().find((j) => j.pts === bas); if (d && bas < haut) r[d.id] = 'moral';
+    return r;
   },
 
   derniere(S) { return S.phase === 'resultat' && !S.annule && S.manche >= S.reglages.manches; },
@@ -231,15 +260,16 @@ App.moteur = {
   /* Retour au salon : mêmes joueurs, points à zéro, mots déjà joués gardés de côté. */
   rejouer(S) {
     if (S.phase !== 'fin') return false;
-    S.joueurs = S.joueurs.filter((j) => j.la); S.joueurs.forEach((j) => { j.pts = 0; });
+    S.joueurs = S.joueurs.filter((j) => j.la); S.joueurs.forEach((j) => { j.pts = 0; delete j.st; });
     S.phase = 'salon'; S.manche = 0; S.ordre = []; S.imp = []; S.mot = S.autre = S.theme = ''; S.choix = []; S.elus = []; S.gains = {}; S.annule = ''; S.votes = [{}, {}]; S.vus = []; S.devine = {}; S.candidats = [];
     return true;
   },
 
   /* ---------- Ce que tout le monde peut lire ---------- */
   vue(S) {
-    const p = { v: 1, rev: S.rev, phase: S.phase, r: S.r, manche: S.manche, manches: S.reglages.manches, tours: S.reglages.tours, mode: S.reglages.mode, forme: (S.phase === 'salon' || S.phase === 'fin' ? '' : S.forme) || S.reglages.forme || 'mots', nb: S.phase === 'salon' ? S.reglages.nb : S.imp.length,
+    const p = { v: 1, rev: S.rev, phase: S.phase, r: S.r, manche: S.manche, manches: S.reglages.manches, tours: S.reglages.tours, debat: S.reglages.debat || 0, mode: S.reglages.mode, forme: (S.phase === 'salon' || S.phase === 'fin' ? '' : S.forme) || S.reglages.forme || 'mots', nb: S.phase === 'salon' ? S.reglages.nb : S.imp.length,
       joueurs: S.joueurs.map((j) => ({ id: j.id, nom: j.nom, pts: j.pts, la: j.la })), plein: this.presents(S).length >= this.MAX };
+    if (S.phase === 'fin') p.titres = this.titres(S);
     if (S.phase === 'salon' || S.phase === 'fin') return p;
     p.ordre = S.ordre;
     if (S.phase === 'cartes') p.vus = S.vus;

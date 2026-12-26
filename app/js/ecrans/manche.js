@@ -38,7 +38,7 @@ App.ecrans.debat = function (p) {
   const P = App.partie;
   return {
     id: 'debat' + p.r, haut: App.hautManche(p),
-    corps: '<div class="titre"><h1 class="tour">Qui ment ?</h1><p class="doux">Discutez des ' + App.forme(p).debat + '. Quand tout le monde a son idée, passez au vote.</p></div>' + App.aide.rappel(p, 'debat') + App.carteHTML(true),
+    corps: '<div class="titre"><h1 class="tour">Qui ment ?</h1><p class="doux">Discutez des ' + App.forme(p).debat + '. Quand tout le monde a son idée, passez au vote.</p></div>' + App.minuteur.html(p) + App.aide.rappel(p, 'debat') + App.carteHTML(true),
     pied: App.forcer('Passer au vote', 'btn-primary') || '<p class="doux centre">' + App.ui.esc(App.vraiNom(P.hoteId())) + ' lancera le vote.</p>'
   };
 };

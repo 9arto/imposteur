@@ -18,7 +18,7 @@ App.ecrans.resultat = function (p) {
     id: 'resultat' + p.r, son: tous ? 'resultat' : 'revele', c: tous ? '' : 'suspense', haut: App.hautManche(p), // tous démasqués : les noms sont déjà connus, pas de suspense
     corps: '<div class="titre"><p class="doux">' + (n > 1 ? 'Les imposteurs étaient' : 'L\'imposteur était') + '</p><h1 class="coupable">' + noms(p.imp) + '</h1><p class="apres">' + bilan + '</p></div>'
       + '<div class="mot apres"><small>Le mot secret</small><strong>' + e(p.mot) + '</strong>' + (p.autre ? '<small>' + (n > 1 ? 'Les imposteurs avaient' : 'L\'imposteur avait') + ' : ' + e(p.autre) + '</small>' : '') + '</div>'
-      + '<ul class="gains apres" aria-label="Points de la manche">' + gains.map((id) => '<li data-k="' + e(id) + '"' + (p.gains[id] ? '' : ' class="zero"') + '><span>' + e(App.vraiNom(id)) + '</span><b>+' + p.gains[id] + '</b></li>').join('') + '</ul>' + App.aide.rappel(p, 'resultat'),
+      + '<ul class="gains apres' + (gains.length > 8 ? ' nombreux' : '') + '" aria-label="Points de la manche">' + gains.map((id) => '<li data-k="' + e(id) + '"' + (p.gains[id] ? '' : ' class="zero"') + '><span>' + e(App.vraiNom(id)) + '</span><b>+' + p.gains[id] + '</b></li>').join('') + '</ul>' + App.aide.rappel(p, 'resultat'),
     pied: App.B('ui.ouvrir', 'Scores', { a: 'scores', i: 'trophy', k: 'sc' }) + (p.derniere ? (P.hote ? App.B('resultat.fin', 'Voir le classement', { c: 'btn-primary', k: 'suite' }) : '<p class="doux centre" data-k="suite">' + hote + ' ouvrira le classement.</p>') : suite)
   };
 };
@@ -27,7 +27,9 @@ App.classement = function (p) {
   const l = p.joueurs.filter((j) => j.la || j.pts).slice().sort((a, b) => b.pts - a.pts);
   return { l: l.map((j) => ({ j, rang: 1 + l.filter((x) => x.pts > j.pts).length })), tete: l.length && l[0].pts ? l.filter((j) => j.pts === l[0].pts) : [] };
 };
-App.scoresHTML = (p) => '<ol class="score">' + App.classement(p).l.map((x) => '<li data-k="' + App.ui.esc(x.j.id) + '"' + (x.rang === 1 && x.j.pts ? ' class="premier"' : '') + '><i>' + x.rang + '</i><span>' + App.ui.esc(x.j.nom) + (x.j.la ? '' : ' (parti)') + '</span><b>' + x.j.pts + '</b></li>').join('') + '</ol>';
+/* Titres de fin : pour rire (attribués par le moteur). Courts, et les mêmes pour elle ou lui. */
+App.TITRES = { insoupconnable: 'Insoupçonnable', limier: 'Fin limier', rattrapage: 'As du rattrapage', coupable: 'Tête de coupable', ouvert: 'Livre ouvert', flair: 'Flair en panne', discret: 'Profil bas', moral: 'Moral d\'acier' };
+App.scoresHTML = (p) => '<ol class="score">' + App.classement(p).l.map((x) => '<li data-k="' + App.ui.esc(x.j.id) + '"' + (x.rang === 1 && x.j.pts ? ' class="premier"' : '') + '><i>' + x.rang + '</i><span>' + App.ui.esc(x.j.nom) + (x.j.la ? '' : ' (parti)') + '</span>' + (p.titres[x.j.id] ? '<em>' + App.TITRES[p.titres[x.j.id]] + '</em>' : '') + '<b>' + x.j.pts + '</b></li>').join('') + '</ol>';
 App.ecrans.fin = function (p) {
   const P = App.partie, t = App.classement(p).tete, e = App.ui.esc;
   return {

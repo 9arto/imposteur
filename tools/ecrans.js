@@ -1,6 +1,6 @@
 /* Joue une vraie partie dans deux téléphones affichés (organisateur + invité par le lien) et des robots,
    photographie chaque écran et contrôle : débordement, zones à toucher, textes trop petits, contraste, erreurs.
-   Lancer : node tools/ecrans.js [webkit|chromium] [petit] [sombre] [joueurs=5] [nb=2] [proche] [forme=mots|questions|mime|histoire] [dossier=...] [reel]
+   Lancer : node tools/ecrans.js [webkit|chromium] [petit] [sombre] [joueurs=5] [nb=2] [proche] [forme=mots|questions|mime|histoire] [debat=1|2|3] [dossier=...] [reel]
    reel = une seule manche contre la VRAIE base Firebase, effacée à la fin ; site = pareil, mais sur le site publié. */
 const path = require('path'), fs = require('fs');
 const { controle, lancer, normale } = require('./controle.js'), serveur = require('./serveur_essai.js'), { telephone, robot, ref } = require('../tests/telephone.js');
@@ -45,7 +45,7 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
     T = Array.from({ length: N - 2 }, () => telephone()); for (let i = 0; i < T.length; i++) await T[i].P.rejoindre(code, NOMS[i + 2]);
     await H.waitForFunction((k) => App.partie.pub.joueurs.length === k, N); await voir(H, 'salon'); await voir(I, 'salon');
     await fenetre(H, 'qr'); await clic(H, 'ui.close'); await fenetre(H, 'partie');
-    if (nb === 2) await clic(H, 'salon.nb', 2); if (a('proche')) await clic(H, 'salon.mode', 'proche'); if (forme) await clic(H, 'salon.forme', forme); await clic(H, 'salon.manches', 3); await voir(H, 'partie-changee');
+    if (nb === 2) await clic(H, 'salon.nb', 2); if (a('proche')) await clic(H, 'salon.mode', 'proche'); if (forme) await clic(H, 'salon.forme', forme); if (val('debat')) await clic(H, 'salon.debat', val('debat')); await clic(H, 'salon.manches', 3); await voir(H, 'partie-changee');
     if (forme || a('proche') || nb === 2) { await fenetre(I, 'menu'); await fenetre(I, 'regles'); await clic(I, 'aide.revoir'); await aide(I, 'ui.close'); await voir(I, 'salon-regle'); }
     await fenetre(H, 'themes'); await clic(H, 'ui.ouvrir', 'partie'); await clic(H, 'ui.ouvrir', 'famille');
     for (const m of ['Raclette de Papi', 'Médor', 'Camping des Flots']) { await H.fill('#mot', m); await clic(H, 'famille.ajouter'); } await voir(H, 'famille'); await clic(H, 'ui.close');
@@ -66,7 +66,16 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
         for (const p of [H, I]) {
           const id = await p.evaluate(() => App._ecran + (App.partie.parleur && App.partie.pub.phase === 'indices' && App.partie.parleur() === App.partie.moi() ? 'MOI' : ''));
           const g = id.replace(/[\d.]+/g, '-'), k = p.qui + g; if (!/^resultat/.test(id)) fini = false;
-          if (!vus[k]) { vus[k] = 1; if (photo || /^(devine|resultat)/.test(id)) await voir(p, g + m); }
+          if (!vus[k]) { vus[k] = 1; if (photo || /^(devine|resultat)/.test(id)) await voir(p, g + m);
+            if (/^resultat/.test(id)) { // le tirage ne donne pas toujours les prénoms les plus longs : on les essaie ici
+              const px = await p.evaluate(() => { const h = document.querySelector('.coupable'), b = document.querySelector('.titre .apres'), c = document.querySelector('.corps'); if (!h || !b) return 0; const a = [h.textContent, b.textContent], d = App.partie.pub.imp.length > 1; h.textContent = d ? 'Marie-Christine et Maximilien-Paul' : 'Marie-Christine'; b.textContent = d ? 'Vous avez accusé Jean-Baptiste et Tonton Bernard.' : 'Vous avez accusé Maximilien-Paul.'; const r = c.scrollHeight - c.clientHeight; h.textContent = a[0]; b.textContent = a[1]; return r; });
+              if (px > 1) alerte(p.qui + ' : résultat avec prénoms longs, défile de ' + px + ' px');
+            }
+            if (/^debat/.test(id) && val('debat') && m === 1) { // minuteur : il tourne, puis arrive à zéro sans lancer le vote
+              const lu = () => p.locator('.minuteur').textContent(), t1 = await lu(); await dodo(2500); if (!/^\d:\d\d$/.test(t1) || t1 === await lu()) alerte(p.qui + ' : minuteur arrêté ' + t1);
+              await p.evaluate(() => { App.minuteur.debut = Date.now() - App.partie.pub.debat * 60000 + 9900; App.render(); }); const t2 = await lu(); if (!/^0:(10|0[1-9])$/.test(t2)) alerte(p.qui + ' : dernières secondes ' + t2); await voir(p, 'minuteur-bientot'); await p.evaluate(() => { App.minuteur.debut -= 10000; }); await dodo(1500); await voir(p, 'minuteur-zero');
+              if (await lu() !== 'C\'est l\'heure de voter' || !/^debat/.test(await p.evaluate(() => App._ecran))) alerte(p.qui + ' : fin du minuteur');
+            } }
           const la = await p.evaluate(() => App._ecran + (App.partie.pub.phase === 'indices' && App.partie.parleur() === App.partie.moi() ? 'MOI' : '')); if (la !== id) continue;
           if (/^indices.*MOI/.test(id)) { const d = p.locator('[data-act="manche.dit"]:not(:disabled)'); if (await d.count()) await d.click().catch(() => {}); }
           else if (/^debat/.test(id) && p === H) await clic(H, 'manche.forcer');
@@ -79,7 +88,7 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
       }
       if (m === 1) { await fenetre(I, 'scores'); await clic(I, 'ui.close'); }
     }
-    if (!reel) { await clic(H, 'resultat.fin'); for (const p of [H, I]) { await ecran(p, '^fin'); await voir(p, 'fin'); } }
+    if (!reel) { await clic(H, 'resultat.fin'); for (const p of [H, I]) { await ecran(p, '^fin'); if (!(await p.locator('.score em').count())) alerte(p.qui + ' : aucun titre'); await voir(p, 'fin'); } }
     await fenetre(I, 'menu'); await clic(I, 'ui.ouvrir', 'quitter'); await voir(I, 'quitter'); await clic(I, 'menu.quitter'); await ecran(I, 'accueil'); await voir(I, 'accueil-retour');
   } catch (e) { alerte('ARRÊT ' + e.stack.split('\n').slice(0, 6).join(' | ')); for (const c of nav.contexts()) for (const p of c.pages()) await p.screenshot({ path: path.join(dossier, 'arret-' + p.qui + '.png') }).catch(() => {}); }
   if (reel) { // ménage : l'organisateur part en dernier et efface la partie, puis les identités d'essai sont supprimées

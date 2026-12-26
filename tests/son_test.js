@@ -27,6 +27,7 @@ ok(demandes.length >= 8, 'sons trouvés dans les écrans : ' + demandes.length);
 demandes.forEach((d) => { ok(!/carte|\bimp\b|\.mot/.test(d.replace(/'cartes'/, '')), 'son lié à la carte : ' + d); (d.match(/'(\w+)'/g) || []).forEach((n) => ok(String(vrai).includes('nom === ' + n), 'son inconnu ' + n)); });
 const carte = lire('js/ecrans/manche.js').split('Carte maintenue')[1];
 ok(carte && !/App\.son|haptic/.test(carte), 'regarder sa carte ne fait ni son ni vibration');
+ok(String(vrai).includes("nom === 'temps'") && S.TABLE.includes('temps'), 'fin du minuteur : son de table');
 // Le roulement et l'arrivée du nom à l'écran vont ensemble.
 const css = /--suspense: ([\d.]+)s/.exec(lire('css/style.css')); ok(css && +css[1] === S.SUSPENSE, 'même durée de suspense dans le son et dans l\'animation');
 console.log(fails ? fails + ' échec(s)' : 'sons : tout est bon'); process.exit(fails ? 1 : 0);

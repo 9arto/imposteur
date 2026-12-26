@@ -8,7 +8,7 @@ App.ecrans.salon = function (p) {
   const P = App.partie, M = App.moteur, la = p.joueurs.filter((j) => j.la), e = App.ui.esc, manque = M.MIN - la.length;
   if (App._ecran === 'salon' && la.length > App.salonVu) App.son.jouer('joueur');
   App.salonVu = la.length;
-  const resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', p.mode === 'proche' ? 'mot proche' : '', p.forme === 'mots' ? '' : App.FORMES[p.forme].nom.toLowerCase(), App.s(p.manches, 'manche').replace(' ', '\u00a0')].filter(Boolean).join(' · ');
+  const resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', p.mode === 'proche' ? 'mot proche' : '', p.forme === 'mots' ? '' : App.FORMES[p.forme].nom.toLowerCase(), p.debat ? 'débat\u00a0' + p.debat + '\u00a0min' : '', App.s(p.manches, 'manche').replace(' ', '\u00a0')].filter(Boolean).join(' · ');
   return {
     id: 'salon', haut: '<span>Partie ' + e(P.code) + '</span>' + App.boutonMenu(),
     corps: '<button type="button" class="invite" data-act="ui.ouvrir" data-arg="qr" data-k="qr">' + App.qrPartie() + '<span>Scanne pour jouer ou tape le code<b>' + e(P.code) + '</b></span></button>'
@@ -40,6 +40,7 @@ App.fenetres.partie = function () {
     + bloc('Nombre d\'imposteurs', App.segments('salon.nb', [[1, '1'], [2, '2']], r.nb), r.nb === 2 ? 'À partir de ' + App.moteur.DEUX + ' joueurs. Un seul en dessous.' : '')
     + bloc('Manches', App.segments('salon.manches', [[3, '3'], [5, '5'], [7, '7']], r.manches))
     + bloc('Tours de table', App.segments('salon.tours', [[1, '1'], [2, '2'], [3, '3']], r.tours))
+    + bloc('Temps de discussion', App.segments('salon.debat', [[0, 'Libre'], [1, '1 min'], [2, '2 min'], [3, '3 min']], r.debat || 0), r.debat ? 'À la fin, ton téléphone sonne. Tu lances le vote quand tu veux.' : '')
     + '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'themes', html: '<span>Thèmes : ' + (r.themes ? r.themes.length + ' sur ' + App.MOTS.length : 'tous') + '</span>' + App.icon('chevron-right') })
     + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>';
 };
@@ -62,6 +63,7 @@ App.actions['salon.forme'] = (v) => App.regler({ forme: v });
 App.actions['salon.nb'] = (v) => App.regler({ nb: +v });
 App.actions['salon.manches'] = (v) => App.regler({ manches: +v });
 App.actions['salon.tours'] = (v) => App.regler({ tours: +v });
+App.actions['salon.debat'] = (v) => App.regler({ debat: +v });
 App.actions['salon.tous'] = () => App.regler({ themes: null });
 App.actions['salon.themeFamille'] = () => App.regler({ famille: !App.partie.S.reglages.famille });
 App.actions['salon.theme'] = (id) => {

@@ -6,7 +6,7 @@
 window.App = window.App || {};
 
 App.son = {
-  TABLE: ['joueur', 'cartes', 'vote', 'revele', 'resultat', 'fin'],
+  TABLE: ['joueur', 'cartes', 'vote', 'revele', 'resultat', 'fin', 'temps'],
   SUSPENSE: 1.2, // secondes de roulement avant le nom : comme --suspense dans css/style.css
   _ctx: null,
 
@@ -60,6 +60,7 @@ App.son = {
       for (let i = 0; i < 22; i++) s(i * S.SUSPENSE / 22, .07, .16 + i * .022, 420);
       [196, 294, 392, 587].forEach((f) => n(f, S.SUSPENSE, .9, .2)); s(S.SUSPENSE, .3, .6, 3000);
     }
+    else if (nom === 'temps') { [0, .22, .44].forEach((dt) => n(784, dt, .16, .28)); n(1047, .66, .5, .28); }
     else if (nom === 'resultat') { n(392, 0, .16, .24); n(494, .12, .16, .24); n(587, .24, .4, .26); }
     else if (nom === 'fin') { [523, 659, 784].forEach((f, i) => n(f, i * .13, .2, .26)); [523, 659, 784, 1047].forEach((f) => n(f, .42, 1, .17)); }
   }

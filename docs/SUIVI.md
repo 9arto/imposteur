@@ -1,13 +1,11 @@
 # Suivi
 
-## 26/12/2026 — v0.3.0
-**Fait** : petits sons (réglage « Sons »), suspense avant le nom de l'imposteur, « À toi », carte distribuée, bulletin déposé, confettis de fin. La 0.2.0 (aide de départ, façons de jouer) a été mise en ligne le même jour.
+## 26/12/2026 — v0.4.0 (prête, NON PUBLIÉE : en ligne = 0.3.0)
+**Fait** : titres pour rire sur le classement final ; minuteur de discussion facultatif (Libre, 1, 2, 3 min) ; sur petit téléphone à 9 joueurs ou plus, l'astuce du résultat est masquée (elle débordait).
 
 **Testé sur ce Mac, avec la fausse base locale**
 - Toutes les suites `tests/*_test.js` : bonnes.
-- Parties filmées : Safari petit clair 5 joueurs, Chrome petit sombre 12 joueurs 2 imposteurs, Safari grand clair 6 joueurs questions : 0 alerte.
-- Animations photographiées image par image (6 et 12 joueurs, et « Réduire les animations ») : rien ne déborde.
-- Sons mesurés dans les deux moteurs : pas de saturation, 2 s au plus.
+- Parties filmées, 0 alerte : Safari petit clair 5, 8 et 9 joueurs, Chrome petit sombre 12 joueurs 2 imposteurs, Safari grand clair 6 joueurs questions. Résultat essayé avec les prénoms les plus longs.
 - Essais de panne A à K : 11 sur 11 dans les deux moteurs.
 
 **Testé sur la vraie base Firebase** (0.1.0) : partie complète à 5 téléphones simulés, 7 tentatives de triche refusées, organisateur absent remplacé.

@@ -17,3 +17,5 @@
 - Jamais de rechargement automatique pendant une partie.
 - Sons (`app/js/son.js`) : fabriqués par le téléphone, aucun fichier. Champ `son` renvoyé par un écran, joué une fois à son arrivée ; liste `TABLE` = organisateur seulement. `App.son.SUSPENSE` doit rester égal à `--suspense` de `style.css`.
 - Animations : transform et opacity seulement ; « Réduire les animations » montre tout immédiatement.
+- Minuteur (`app/js/ecrans/minuteur.js`) : chaque téléphone compte seul ; début gardé dans `sessionStorage` (`imposteur_debat`), donc recharger ne relance pas le compte. Son de fin chez l'organisateur seulement.
+- Titres : attribués par `titres(S)` dans `moteur.js`, publiés en phase `fin` seulement ; textes dans `App.TITRES` (`resultat.js`), valables au féminin comme au masculin.
