@@ -9,8 +9,9 @@ App.moteur = {
   MIN: 4, MAX: 12, DEUX: 7, FAMILLE_MIN: 6,
   FORMES: ['mots', 'questions', 'mime', 'histoire'], // façons de jouer : même déroulé, seule la consigne change (textes : ecrans/formes.js)
   MODES: ['sait', 'proche', 'hasard'], // ce que reçoit l'imposteur : rien, un mot proche, un mot au hasard (textes : App.IMPOSTEUR)
+  CHOIX: 12, // mots proposés à l'imposteur démasqué
   DEFIS: 24, // nombre de petits défis (textes : App.DEFIS)
-  REGLAGES: { mode: 'sait', nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise', defis: true }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
+  REGLAGES: { modes: ['sait'], nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise', defis: true }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
 
   /* Hasard : remplacé par une suite connue dans les tests. */
   hasard() {
@@ -27,13 +28,18 @@ App.moteur = {
     return { v: 1, rev: 1, phase: 'salon', manche: 0, r: 0, reglages: this.reglages(reglages), famille: this.famille(famille), joueurs: [],
       ordre: [], imp: [], mot: '', autre: '', theme: '', forme: '', sac: [], mode: '', sacMode: [], defi: null, sacDefis: [], choix: [], vus: [], t: 0, vote: 0, sieges: 0, candidats: [], votes: [{}, {}], elus: [], devine: {}, gains: {}, annule: '', joues: (joues || []).slice(-200) };
   },
+  /* Modes d'imposteur choisis (un ou plusieurs), dans l'ordre de MODES. Avant la 0.6.1 : un seul « mode », ou « surprise » pour tous. */
+  lireModes(r, sinon) {
+    const l = Array.isArray(r.modes) ? this.MODES.filter((m) => r.modes.indexOf(m) >= 0) : r.mode === 'surprise' ? this.MODES.slice() : this.MODES.filter((m) => m === r.mode);
+    return l.length ? l : [sinon || 'sait'];
+  },
   /* Réglages venus de la mémoire du téléphone : on ne garde que des valeurs permises. */
   reglages(r) {
     r = r && typeof r === 'object' ? r : {};
     const d = this.REGLAGES, un = (v, permis, sinon) => (permis.indexOf(v) >= 0 ? v : sinon);
     const connus = App.MOTS.map((t) => t.id);
     const th = Array.isArray(r.themes) ? connus.filter((id) => r.themes.indexOf(id) >= 0) : null;
-    return { mode: un(r.mode, this.MODES.concat('surprise'), d.mode), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours), debat: un(r.debat, [0, 1, 2, 3], d.debat),
+    return { modes: this.lireModes(r, d.modes[0]), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours), debat: un(r.debat, [0, 1, 2, 3], d.debat),
       themes: th && th.length < connus.length ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme), defis: r.defis !== false };
   },
   /* Mots de la famille : 60 au plus, 24 lettres au plus, sans doublon. */
@@ -124,17 +130,18 @@ App.moteur = {
     S.sac = l.slice(1);
     return l[0];
   },
-  /* Imposteur surprise : même principe, en commençant par « il le sait ». */
+  /* Plusieurs modes d'imposteur choisis : même principe, en commençant par le premier (« il le sait » s'il est choisi). */
   tirerMode(S) {
-    if (S.reglages.mode !== 'surprise') return S.reglages.mode;
-    if (!S.mode) { S.sacMode = this.melanger(this.MODES.slice(1)); return 'sait'; }
-    let l = (S.sacMode || []).filter((m) => m !== S.mode);
-    if (!l.length) l = this.melanger(this.MODES.filter((m) => m !== S.mode));
+    const tous = this.lireModes(S.reglages);
+    if (tous.length < 2) return tous[0];
+    if (tous.indexOf(S.mode) < 0) { S.sacMode = this.melanger(tous.slice(1)); return tous[0]; }
+    let l = (S.sacMode || []).filter((m) => m !== S.mode && tous.indexOf(m) >= 0);
+    if (!l.length) l = this.melanger(tous.filter((m) => m !== S.mode));
     S.sacMode = l.slice(1);
     return l[0];
   },
   /* Ce que reçoit l'imposteur dans cette manche. */
-  mode(S) { return S.reglages.mode === 'surprise' ? S.mode || 'sait' : S.reglages.mode; },
+  mode(S) { const l = this.lireModes(S.reglages); return l.indexOf(S.mode) >= 0 ? S.mode : l[0]; },
   /* Choisit un thème, puis un mot pas encore joué. */
   piocher(S) {
     const themes = App.MOTS.filter((t) => !S.reglages.themes || S.reglages.themes.indexOf(t.id) >= 0).map((t) => ({ nom: t.nom, paires: t.paires.map((p) => p.split('|')) }));
@@ -145,13 +152,15 @@ App.moteur = {
     const t = this.tirer(restants), paire = this.tirer(neuves(t)), i = Math.floor(this.hasard() * paire.length);
     S.theme = t.nom; S.mot = paire[i];
     S.autre = t.famille ? this.tirer(S.famille.filter((m) => m !== S.mot)) : paire[1 - i];
-    S.themeAutre = S.theme;
+    S.themeAutre = S.theme; const voisin = S.autre;
     if (this.mode(S) === 'hasard') { // un mot de l'appli sans rapport : toujours d'un autre thème, même si un seul est choisi
       const loin = this.tirer(App.MOTS.filter((x) => x.nom !== t.nom)); S.themeAutre = loin.nom; S.autre = this.tirer(this.tirer(loin.paires).split('|'));
     }
     S.joues = S.joues.concat([S.mot]).slice(-200);
-    const leurres = [].concat(...t.paires).filter((m) => m !== S.mot && m !== S.autre);
-    S.choix = this.melanger([S.mot].concat(this.melanger(leurres).slice(0, 5)));
+    // Dernière chance : le mot voisin d'abord (le meilleur piège), puis des mots pas encore joués (un mot déjà vu serait vite éliminé).
+    // En « mot proche », l'imposteur a eu ce voisin sur sa carte : il l'écarterait tout de suite, donc on ne le propose pas.
+    const pieges = this.mode(S) === 'proche' ? [] : [voisin], leurres = this.melanger([].concat(...t.paires).filter((m) => m !== S.mot && m !== voisin && m !== S.autre)), vu = (m) => S.joues.indexOf(m) >= 0;
+    S.choix = this.melanger([S.mot].concat(pieges, leurres.filter((m) => !vu(m)), leurres.filter(vu)).slice(0, this.CHOIX));
   },
   /* Carte d'un joueur. En modes « mot proche » et « mot au hasard » (thème de SON mot), rien ne dit à l'imposteur qui il est. */
   carte(S, id) {
@@ -298,10 +307,10 @@ App.moteur = {
 
   /* ---------- Ce que tout le monde peut lire ---------- */
   vue(S) {
-    const p = { v: 1, rev: S.rev, phase: S.phase, r: S.r, manche: S.manche, manches: S.reglages.manches, tours: S.reglages.tours, debat: S.reglages.debat || 0, mode: S.phase === 'salon' || S.phase === 'fin' ? S.reglages.mode : this.mode(S), forme: (S.phase === 'salon' || S.phase === 'fin' ? '' : S.forme) || S.reglages.forme || 'mots', nb: S.phase === 'salon' ? S.reglages.nb : S.imp.length,
+    const p = { v: 1, rev: S.rev, phase: S.phase, r: S.r, manche: S.manche, manches: S.reglages.manches, tours: S.reglages.tours, debat: S.reglages.debat || 0, mode: S.phase === 'salon' || S.phase === 'fin' ? this.lireModes(S.reglages)[0] : this.mode(S), forme: (S.phase === 'salon' || S.phase === 'fin' ? '' : S.forme) || S.reglages.forme || 'mots', nb: S.phase === 'salon' ? S.reglages.nb : S.imp.length,
       joueurs: S.joueurs.map((j) => ({ id: j.id, nom: j.nom, pts: j.pts, la: j.la })), plein: this.presents(S).length >= this.MAX };
     // Ce que l'organisateur a choisi, pour la fenêtre « Cette partie » de chaque téléphone (rien de secret ; th = nombre de thèmes, 0 = tous).
-    p.reg = { mode: S.reglages.mode, forme: S.reglages.forme || 'mots', defis: !!S.reglages.defis, th: S.reglages.themes ? S.reglages.themes.length : 0 };
+    p.reg = { modes: this.lireModes(S.reglages), forme: S.reglages.forme || 'mots', defis: !!S.reglages.defis, th: S.reglages.themes ? S.reglages.themes.length : 0 };
     if (S.phase === 'fin') p.titres = this.titres(S);
     if (S.phase === 'salon' || S.phase === 'fin') return p;
     p.ordre = S.ordre;

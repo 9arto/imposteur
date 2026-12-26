@@ -136,14 +136,14 @@ App.partie = {
     const n = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0), ids = (l) => (Array.isArray(l) ? l.filter((x) => this.bonId(x)).slice(0, 40) : []);
     const nombres = (o) => { const r = {}; Object.keys(o && typeof o === 'object' ? o : {}).forEach((k) => { if (this.bonId(k)) r[k] = n(o[k]); }); return r; };
     const s = (v) => String(typeof v === 'string' ? v : '').slice(0, 40);
-    const q = { phase: p.phase, mode: App.moteur.MODES.concat('surprise').indexOf(p.mode) >= 0 ? p.mode : 'sait', forme: App.moteur.FORMES.concat('surprise').indexOf(p.forme) >= 0 ? p.forme : 'mots', plein: p.plein === true, derniere: p.derniere === true, debat: [1, 2, 3].indexOf(p.debat) >= 0 ? p.debat : 0, titres: {}, annule: s(p.annule), mot: s(p.mot), autre: s(p.autre), devine: {}, qui: {}, qui2: p.qui2 && typeof p.qui2 === 'object' ? {} : null };
+    const q = { phase: p.phase, mode: App.moteur.MODES.indexOf(p.mode) >= 0 ? p.mode : 'sait', forme: App.moteur.FORMES.concat('surprise').indexOf(p.forme) >= 0 ? p.forme : 'mots', plein: p.plein === true, derniere: p.derniere === true, debat: [1, 2, 3].indexOf(p.debat) >= 0 ? p.debat : 0, titres: {}, annule: s(p.annule), mot: s(p.mot), autre: s(p.autre), devine: {}, qui: {}, qui2: p.qui2 && typeof p.qui2 === 'object' ? {} : null };
     ['rev', 'r', 'manche', 'manches', 'tours', 'nb', 't', 'vote', 'sieges'].forEach((k) => { q[k] = n(p[k]); });
     ['ordre', 'vus', 'votables', 'ont', 'elus', 'pris', 'imp'].forEach((k) => { q[k] = ids(p[k]); });
     const f = p.defi; q.defi = f && this.bonId(f.id) && Number.isInteger(f.n) && f.n >= 0 && f.n < App.moteur.DEFIS ? { id: f.id, n: f.n } : null;
     const g = p.reg, M = App.moteur; // absent si l'organisateur a une ancienne version
-    q.reg = g && typeof g === 'object' ? { mode: M.MODES.indexOf(g.mode) >= 0 || g.mode === 'surprise' ? g.mode : q.mode, forme: M.FORMES.indexOf(g.forme) >= 0 || g.forme === 'surprise' ? g.forme : q.forme, defis: g.defis === true, th: Math.max(0, Math.min(99, n(g.th))) } : null;
+    q.reg = g && typeof g === 'object' ? { modes: M.lireModes(g, q.mode), forme: M.FORMES.indexOf(g.forme) >= 0 || g.forme === 'surprise' ? g.forme : q.forme, defis: g.defis === true, th: Math.max(0, Math.min(99, n(g.th))) } : null;
     q.gains = nombres(p.gains); q.voix = nombres(p.voix); q.voix2 = p.voix2 ? nombres(p.voix2) : null;
-    q.choix = (Array.isArray(p.choix) ? p.choix : []).slice(0, 8).map(s);
+    q.choix = (Array.isArray(p.choix) ? p.choix : []).slice(0, App.moteur.CHOIX).map(s);
     Object.keys(p.devine || {}).forEach((k) => { if (this.bonId(k)) q.devine[k] = s(p.devine[k]); });
     Object.keys(p.titres || {}).forEach((k) => { if (this.bonId(k) && Object.keys(App.moteur.TITRES).indexOf(p.titres[k]) >= 0) q.titres[k] = p.titres[k]; });
     ['qui', 'qui2'].forEach((c) => { if (q[c]) Object.keys(p[c] || {}).forEach((k) => { if (this.bonId(k)) q[c][k] = ids(p[c][k]); }); });

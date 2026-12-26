@@ -8,7 +8,7 @@ App.ecrans.salon = function (p) {
   const P = App.partie, M = App.moteur, la = p.joueurs.filter((j) => j.la), e = App.ui.esc, manque = M.MIN - la.length;
   if (App._ecran === 'salon' && la.length > App.salonVu) App.son.jouer('joueur');
   App.salonVu = la.length;
-  const resume = [p.nb === 2 ? '2 imposteurs' + (p.mode === 'surprise' ? ' surprise' : '') + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur' + (p.mode === 'surprise' ? ' surprise' : ''), p.mode === 'proche' ? 'mot proche' : p.mode === 'hasard' ? 'mot au hasard' : '', p.forme === 'mots' ? '' : App.FORMES[p.forme].nom.toLowerCase(), p.debat ? 'débat\u00a0' + p.debat + '\u00a0min' : '', App.s(p.manches, 'manche').replace(' ', '\u00a0')].filter(Boolean).join(' · ');
+  const modes = App.modes(p), resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', modes.length > 1 ? modes.length + '\u00a0modes' : modes[0] === 'proche' ? 'mot proche' : modes[0] === 'hasard' ? 'mot au hasard' : '', p.forme === 'mots' ? '' : App.FORMES[p.forme].nom.toLowerCase(), p.debat ? 'débat\u00a0' + p.debat + '\u00a0min' : '', App.s(p.manches, 'manche').replace(' ', '\u00a0')].filter(Boolean).join(' · ');
   return {
     id: 'salon', haut: '<span>Partie ' + e(P.code) + '</span>' + App.boutonInfo() + App.boutonMenu(),
     corps: '<button type="button" class="invite" data-act="ui.ouvrir" data-arg="qr" data-k="qr">' + App.qrPartie() + '<span>Scanne pour jouer ou tape le code<b>' + e(P.code) + '</b></span></button>'
@@ -33,10 +33,11 @@ App.fenetres.qr = () => (App.partie.etat === 'joue' ? App.tete('Rejoindre la par
 App.segments = (act, valeurs, choisi) => '<div class="segmented">' + valeurs.map((v) => App.B(act, v[1], { c: '', a: v[0], p: String(v[0]) === String(choisi) })).join('') + '</div>';
 App.fenetres.partie = function () {
   const P = App.partie; if (!P.hote || !P.pub || P.pub.phase !== 'salon') return '';
-  const r = P.S.reglages, forme = r.forme || 'mots', puces = (act, l, noms, choisi) => '<div class="puces">' + l.map((x) => App.B(act, noms[x].nom, { c: 'puce', a: x, p: x === choisi, i: x === choisi ? 'check' : '' })).join('') + '</div>', bloc = (t, corps, note) => '<div class="reglage"><h3>' + t + '</h3>' + corps + (note ? '<p>' + note + '</p>' : '') + '</div>';
+  const r = P.S.reglages, modes = App.moteur.lireModes(r), forme = r.forme || 'mots', puces = (act, l, noms, choisi) => '<div class="puces">' + l.map((x) => App.B(act, noms[x].nom, { c: 'puce', a: x, p: x === choisi, i: x === choisi ? 'check' : '' })).join('') + '</div>', bloc = (t, corps, note) => '<div class="reglage"><h3>' + t + '</h3>' + corps + (note ? '<p>' + note + '</p>' : '') + '</div>';
   return App.tete('Réglages de la partie')
     + bloc('Façon de jouer', puces('salon.forme', ['surprise'].concat(App.moteur.FORMES), App.FORMES, forme), App.FORMES[forme].note)
-    + bloc('L\'imposteur', puces('salon.mode', ['surprise'].concat(App.moteur.MODES), App.IMPOSTEUR, r.mode), App.IMPOSTEUR[r.mode].note)
+    + bloc('L\'imposteur', '<div class="puces">' + App.moteur.MODES.map((x) => { const oui = modes.indexOf(x) >= 0; return App.B('salon.mode', App.IMPOSTEUR[x].nom, { c: 'puce', a: x, p: oui, i: oui ? 'check' : 'plus' }); }).join('') + '</div>',
+      modes.length > 1 ? 'Ça change à chaque manche. Le mode est annoncé avec les cartes.' : App.IMPOSTEUR[modes[0]].note + ' Tu peux choisir plusieurs modes.')
     + bloc('Nombre d\'imposteurs', App.segments('salon.nb', [[1, '1'], [2, '2']], r.nb), r.nb === 2 ? 'À partir de ' + App.moteur.DEUX + ' joueurs. Un seul en dessous.' : '')
     + bloc('Manches', App.segments('salon.manches', [[3, '3'], [5, '5'], [7, '7']], r.manches))
     + bloc('Tours de table', App.segments('salon.tours', [[1, '1'], [2, '2'], [3, '3']], r.tours))
@@ -59,7 +60,11 @@ App.regler = function (change) {
   P.commander((m, S) => { if (S.phase !== 'salon') return false; S.reglages = m.reglages(Object.assign({}, S.reglages, change)); return true; });
   App.db.data.reglages = Object.assign({}, App.db.data.reglages, P.S.reglages); App.db.save();
 };
-App.actions['salon.mode'] = (v) => App.regler({ mode: v });
+App.actions['salon.mode'] = (v) => { // plusieurs à la fois, jamais aucun
+  const l = App.moteur.lireModes(App.partie.S.reglages), reste = l.filter((x) => x !== v);
+  if (!reste.length) return App.ui.toast('Garde au moins un mode');
+  App.regler({ modes: reste.length < l.length ? reste : l.concat(v) });
+};
 App.actions['salon.forme'] = (v) => App.regler({ forme: v });
 App.actions['salon.nb'] = (v) => App.regler({ nb: +v });
 App.actions['salon.manches'] = (v) => App.regler({ manches: +v });

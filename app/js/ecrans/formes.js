@@ -48,9 +48,10 @@ App.FORMES = {
 App.IMPOSTEUR = {
   sait: { nom: 'Il le sait', note: 'Il connaît le thème, pas le mot. Il doit bluffer.' },
   proche: { nom: 'Mot proche', note: 'Il reçoit un mot voisin, sans savoir que c\'est lui.' },
-  hasard: { nom: 'Au hasard', note: 'Il reçoit un mot sans aucun rapport. À lui de vite comprendre et d\'improviser.' },
-  surprise: { nom: 'Surprise', note: 'Ça change à chaque manche : il le sait, ou il reçoit un mot proche ou au hasard. C\'est annoncé avec les cartes.' }
+  hasard: { nom: 'Au hasard', note: 'Il reçoit un mot sans aucun rapport. À lui de vite comprendre et d\'improviser.' }
 };
+/* Modes d'imposteur choisis pour la partie (un seul connu si l'organisateur a une ancienne version). */
+App.modes = (p) => (p.reg ? p.reg.modes : [p.mode]);
 /* Petits défis : courts, sans matériel, faisables à tout âge, jamais gênants. Leur nombre est dans App.moteur.DEFIS. */
 App.DEFIS = [
   'Parle en chantant jusqu\'à la prochaine manche.', 'Parle comme un robot jusqu\'à la prochaine manche.', 'Chuchote jusqu\'à la prochaine manche.', 'Parle comme un pirate jusqu\'à la prochaine manche.',

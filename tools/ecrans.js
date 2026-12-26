@@ -45,7 +45,8 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
     T = Array.from({ length: N - 2 }, () => telephone()); for (let i = 0; i < T.length; i++) await T[i].P.rejoindre(code, NOMS[i + 2]);
     await H.waitForFunction((k) => App.partie.pub.joueurs.length === k, N); await voir(H, 'salon'); await voir(I, 'salon');
     await fenetre(H, 'qr'); await clic(H, 'ui.close'); await fenetre(H, 'partie');
-    if (nb === 2) await clic(H, 'salon.nb', 2); if (a('proche')) await clic(H, 'salon.mode', 'proche'); if (a('hasard')) await clic(H, 'salon.mode', 'hasard'); if (a('imprevu')) await clic(H, 'salon.mode', 'surprise'); if (forme) await clic(H, 'salon.forme', forme); if (val('debat')) await clic(H, 'salon.debat', val('debat')); await clic(H, 'salon.manches', 3); await voir(H, 'partie-changee');
+    if (nb === 2) await clic(H, 'salon.nb', 2); for (const x of a('imprevu') ? ['proche', 'hasard'] : a('proche') ? ['proche', 'sait'] : a('hasard') ? ['hasard', 'sait'] : ['sait']) await clic(H, 'salon.mode', x); // imprevu = les trois modes ; sinon un seul
+    { const veut = a('imprevu') ? 'sait,proche,hasard' : a('proche') ? 'proche' : a('hasard') ? 'hasard' : 'sait', lu = await H.evaluate(() => App.partie.S.reglages.modes.join() + '|' + [...document.querySelectorAll('#fenetre [data-act="salon.mode"][aria-pressed="true"]')].map((b) => b.dataset.arg).join() + '|' + App.db.data.reglages.modes); if (lu !== [veut, veut, veut].join('|')) alerte('modes choisis : ' + lu); } if (forme) await clic(H, 'salon.forme', forme); if (val('debat')) await clic(H, 'salon.debat', val('debat')); await clic(H, 'salon.manches', 3); await voir(H, 'partie-changee');
     if (forme || a('proche') || a('hasard') || a('imprevu') || nb === 2) { await fenetre(I, 'choisies'); await clic(I, 'ui.close'); await fenetre(I, 'menu'); await fenetre(I, 'regles'); await clic(I, 'aide.revoir'); await aide(I, 'ui.close'); await voir(I, 'salon-regle'); }
     await fenetre(H, 'themes'); await clic(H, 'ui.ouvrir', 'partie'); await clic(H, 'ui.ouvrir', 'famille');
     for (const m of ['Raclette de Papi', 'Médor', 'Camping des Flots']) { await H.fill('#mot', m); await clic(H, 'famille.ajouter'); } await voir(H, 'famille'); await clic(H, 'ui.close');
@@ -96,6 +97,12 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
         await clic(p, 'ui.close');
       }
       if (m === 1) { await fenetre(I, 'scores'); await clic(I, 'ui.close'); }
+      if (m === 1) for (const p of [H, I]) { // dernière chance : le tirage la montre rarement ici, et jamais avec les 12 mots les plus longs
+        await p.evaluate(() => { const P = App.partie, vrai = App.render, d = P.mien.d, l = App.MOTS.flatMap((t) => t.paires).flatMap((x) => x.split('|')); P.mien.d = null;
+          const e = App.ecrans.devine(Object.assign({}, P.pub, { phase: 'devine', pris: [P.moi()], ont: [], choix: [...new Set(l)].sort((x, y) => y.length - x.length).slice(0, App.moteur.CHOIX) })); P.mien.d = d;
+          document.getElementById('main').replaceChildren(App._modele('<div class="haut">' + e.haut + '</div><div class="corps ' + e.c + '">' + e.corps + '</div><div class="pied">' + e.pied + '</div>')); App.render = () => {}; App._remettre = () => { App.render = vrai; App._ecran = ''; vrai(); }; });
+        const n = await p.locator('.choisir').count(); if (n !== 12) alerte(p.qui + ' : dernière chance avec ' + n + ' mots'); await voir(p, 'derniere-chance-longue'); await p.evaluate(() => App._remettre());
+      }
     }
     if (!reel) { await clic(H, 'resultat.fin'); for (const p of [H, I]) { await ecran(p, '^fin'); if (!(await p.locator('.score em').count())) alerte(p.qui + ' : aucun titre'); await voir(p, 'fin'); } }
     await fenetre(I, 'menu'); await clic(I, 'ui.ouvrir', 'quitter'); await voir(I, 'quitter'); await clic(I, 'menu.quitter'); await ecran(I, 'accueil'); await voir(I, 'accueil-retour');
