@@ -35,10 +35,10 @@ App.partie = {
   },
 
   /* ---------- Créer, rejoindre, revenir ---------- */
-  async creer(nom, reglages, famille, joues) {
+  async creer(nom, reglages, famille, joues, soiree) {
     await App.reseau.jeton();
     await this._quitterAncienne();
-    const S = App.moteur.nouvelle(reglages, famille, joues), moi = this.moi(), H = App.reseau.HEURE;
+    const S = App.moteur.nouvelle(reglages, famille, joues, this.soireeEnCours(soiree)), moi = this.moi(), H = App.reseau.HEURE;
     App.moteur.synchro(S, { [moi]: nom });
     for (let i = 0; ; i++) {
       this.code = Array.from({ length: 5 }, () => App.moteur.tirer(this.LETTRES.split(''))).join('');
@@ -129,6 +129,16 @@ App.partie = {
     }
     this.onChange();
   },
+  /* Scores de la soirée, venus d'un autre téléphone ou de la mémoire de celui-ci : null s'il n'y en a pas de valables. */
+  lireSoiree(s) {
+    if (!s || typeof s !== 'object' || !Array.isArray(s.j)) return null;
+    const n = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0), vus = {};
+    const j = s.j.filter((x) => x && this.bonId(x.id) && !vus['j' + x.id] && (vus['j' + x.id] = 1)).slice(0, App.moteur.SOIREE)
+      .map((x) => ({ id: x.id, nom: this.bonNom(x.nom) || 'Joueur', pts: n(x.pts), v: Math.max(0, n(x.v)) }));
+    return n(s.n) > 0 && j.length ? { n: n(s.n), le: n(s.le), j } : null;
+  },
+  /* Nouveau code, même soirée : on continue si la dernière partie date de moins de 8 heures. */
+  soireeEnCours(s) { s = this.lireSoiree(s); const age = s ? Date.now() - s.le : -1; return age >= 0 && age < 28800000 ? s : null; },
   /* Vérifie ce que l'organisateur publie avant de l'afficher (données venues d'un autre téléphone). */
   lirePub(t) {
     let p; try { p = JSON.parse(t); } catch (e) { return null; }
@@ -150,6 +160,7 @@ App.partie = {
     Object.keys(p.titres || {}).forEach((k) => { if (this.bonId(k) && Object.keys(App.moteur.TITRES).indexOf(p.titres[k]) >= 0) q.titres[k] = p.titres[k]; });
     ['qui', 'qui2'].forEach((c) => { if (q[c]) Object.keys(p[c] || {}).forEach((k) => { if (this.bonId(k)) q[c][k] = ids(p[c][k]); }); });
     q.joueurs = p.joueurs.slice(0, 40).filter((j) => j && this.bonId(j.id)).map((j) => ({ id: j.id, nom: this.bonNom(j.nom) || 'Joueur', pts: n(j.pts), la: j.la !== false }));
+    q.soiree = this.lireSoiree(p.soiree);
     return q;
   },
   _pubRecue(p) {

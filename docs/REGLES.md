@@ -9,6 +9,7 @@
 - **Rien à l'écran ne doit trahir l'imposteur** : textes, idées, sons et animations identiques pour tous.
 - Vote appuyé (option, coupé au départ) : sur le premier vote, +1 si juste, −1 sinon. Le score total peut descendre sous zéro.
 - Complice (option, coupé au départ) : à partir de 6 joueurs, 9 avec deux imposteurs. Il a le mot, sait qui est l'imposteur et l'aide ; l'imposteur ne sait pas qui l'aide. 2 points si au moins un imposteur échappe au vote, 1 si tous sont pris mais que le mot est retrouvé, 0 sinon. Tous savent qu'il existe, son nom n'apparaît qu'au résultat.
+- Scores de la soirée (`S.soiree`) : somme des points et des victoires de chaque partie terminée ou arrêtée après au moins une manche. Égalité en tête : une victoire chacun. Les personnes parties y restent. Seul l'organisateur peut remettre à zéro.
 - Petits défis (`App.DEFIS`, `formes.js`) : au résultat, pour l'imposteur battu ou quelqu'un sans point ; jamais à la dernière manche.
 - 624 mots tout public en 24 thèmes (`app/js/jeu/mots.js`). « Les mots » : « En famille » (départ), « Entre amis » (marques, réseaux, séries, jeux vidéo, souvenirs 90-2000, soirées, boulot, plus stars et télé) ou « Tous » ; thèmes au détail possibles + mots de la famille ajoutés dans l'appli.
 

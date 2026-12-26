@@ -33,11 +33,11 @@ App.fenetres.menu = function () {
   const P = App.partie, p = P.pub; if (P.etat !== 'joue' || !p) return '';
   const l = (nom, texte, icone, c) => App.B('ui.ouvrir', '', { c: 'ligne' + (c || ''), a: nom, html: App.icon(icone) + '<span>' + texte + '</span>' });
   return App.tete('Partie ' + P.code) + '<div class="groupe">'
-    + (p.phase === 'salon' ? '' : l('scores', 'Scores', 'trophy') + l('qr', 'Faire entrer quelqu\'un', 'users')) + l('regles', 'Règles du jeu', 'book-open') + l('appli', 'Réglages', 'sliders-horizontal')
+    + (p.phase === 'salon' ? (p.soiree ? l('soiree', 'Scores de la soirée', 'trophy') : '') : l('scores', 'Scores', 'trophy') + l('qr', 'Faire entrer quelqu\'un', 'users')) + l('regles', 'Règles du jeu', 'book-open') + l('appli', 'Réglages', 'sliders-horizontal')
     + (P.hote && p.joueurs.some((j) => j.la && j.id !== P.moi()) ? l('retirer', 'Retirer un joueur', 'x') : '')
     + (P.hote && p.phase !== 'salon' && p.phase !== 'fin' ? l('terminer', 'Terminer maintenant', 'flag') : '') + l('quitter', 'Quitter la partie', 'log-out', ' danger') + '</div>';
 };
-App.fenetres.scores = () => (App.partie.pub ? App.tete('Scores') + App.scoresHTML(App.partie.pub) : '');
+App.fenetres.scores = () => (App.partie.pub ? App.tete('Scores') + App.scoresHTML(App.partie.pub) + (App.partie.pub.soiree ? App.B('ui.ouvrir', 'Scores de la soirée', { a: 'soiree', i: 'trophy' }) : '') : '');
 App.fenetres.quitter = function () {
   const P = App.partie; if (P.etat !== 'joue') return '';
   const seul = P.hote && P.pub && P.pub.joueurs.filter((j) => j.la).length < 2;

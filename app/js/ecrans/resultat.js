@@ -42,13 +42,23 @@ App.classement = function (p) {
 /* Titres de fin : pour rire (attribués par le moteur). Courts, et les mêmes pour elle ou lui. */
 App.TITRES = { insoupconnable: 'Insoupçonnable', limier: 'Fin limier', rattrapage: 'As du rattrapage', coupable: 'Tête de coupable', ouvert: 'Livre ouvert', flair: 'Flair en panne', discret: 'Profil bas', moral: 'Moral d\'acier' };
 App.scoresHTML = (p) => '<ol class="score">' + App.classement(p).l.map((x) => '<li data-k="' + App.ui.esc(x.j.id) + '"' + (x.rang === 1 && x.j.pts > 0 ? ' class="premier"' : '') + '><i>' + x.rang + '</i><span>' + App.ui.esc(x.j.nom) + (x.j.la ? '' : ' (parti)') + '</span>' + (p.titres[x.j.id] ? '<em>' + App.TITRES[p.titres[x.j.id]] + '</em>' : '') + '<b>' + App.points(x.j.pts) + '</b></li>').join('') + '</ol>';
+/* Scores de la soirée : toutes les parties terminées, personnes parties comprises. */
+App.fenetres.soiree = function () {
+  const P = App.partie, p = P.etat === 'joue' && P.pub; if (!p || !p.soiree) return '';
+  const e = App.ui.esc, l = p.soiree.j.slice().sort((a, b) => b.pts - a.pts || b.v - a.v);
+  return App.tete('Scores de la soirée') + '<p class="doux petit">' + App.s(p.soiree.n, 'partie') + (p.soiree.n > 1 ? ' terminées.' : ' terminée.') + (p.phase === 'salon' || p.phase === 'fin' ? '' : ' Celle en cours s\'ajoutera à la fin.') + '</p>'
+    + '<ol class="score">' + l.map((x) => { const rang = 1 + l.filter((y) => y.pts > x.pts).length; return '<li data-k="' + e(x.id) + '"' + (rang === 1 && x.pts > 0 ? ' class="premier"' : '') + '><i>' + rang + '</i><span>' + e(x.nom) + '</span>' + (x.v ? '<em>' + App.s(x.v, 'victoire') + '</em>' : '') + '<b>' + App.points(x.pts) + '</b></li>'; }).join('') + '</ol>'
+    + (P.hote ? App.B('ui.ouvrir', 'Remettre à zéro', { a: 'soireeZero' }) : '');
+};
+App.fenetres.soireeZero = () => (App.partie.hote && App.partie.pub && App.partie.pub.soiree ? App.tete('Remettre à zéro ?', 'soiree') + '<p class="doux">Les scores de la soirée seront effacés pour tout le monde. La partie en cours n\'est pas touchée.</p>' + App.B('resultat.soireeZero', 'Effacer les scores', { c: 'btn-primary' }) + App.B('ui.close', 'Annuler') : '');
+App.actions['resultat.soireeZero'] = () => { App.fermer(); App.db.data.soiree = null; App.db.save(); App.partie.commander((m, S) => m.oublierSoiree(S)); };
 App.ecrans.fin = function (p) {
   const P = App.partie, t = App.classement(p).tete, e = App.ui.esc;
   return {
-    id: 'fin', son: 'fin', haut: '<span>Fin de la partie</span><div class="confettis" aria-hidden="true">' + '<i></i>'.repeat(18) + '</div>' + App.boutonMenu(),
+    id: 'fin', son: 'fin', c: p.joueurs.length > 9 && p.soiree && p.soiree.n > 1 ? 'serre' : '', haut: '<span>Fin de la partie</span><div class="confettis" aria-hidden="true">' + '<i></i>'.repeat(18) + '</div>' + App.boutonMenu(),
     corps: (p.joueurs.length > 9 ? '' : '<div class="trophee" aria-hidden="true">' + App.icon('trophy') + '<i></i><i></i><i></i><i></i><i></i><i></i></div>')
       + '<h1 class="centre">' + (!t.length ? 'Aucun point marqué' : t.length > 3 ? 'Égalité en tête' : t.length > 1 ? 'Égalité : ' + e(App.liste(t.map((j) => j.nom))) : 'Victoire de ' + e(t[0].nom)) + '</h1>' + App.scoresHTML(p),
-    pied: P.hote ? App.B('resultat.rejouer', 'Nouvelle partie', { c: 'btn-primary' }) : '<p class="doux centre">' + e(App.vraiNom(P.hoteId())) + ' peut relancer une partie.</p>'
+    pied: (p.soiree && p.soiree.n > 1 ? App.B('ui.ouvrir', 'Scores de la soirée', { a: 'soiree', i: 'trophy', k: 'soi' }) : '') + (P.hote ? App.B('resultat.rejouer', 'Nouvelle partie', { c: 'btn-primary' }) : '<p class="doux centre">' + e(App.vraiNom(P.hoteId())) + ' peut relancer une partie.</p>')
   };
 };
 App.actions['resultat.suite'] = () => App.partie.commander((m, S) => m.manche(S));

@@ -130,6 +130,7 @@ input.code::placeholder { letter-spacing: normal; text-transform: none; }
 .score em { flex: none; font-style: normal; font-weight: 400; font-size: 15px; color: var(--text-2); }
 /* Minuteur de la discussion */
 .minuteur { margin: 0; text-align: center; font-size: 30px; line-height: 1.2; font-weight: 700; font-variant-numeric: tabular-nums; } .minuteur.bientot { color: var(--rouge-txt); }
+.serre .score li { min-height: 32px; }
 .score li.premier { font-weight: 700; } .score li.premier i { color: var(--rouge-txt); }
 .trophee { position: relative; width: 76px; height: 76px; margin: 0 auto; border-radius: 50%; background: var(--vert); color: var(--vert-ink); display: grid; place-items: center; } .trophee .ico { width: 36px; height: 36px; }
 .entre .trophee { animation: reveler var(--d3) .1s var(--ease) backwards; }

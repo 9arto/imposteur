@@ -30,10 +30,19 @@ const ESSAIS = {
     await attendre(() => T.every((A) => A.P.pub.phase === 'fin'), 'fin');
     ok(new Set(T.map((A) => JSON.stringify(A.P.pub.joueurs.map((j) => j.pts)))).size === 1, 'mêmes scores partout');
     ok(Object.keys(H.P.pub.titres).length > 0 && new Set(T.map((A) => JSON.stringify(A.P.pub.titres))).size === 1, 'mêmes titres partout');
+    ok(T.every((A) => A.P.pub.soiree && A.P.pub.soiree.n === 1) && new Set(T.map((A) => JSON.stringify(A.P.pub.soiree))).size === 1, 'mêmes scores de la soirée partout');
     ok(H.P.commander((m, S) => m.rejouer(S)), 'rejouer');
+    await attendre(() => T.every((A) => A.P.pub.phase === 'salon' && A.P.pub.soiree), 'la soirée reste au salon');
+    const P = H.P, s = P.S.soiree, h = 3600000;
+    ok(P.soireeEnCours(s).n === 1 && P.soireeEnCours(Object.assign({}, s, { le: Date.now() - 7 * h })) && !P.soireeEnCours(Object.assign({}, s, { le: Date.now() - 9 * h })) && !P.soireeEnCours(Object.assign({}, s, { le: Date.now() + h })), 'même soirée : moins de 8 heures');
+    ok([null, 3, 'x', [], {}, { n: 1 }, { n: 0, j: s.j }, { n: 1, j: [null, 4, { id: '__proto__', pts: 1 }, { id: 'a/b' }] }].every((x) => P.lireSoiree(x) === null), 'soirée abîmée : ignorée');
+    const sale = P.lireSoiree({ n: 2, j: [{ id: 'a', nom: '<b>' + 'x'.repeat(50), pts: '9', v: -4 }, { id: 'a', nom: 'double' }].concat(Array.from({ length: 99 }, (_, i) => ({ id: 'b' + i, pts: 1 / 0 }))) });
+    ok(sale.j.length === 40 && sale.j[0].nom.length === 16 && sale.j[0].pts === 0 && sale.j[0].v === 0 && sale.j[1].id === 'b0' && sale.j[1].pts === 0, 'soirée piégée : nettoyée');
     for (const A of T.slice(1)) await A.P.quitter();
     await attendre(() => H.P.pub.joueurs.length === 1, 'les autres sont partis');
-    const code = H.P.code; await H.P.quitter(); ok(!E.base || !E.base.parties || !E.base.parties[code], 'partie effacée quand le dernier part'); fermer(T);
+    ok(H.P.pub.soiree.j.length === 7, 'les personnes parties restent dans la soirée');
+    const code = H.P.code, garde = JSON.parse(JSON.stringify(H.P.S.soiree)); await H.P.quitter(); ok(!E.base || !E.base.parties || !E.base.parties[code], 'partie effacée quand le dernier part');
+    await H.P.creer('Joueur 0', {}, [], [], garde); ok(H.P.code !== code && H.P.pub.soiree.n === 1 && H.P.pub.soiree.j.length === 7, 'nouveau code, même soirée'); await H.P.quitter(); fermer(T);
   },
   async coupures() {
     const T = await table(5, { manches: 3, tours: 1 }), H = T[0]; manche(H);
@@ -56,7 +65,7 @@ const ESSAIS = {
     await jusqua(T, () => T.every((A) => A.P.pub.phase === 'resultat'), 'suite après rechargement'); fermer(T);
   },
   async reprise() {
-    const T = await table(5, { manches: 3, tours: 2 }), H = T[0]; manche(H);
+    const T = await table(5, { manches: 3, tours: 2 }), H = T[0]; H.P.S.soiree = { n: 3, le: Date.now(), j: [{ id: H.P.moi(), nom: 'Joueur 0', pts: 7, v: 2 }] }; manche(H);
     await jusqua(T, () => T.every((A) => A.P.pub.phase === 'indices' && A.P.pub.t > 1), 'indices');
     const mot = H.P.S.mot, points = H.P.pub.t;
     let refus = false; await T[1].P.reprendre().catch((e) => { refus = e.type === 'refus'; }); ok(refus, 'reprise refusée si l\'organisateur est là');
@@ -65,7 +74,7 @@ const ESSAIS = {
     E.decalage += 46000; const r = await Promise.allSettled([T[1].P.reprendre(), T[2].P.reprendre()]);
     ok(r.filter((x) => x.status === 'fulfilled').length === 1, 'deux reprises en même temps : une seule passe');
     await attendre(() => T.slice(1).filter((A) => A.P.hote).length === 1, 'nouvel organisateur');
-    const N = T.slice(1).find((A) => A.P.hote); ok(N.P.S.mot === mot && N.P.pub.t >= points, 'même manche, même mot');
+    const N = T.slice(1).find((A) => A.P.hote); ok(N.P.S.mot === mot && N.P.pub.t >= points, 'même manche, même mot'); ok(N.P.S.soiree && N.P.S.soiree.n === 3 && N.P.pub.soiree.j[0].pts === 7, 'scores de la soirée repris');
     H.tel.couper(false); H.P.reveil();
     await attendre(() => !H.P.hote && H.P.pub, 'l\'ancien redevient joueur');
     await jusqua(T, () => T.every((A) => A.P.pub && A.P.pub.phase === 'resultat'), 'fin de manche', 25000);

@@ -171,6 +171,22 @@ const fixe = (n, reg, imp) => { graine(7); const S = partie(n, reg); versVote(S)
   M.rejouer(S); ok(S.joueurs.every((j) => !j.st), 'nouvelle partie : titres remis à zéro');
   T.joueurs.forEach((j) => { delete j.st; }); delete T.reglages.debat; M.finir(T); ok(JSON.stringify(M.vue(T).titres) === '{}' && M.vue(T).debat === 0, 'partie commencée avec la version d\'avant');
   const U = partie(4); U.phase = 'resultat'; M.finir(U); ok(JSON.stringify(M.vue(U).titres) === '{}', 'partie arrêtée avant la première manche');
+  ok(!U.soiree && !('soiree' in M.vue(U)), 'soirée : une partie sans manche finie ne compte pas');
+}
+
+// 5 ter. Scores de la soirée : chaque partie comptée une seule fois, départs, égalités, remise à zéro.
+{
+  const S = partie(5), finie = (pts) => { S.phase = 'resultat'; S.joueurs.forEach((j, i) => { if (pts[i] == null) return; j.pts = pts[i]; j.st = { n: 1 }; }); ok(M.finir(S), 'fin'); }, de = (id) => S.soiree.j.find((x) => x.id === id);
+  finie([3, 5, 5, 0, -1]); ok(!M.finir(S) && S.soiree.n === 1, 'comptée une seule fois');
+  ok(de('j1').v === 1 && de('j2').v === 1 && de('j0').v === 0 && de('j4').pts === -1, 'égalité : deux victoires ; total négatif gardé');
+  M.rejouer(S); ok(S.joueurs.every((j) => j.pts === 0) && S.soiree.n === 1 && M.vue(S).soiree.j.length === 5, 'nouvelle partie : la soirée reste');
+  const l = {}; ['j0', 'j2', 'j3', 'j4', 'j9'].forEach((id) => { l[id] = id === 'j0' ? 'Zoé' : id; }); M.synchro(S, l); // j1 part, j9 arrive, j0 change de prénom
+  finie([1, 0, 4, 2, 1]); ok(S.soiree.n === 2 && S.soiree.j.length === 6 && de('j1').pts === 5 && de('j0').pts === 4 && de('j0').nom === 'Zoé', 'parti gardé, nouveau ajouté, prénom à jour');
+  ok(S.soiree.j.reduce((t, x) => t + x.pts, 0) === 12 + 8, 'total des points juste');
+  M.rejouer(S); finie([0, 0, 0, 0, 0]); ok(S.soiree.j.reduce((t, x) => t + x.v, 0) === 3, 'aucun point : pas de victoire');
+  for (let i = 0; i < 60; i++) S.soiree.j.push({ id: 'x' + i, nom: 'x', pts: 9, v: 0 }); S.soiree.j = S.soiree.j.slice(0, 40); M.rejouer(S); M.synchro(S, Object.assign({ neuf: 'Neuf' }, l)); finie([1, 1, 1, 1, 1, 1]);
+  ok(S.soiree.j.length === 40 && de('neuf') && de('j0'), 'quarante noms au plus, les présents gardés');
+  const pts = S.joueurs.map((j) => j.pts).join(); ok(M.oublierSoiree(S) && !M.oublierSoiree(S) && !M.vue(S).soiree && S.joueurs.map((j) => j.pts).join() === pts, 'remise à zéro sans toucher la partie');
 }
 
 // 6. Départs, retours, doubles appuis.

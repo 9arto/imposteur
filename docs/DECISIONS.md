@@ -22,3 +22,4 @@
 - **26/12/2026 — Dernière chance à 12 mots proches** (Jérémy : l'imposteur trouvait trop facilement). Limite connue : en « mot proche », son propre mot le met sur la piste.
 - **26/12/2026 — Vote appuyé et complice en options, coupés au départ** (demande de Jérémy) : une règle de plus à expliquer, donc jamais imposée. Complice à partir de 6 joueurs (9 avec deux imposteurs) : en dessous, trop peu d'innocents pour gagner.
 - **26/12/2026 — Thèmes « Entre amis »** (Jérémy : parties entre trentenaires). « En famille » reste le départ, pour que mamie ne tombe pas sur un mot inconnu.
+- **27/12/2026 — Scores de la soirée** (demande de Jérémy) : dans une fenêtre à part, pour ne pas charger l'écran de fin à 12 joueurs. Gardés aussi sur le téléphone de l'organisateur, pour survivre à un nouveau code ; oubliés après 8 heures, pour ne pas mélanger deux soirées.

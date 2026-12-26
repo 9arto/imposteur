@@ -18,6 +18,7 @@ App.db = {
     d.aide = d.aide && typeof d.aide === 'object' && !Array.isArray(d.aide) ? Object.assign({}, d.aide) : {}; // aide de départ et rappels déjà vus (voir ecrans/aide.js)
     d.aide.vu = d.aide.vu === true; d.aide.manche = typeof d.aide.manche === 'string' ? d.aide.manche : ''; d.aide.formes = mots(d.aide.formes);
     d.sons = d.sons !== false;                                         // sons du jeu : oui, sauf si la personne les a coupés
+    d.soiree = d.soiree && typeof d.soiree === 'object' && !Array.isArray(d.soiree) ? d.soiree : null; // scores de la soirée (organisateur), vérifiés par partie.js
     d.schemaVersion = App.db.SCHEMA;
     return d;
   },

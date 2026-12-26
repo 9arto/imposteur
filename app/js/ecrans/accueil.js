@@ -61,7 +61,7 @@ App.actions['accueil.valider'] = async () => {
   App.db.data.nom = nom; App.db.save();
   s.erreur = ''; s.occupe = true; App.render();
   try {
-    if (s.creer) await P.creer(nom, App.db.data.reglages, App.db.data.famille, App.db.data.joues);
+    if (s.creer) await P.creer(nom, App.db.data.reglages, App.db.data.famille, App.db.data.joues, App.db.data.soiree);
     else await P.rejoindre(s.code, nom);
     App.page = 'accueil'; s.code = '';
   } catch (e) { s.erreur = App.erreur(e); }

@@ -25,9 +25,9 @@ App.moteur = {
     return l;
   },
 
-  nouvelle(reglages, famille, joues) {
+  nouvelle(reglages, famille, joues, soiree) {
     return { v: 1, rev: 1, phase: 'salon', manche: 0, r: 0, reglages: this.reglages(reglages), famille: this.famille(famille), joueurs: [],
-      ordre: [], imp: [], mot: '', autre: '', theme: '', forme: '', sac: [], mode: '', sacMode: [], defi: null, sacDefis: [], choix: [], vus: [], t: 0, vote: 0, sieges: 0, candidats: [], votes: [{}, {}], surs: {}, complice: '', elus: [], devine: {}, gains: {}, annule: '', joues: (joues || []).slice(-200) };
+      ordre: [], imp: [], mot: '', autre: '', theme: '', forme: '', sac: [], mode: '', sacMode: [], defi: null, sacDefis: [], choix: [], vus: [], t: 0, vote: 0, sieges: 0, candidats: [], votes: [{}, {}], surs: {}, complice: '', elus: [], devine: {}, gains: {}, annule: '', joues: (joues || []).slice(-200), soiree: soiree || null };
   },
   /* Modes d'imposteur choisis (un ou plusieurs), dans l'ordre de MODES. Avant la 0.6.1 : un seul « mode », ou « surprise » pour tous. */
   /* Thèmes d'un groupe : famille (de 7 à 90 ans), amis (les trentenaires), tous. */
@@ -314,8 +314,25 @@ App.moteur = {
   },
 
   derniere(S) { return S.phase === 'resultat' && !S.annule && S.manche >= S.reglages.manches; },
-  finir(S) { if (S.phase === 'salon' || S.phase === 'fin') return false; S.phase = 'fin'; return true; },
-  /* Retour au salon : mêmes joueurs, points à zéro, mots déjà joués gardés de côté. */
+  finir(S) { if (S.phase === 'salon' || S.phase === 'fin') return false; S.phase = 'fin'; this.cumuler(S); return true; },
+  /* Scores de la soirée : { n parties, le (heure de la dernière), j: [{ id, nom, pts, v victoires }] }. Rangés à part des joueurs :
+     les personnes parties y restent. Une partie arrêtée avant la fin de sa première manche ne compte pas. */
+  SOIREE: 40, // noms gardés au plus
+  cumuler(S) {
+    const l = S.joueurs.filter((j) => j.st && j.st.n); if (!l.length) return;
+    const s = S.soiree = S.soiree || { n: 0, j: [] }, haut = Math.max(...l.map((j) => j.pts));
+    s.n++; s.le = Date.now();
+    l.forEach((j) => {
+      let x = s.j.find((y) => y.id === j.id);
+      if (!x) {
+        if (s.j.length >= this.SOIREE) { const bas = s.j.filter((y) => !this.joueur(S, y.id)).sort((a, b) => a.pts - b.pts)[0]; if (!bas) return; s.j.splice(s.j.indexOf(bas), 1); }
+        x = { id: j.id, nom: '', pts: 0, v: 0 }; s.j.push(x);
+      }
+      x.nom = j.nom; x.pts += j.pts; if (haut > 0 && j.pts === haut) x.v++;
+    });
+  },
+  oublierSoiree(S) { if (!S.soiree) return false; S.soiree = null; return true; },
+  /* Retour au salon : mêmes joueurs, points à zéro ; mots déjà joués et scores de la soirée gardés. */
   rejouer(S) {
     if (S.phase !== 'fin') return false;
     S.joueurs = S.joueurs.filter((j) => j.la); S.joueurs.forEach((j) => { j.pts = 0; delete j.st; delete j.defis; });
@@ -331,6 +348,7 @@ App.moteur = {
     // Ce que l'organisateur a choisi, pour la fenêtre « Cette partie » de chaque téléphone (rien de secret ; th = nombre de thèmes, 0 = tous).
     p.reg = { modes: this.lireModes(S.reglages), forme: S.reglages.forme || 'mots', defis: !!S.reglages.defis, th: S.reglages.themes ? S.reglages.themes.length : 0,
       pour: this.groupe(S.reglages.themes), appui: !!S.reglages.appui, complice: !!S.reglages.complice };
+    if (S.soiree) p.soiree = { n: S.soiree.n, j: S.soiree.j };
     if (S.phase === 'fin') p.titres = this.titres(S);
     if (S.phase === 'salon' || S.phase === 'fin') return p;
     p.ordre = S.ordre; p.compl = !!S.complice; // il y en a un : tout le monde le sait, personne ne sait qui

@@ -107,7 +107,17 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
         const n = await p.locator('.choisir').count(); if (n !== 12) alerte(p.qui + ' : dernière chance avec ' + n + ' mots'); await voir(p, 'derniere-chance-longue'); await p.evaluate(() => App._remettre());
       }
     }
-    if (!reel) { await clic(H, 'resultat.fin'); for (const p of [H, I]) { await ecran(p, '^fin'); if (!(await p.locator('.score em').count())) alerte(p.qui + ' : aucun titre'); await voir(p, 'fin'); } }
+    if (!reel) { await clic(H, 'resultat.fin'); for (const p of [H, I]) { await ecran(p, '^fin'); if (!(await p.locator('.score em').count())) alerte(p.qui + ' : aucun titre'); await voir(p, 'fin'); }
+      // Scores de la soirée : rien de plus après une seule partie ; après la deuxième, tout doit tenir avec les pires cas (3 chiffres, victoires, personne partie)
+      const bouton = (p) => p.locator('.pied [data-arg="soiree"]').count(), attendus = await H.evaluate(() => App.partie.S.joueurs.length);
+      for (const p of [H, I]) if (await bouton(p)) alerte(p.qui + ' : soirée affichée après une seule partie');
+      await clic(H, 'resultat.rejouer');
+      for (const p of [H, I]) { await ecran(p, '^salon'); await fenetre(p, 'menu'); await clic(p, 'ui.ouvrir', 'soiree'); const k = await p.locator('.score li').count(); if (k !== attendus) alerte(p.qui + ' : soirée à ' + k + ' noms'); await voir(p, 'soiree-salon'); await clic(p, 'ui.close'); }
+      await H.evaluate(() => { const P = App.partie; P.commander((m, S) => m.manche(S)); P.commander((m, S) => { S.joueurs.forEach((j, i) => { j.pts = i % 3 ? i : 11; j.st = { n: 1, b: 1 }; }); S.soiree.j.forEach((x, i) => { x.v += 11; x.pts += i === 2 ? -140 : 120; }); S.soiree.n = 14; S.soiree.j.push({ id: 'parti', nom: 'Maximilien-Paul', pts: 131, v: 12 }); return m.finir(S); }); });
+      for (const p of [H, I]) { await ecran(p, '^fin'); await p.waitForSelector('.pied [data-arg="soiree"]', { timeout: 5000 }).catch(() => alerte(p.qui + ' : bouton de la soirée absent')); await dodo(900); await voir(p, 'fin-2'); await clic(p, 'ui.ouvrir', 'soiree'); await voir(p, 'soiree'); const c = await p.evaluate(() => [...document.querySelectorAll('#fenetre .score span')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent).join()); if (c) alerte(p.qui + ' : prénoms coupés dans la soirée : ' + c); if (p === I && await p.locator('[data-arg="soireeZero"]').count()) alerte('invité : peut remettre à zéro'); await clic(p, 'ui.close'); }
+      await clic(H, 'ui.ouvrir', 'soiree'); await clic(H, 'ui.ouvrir', 'soireeZero'); await voir(H, 'soiree-zero'); await clic(H, 'resultat.soireeZero'); await I.waitForFunction(() => !App.partie.pub.soiree, null, { timeout: 5000 }).catch(() => alerte('invité : soirée pas effacée')); await dodo(300);
+      if (await bouton(H) || await H.evaluate(() => App.db.data.soiree || JSON.parse(localStorage.getItem('imposteur_data')).soiree)) alerte('soirée pas remise à zéro');
+    }
     await fenetre(I, 'menu'); await clic(I, 'ui.ouvrir', 'quitter'); await voir(I, 'quitter'); await clic(I, 'menu.quitter'); await ecran(I, 'accueil'); await voir(I, 'accueil-retour');
   } catch (e) { alerte('ARRÊT ' + e.stack.split('\n').slice(0, 6).join(' | ')); for (const c of nav.contexts()) for (const p of c.pages()) await p.screenshot({ path: path.join(dossier, 'arret-' + p.qui + '.png') }).catch(() => {}); }
   if (reel) { // ménage : l'organisateur part en dernier et efface la partie, puis les identités d'essai sont supprimées
