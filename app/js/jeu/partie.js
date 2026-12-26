@@ -136,7 +136,7 @@ App.partie = {
     const n = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0), ids = (l) => (Array.isArray(l) ? l.filter((x) => this.bonId(x)).slice(0, 40) : []);
     const nombres = (o) => { const r = {}; Object.keys(o && typeof o === 'object' ? o : {}).forEach((k) => { if (this.bonId(k)) r[k] = n(o[k]); }); return r; };
     const s = (v) => String(typeof v === 'string' ? v : '').slice(0, 40);
-    const q = { phase: p.phase, mode: p.mode === 'proche' ? 'proche' : 'sait', forme: App.moteur.FORMES.concat('surprise').indexOf(p.forme) >= 0 ? p.forme : 'mots', plein: p.plein === true, derniere: p.derniere === true, debat: [1, 2, 3].indexOf(p.debat) >= 0 ? p.debat : 0, titres: {}, annule: s(p.annule), mot: s(p.mot), autre: s(p.autre), devine: {}, qui: {} };
+    const q = { phase: p.phase, mode: p.mode === 'proche' || p.mode === 'hasard' ? p.mode : 'sait', forme: App.moteur.FORMES.concat('surprise').indexOf(p.forme) >= 0 ? p.forme : 'mots', plein: p.plein === true, derniere: p.derniere === true, debat: [1, 2, 3].indexOf(p.debat) >= 0 ? p.debat : 0, titres: {}, annule: s(p.annule), mot: s(p.mot), autre: s(p.autre), devine: {}, qui: {} };
     ['rev', 'r', 'manche', 'manches', 'tours', 'nb', 't', 'vote', 'sieges'].forEach((k) => { q[k] = n(p[k]); });
     ['ordre', 'vus', 'votables', 'ont', 'elus', 'pris', 'imp'].forEach((k) => { q[k] = ids(p[k]); });
     q.gains = nombres(p.gains); q.voix = nombres(p.voix); q.voix2 = p.voix2 ? nombres(p.voix2) : null;

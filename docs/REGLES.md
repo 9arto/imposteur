@@ -1,7 +1,7 @@
 # Règles
 
 ## Le jeu
-- 1 imposteur, ou 2 possibles à partir de 7 joueurs. Au choix : il sait qu'il est imposteur, ou il a un mot proche sans le savoir.
+- 1 imposteur, ou 2 possibles à partir de 7 joueurs. Au choix : il sait qu'il est imposteur, ou il a un mot proche sans le savoir, ou un mot au hasard (d'un autre thème) sans le savoir. Sa carte porte alors le thème de son propre mot.
 - Déroulé : carte (appui maintenu) → à chacun son tour, selon la façon de jouer → discussion → vote secret → révélation. Un imposteur démasqué peut encore gagner en devinant le mot. Points cumulés sur les manches.
 - Façons de jouer (`app/js/ecrans/formes.js`, tous les textes) : un mot, questions, mime, histoire. « Surprise » (réglage de départ) commence par un mot, puis change à chaque manche, jamais deux fois de suite la même. Même moteur pour toutes.
 - Esprit : jeu d'ambiance, vivant, drôle, pas pénible. Manches courtes, consignes d'une ligne.

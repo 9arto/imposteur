@@ -52,6 +52,13 @@ for (let s = 1; s < 200; s++) {
   else ok(c.every((x) => Object.keys(x).join() === 'r,mot,theme') && c.filter((x) => x.mot === S.autre).length === 2 && S.autre !== S.mot, 'cartes « proche »');
   ok(S.choix.length === 6 && S.choix.indexOf(S.mot) >= 0 && S.choix.indexOf(S.autre) < 0 && new Set(S.choix).size === 6, '6 propositions');
 }
+// 3 bis. « Mot au hasard » : mot d'un autre thème ; le thème de la carte suit SON mot, même quand un seul thème est choisi.
+for (let s = 1; s < 300; s++) {
+  graine(s); const S = partie(8, { nb: 1 + s % 2, mode: 'hasard', themes: s % 3 ? null : ['noel'] }); M.manche(S);
+  const c = ids(8).map((id) => M.carte(S, id)), de = (m) => App.MOTS.find((t) => t.paires.some((p) => p.split('|').indexOf(m) >= 0)).nom;
+  ok(c.every((x) => Object.keys(x).join() === 'r,mot,theme' && de(x.mot) === x.theme) && c.filter((x) => x.mot === S.autre).length === 1 + s % 2 && de(S.autre) !== de(S.mot), 'cartes « hasard »');
+  ok(S.choix.length === 6 && S.choix.indexOf(S.autre) < 0 && M.vue(S).autre === undefined && JSON.stringify(M.vue(S)).indexOf(S.themeAutre) < 0, '« hasard » : rien de publié pendant la manche');
+}
 ok(partie(6, { nb: 2 }).reglages.nb === 2 && (() => { const S = partie(6, { nb: 2 }); M.manche(S); return S.imp.length === 1; })(), '2 imposteurs seulement à partir de 7');
 
 // 4. Le secret : ce que tout le monde lit ne dépend ni du mot ni de l'imposteur.
@@ -133,7 +140,7 @@ const fixe = (n, reg, imp) => { graine(7); const S = partie(n, reg); versVote(S)
 const joues = {}; let donnes = 0; const parTitre = {}; let premiers = 0, manches = 0;
 const debut = Number(process.argv[2]) || 1, combien = Number(process.argv[3]) || 150;
 for (let s = debut; s < debut + combien; s++) {
-  graine(s * 7919); const n = 4 + Math.floor(M.hasard() * 9), S = partie(n, { nb: 1 + s % 2, mode: s % 3 ? 'sait' : 'proche', manches: [3, 5, 7][s % 3], tours: 1 + s % 3 });
+  graine(s * 7919); const n = 4 + Math.floor(M.hasard() * 9), S = partie(n, { nb: 1 + s % 2, mode: ['proche', 'sait', 'hasard'][s % 3], manches: [3, 5, 7][s % 3], tours: 1 + s % 3 });
   let pas = 0; const present = new Set(ids(n));
   while (S.phase !== 'fin' && ++pas < 20000) {
     if (pas > 2500 && S.phase !== 'salon' && S.phase !== 'resultat' && force(S)) continue; // des joueurs trop lents : l'organisateur avance

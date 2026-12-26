@@ -8,7 +8,7 @@ App.ecrans.salon = function (p) {
   const P = App.partie, M = App.moteur, la = p.joueurs.filter((j) => j.la), e = App.ui.esc, manque = M.MIN - la.length;
   if (App._ecran === 'salon' && la.length > App.salonVu) App.son.jouer('joueur');
   App.salonVu = la.length;
-  const resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', p.mode === 'proche' ? 'mot proche' : '', p.forme === 'mots' ? '' : App.FORMES[p.forme].nom.toLowerCase(), p.debat ? 'débat\u00a0' + p.debat + '\u00a0min' : '', App.s(p.manches, 'manche').replace(' ', '\u00a0')].filter(Boolean).join(' · ');
+  const resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', p.mode === 'proche' ? 'mot proche' : p.mode === 'hasard' ? 'mot au hasard' : '', p.forme === 'mots' ? '' : App.FORMES[p.forme].nom.toLowerCase(), p.debat ? 'débat\u00a0' + p.debat + '\u00a0min' : '', App.s(p.manches, 'manche').replace(' ', '\u00a0')].filter(Boolean).join(' · ');
   return {
     id: 'salon', haut: '<span>Partie ' + e(P.code) + '</span>' + App.boutonMenu(),
     corps: '<button type="button" class="invite" data-act="ui.ouvrir" data-arg="qr" data-k="qr">' + App.qrPartie() + '<span>Scanne pour jouer ou tape le code<b>' + e(P.code) + '</b></span></button>'
@@ -36,7 +36,7 @@ App.fenetres.partie = function () {
   const r = P.S.reglages, forme = r.forme || 'mots', bloc = (t, corps, note) => '<div class="reglage"><h3>' + t + '</h3>' + corps + (note ? '<p>' + note + '</p>' : '') + '</div>';
   return App.tete('Réglages de la partie')
     + bloc('Façon de jouer', '<div class="puces">' + ['surprise'].concat(App.moteur.FORMES).map((f) => App.B('salon.forme', App.FORMES[f].nom, { c: 'puce', a: f, p: f === forme, i: f === forme ? 'check' : '' })).join('') + '</div>', App.FORMES[forme].note)
-    + bloc('L\'imposteur', App.segments('salon.mode', [['sait', 'Il le sait'], ['proche', 'Mot proche']], r.mode), r.mode === 'sait' ? 'Il connaît le thème, pas le mot. Il doit bluffer.' : 'Il reçoit un mot voisin, sans savoir que c\'est lui.')
+    + bloc('L\'imposteur', App.segments('salon.mode', [['sait', 'Il le sait'], ['proche', 'Mot proche'], ['hasard', 'Au hasard']], r.mode), r.mode === 'sait' ? 'Il connaît le thème, pas le mot. Il doit bluffer.' : r.mode === 'hasard' ? 'Il reçoit un mot sans aucun rapport. À lui de vite comprendre et d\'improviser.' : 'Il reçoit un mot voisin, sans savoir que c\'est lui.')
     + bloc('Nombre d\'imposteurs', App.segments('salon.nb', [[1, '1'], [2, '2']], r.nb), r.nb === 2 ? 'À partir de ' + App.moteur.DEUX + ' joueurs. Un seul en dessous.' : '')
     + bloc('Manches', App.segments('salon.manches', [[3, '3'], [5, '5'], [7, '7']], r.manches))
     + bloc('Tours de table', App.segments('salon.tours', [[1, '1'], [2, '2'], [3, '3']], r.tours))

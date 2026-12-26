@@ -1,5 +1,13 @@
 # Suivi
 
+## 26/12/2026 — v0.5.0 (prête sur le Mac, NON PUBLIÉE ; en ligne = 0.4.0)
+**Fait** : troisième réglage pour l'imposteur, « Au hasard » (un mot d'un tout autre thème, sans être prévenu).
+
+**Testé sur ce Mac, avec la fausse base locale**
+- Toutes les suites `tests/*_test.js` : bonnes.
+- Parties filmées en « Au hasard », 0 alerte : Safari petit clair 6 joueurs, Chrome petit sombre 12 joueurs 2 imposteurs.
+- Essais de panne A à K : 11 sur 11 dans les deux moteurs.
+
 ## 26/12/2026 — v0.4.0 (publiée)
 **Fait** : titres pour rire sur le classement final ; minuteur de discussion facultatif (Libre, 1, 2, 3 min) ; sur petit téléphone à 9 joueurs ou plus, l'astuce du résultat est masquée (elle débordait).
 

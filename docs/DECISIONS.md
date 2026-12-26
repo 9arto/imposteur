@@ -14,3 +14,4 @@
 - **26/12/2026 — 1,2 s de suspense avant le nom de l'imposteur** : assez pour l'ambiance, trop court pour lasser après dix manches. Pas de décor qui bouge en permanence.
 - **26/12/2026 — Titres de fin de partie** (accord de Jérémy) : pour rire, jamais méchants, un par personne au plus, chacun donné une seule fois ; la dernière place en a toujours un. Affichés seulement à la fin, ils ne révèlent rien pendant le jeu.
 - **26/12/2026 — Minuteur de discussion éteint au départ** (accord de Jérémy) : à zéro il prévient, il ne lance jamais le vote, pour ne pas couper un bon débat.
+- **26/12/2026 — Imposteur « Au hasard »** (demande de Jérémy) : mot pris dans un autre thème, avec le thème de ce mot sur la carte (afficher le vrai thème le préviendrait tout de suite). Les autres réglages ne changent pas.

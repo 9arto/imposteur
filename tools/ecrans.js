@@ -1,12 +1,12 @@
 /* Joue une vraie partie dans deux téléphones affichés (organisateur + invité par le lien) et des robots,
    photographie chaque écran et contrôle : débordement, zones à toucher, textes trop petits, contraste, erreurs.
-   Lancer : node tools/ecrans.js [webkit|chromium] [petit] [sombre] [joueurs=5] [nb=2] [proche] [forme=mots|questions|mime|histoire] [debat=1|2|3] [dossier=...] [reel]
+   Lancer : node tools/ecrans.js [webkit|chromium] [petit] [sombre] [joueurs=5] [nb=2] [proche|hasard] [forme=mots|questions|mime|histoire] [debat=1|2|3] [dossier=...] [reel]
    reel = une seule manche contre la VRAIE base Firebase, effacée à la fin ; site = pareil, mais sur le site publié. */
 const path = require('path'), fs = require('fs');
 const { controle, lancer, normale } = require('./controle.js'), serveur = require('./serveur_essai.js'), { telephone, robot, ref } = require('../tests/telephone.js');
 const A = process.argv.slice(2), a = (n) => A.includes(n), val = (n, d) => { const x = A.find((y) => y.startsWith(n + '=')); return x ? x.slice(n.length + 1) : d; };
 const forme = val('forme', ''), moteur = a('chromium') ? 'chromium' : 'webkit', N = +val('joueurs', 5), nb = +val('nb', 1), petit = a('petit'), theme = a('sombre') ? 'dark' : 'light', site = a('site'), reel = ref.reel = a('reel') || site;
-const nom = [moteur, petit ? 'petit' : 'grand', a('sombre') ? 'sombre' : 'clair', N, nb].concat(a('proche') ? 'proche' : [], forme || []).join('-');
+const nom = [moteur, petit ? 'petit' : 'grand', a('sombre') ? 'sombre' : 'clair', N, nb].concat(a('proche') ? 'proche' : a('hasard') ? 'hasard' : [], forme || []).join('-');
 const dossier = path.join(val('dossier', path.join(require('os').tmpdir(), 'imposteur-ecrans')), nom);
 const NOMS = ['Jérémy', 'Marie-Christine', 'Papi', 'Mamie Jo', 'Léa', 'Tonton Bernard', 'Zoé', 'Jean-Baptiste', 'Hugo', 'Tata Françoise', 'Inès', 'Maximilien-Paul'];
 const alertes = [], dodo = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -45,13 +45,13 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
     T = Array.from({ length: N - 2 }, () => telephone()); for (let i = 0; i < T.length; i++) await T[i].P.rejoindre(code, NOMS[i + 2]);
     await H.waitForFunction((k) => App.partie.pub.joueurs.length === k, N); await voir(H, 'salon'); await voir(I, 'salon');
     await fenetre(H, 'qr'); await clic(H, 'ui.close'); await fenetre(H, 'partie');
-    if (nb === 2) await clic(H, 'salon.nb', 2); if (a('proche')) await clic(H, 'salon.mode', 'proche'); if (forme) await clic(H, 'salon.forme', forme); if (val('debat')) await clic(H, 'salon.debat', val('debat')); await clic(H, 'salon.manches', 3); await voir(H, 'partie-changee');
-    if (forme || a('proche') || nb === 2) { await fenetre(I, 'menu'); await fenetre(I, 'regles'); await clic(I, 'aide.revoir'); await aide(I, 'ui.close'); await voir(I, 'salon-regle'); }
+    if (nb === 2) await clic(H, 'salon.nb', 2); if (a('proche')) await clic(H, 'salon.mode', 'proche'); if (a('hasard')) await clic(H, 'salon.mode', 'hasard'); if (forme) await clic(H, 'salon.forme', forme); if (val('debat')) await clic(H, 'salon.debat', val('debat')); await clic(H, 'salon.manches', 3); await voir(H, 'partie-changee');
+    if (forme || a('proche') || a('hasard') || nb === 2) { await fenetre(I, 'menu'); await fenetre(I, 'regles'); await clic(I, 'aide.revoir'); await aide(I, 'ui.close'); await voir(I, 'salon-regle'); }
     await fenetre(H, 'themes'); await clic(H, 'ui.ouvrir', 'partie'); await clic(H, 'ui.ouvrir', 'famille');
     for (const m of ['Raclette de Papi', 'Médor', 'Camping des Flots']) { await H.fill('#mot', m); await clic(H, 'famille.ajouter'); } await voir(H, 'famille'); await clic(H, 'ui.close');
     await fenetre(H, 'menu'); await fenetre(H, 'retirer'); await clic(H, 'ui.ouvrir', 'menu'); await fenetre(H, 'quitter'); await clic(H, 'ui.close');
     for (let m = 1; m <= (reel ? 1 : 3); m++) {
-      const photo = m === 1 || !forme || (m === 2 && a('proche'));
+      const photo = m === 1 || !forme || (m === 2 && (a('proche') || a('hasard')));
       await clic(H, m === 1 ? 'salon.commencer' : 'resultat.suite');
       for (const p of [H, I]) {
         await ecran(p, '^cartes' + m + '$'); if (photo) await voir(p, 'cartes');

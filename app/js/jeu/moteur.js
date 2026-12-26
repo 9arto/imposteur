@@ -31,7 +31,7 @@ App.moteur = {
     const d = this.REGLAGES, un = (v, permis, sinon) => (permis.indexOf(v) >= 0 ? v : sinon);
     const connus = App.MOTS.map((t) => t.id);
     const th = Array.isArray(r.themes) ? connus.filter((id) => r.themes.indexOf(id) >= 0) : null;
-    return { mode: un(r.mode, ['sait', 'proche'], d.mode), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours), debat: un(r.debat, [0, 1, 2, 3], d.debat),
+    return { mode: un(r.mode, ['sait', 'proche', 'hasard'], d.mode), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours), debat: un(r.debat, [0, 1, 2, 3], d.debat),
       themes: th && th.length < connus.length ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme) };
   },
   /* Mots de la famille : 60 au plus, 24 lettres au plus, sans doublon. */
@@ -131,16 +131,20 @@ App.moteur = {
     const t = this.tirer(restants), paire = this.tirer(neuves(t)), i = Math.floor(this.hasard() * paire.length);
     S.theme = t.nom; S.mot = paire[i];
     S.autre = t.famille ? this.tirer(S.famille.filter((m) => m !== S.mot)) : paire[1 - i];
+    S.themeAutre = S.theme;
+    if (S.reglages.mode === 'hasard') { // un mot de l'appli sans rapport : toujours d'un autre thème, même si un seul est choisi
+      const loin = this.tirer(App.MOTS.filter((x) => x.nom !== t.nom)); S.themeAutre = loin.nom; S.autre = this.tirer(this.tirer(loin.paires).split('|'));
+    }
     S.joues = S.joues.concat([S.mot]).slice(-200);
     const leurres = [].concat(...t.paires).filter((m) => m !== S.mot && m !== S.autre);
     S.choix = this.melanger([S.mot].concat(this.melanger(leurres).slice(0, 5)));
   },
-  /* Carte d'un joueur. En mode « mot proche », rien ne dit à l'imposteur qui il est. */
+  /* Carte d'un joueur. En modes « mot proche » et « mot au hasard » (thème de SON mot), rien ne dit à l'imposteur qui il est. */
   carte(S, id) {
     if (S.ordre.indexOf(id) < 0) return null;
     const imp = S.imp.indexOf(id) >= 0;
     if (imp && S.reglages.mode === 'sait') return { r: S.r, imp: true, theme: S.theme };
-    return { r: S.r, mot: imp ? S.autre : S.mot, theme: S.theme };
+    return { r: S.r, mot: imp ? S.autre : S.mot, theme: imp ? S.themeAutre || S.theme : S.theme };
   },
   /* À qui de donner un indice (les absents sont sautés). */
   parleur(S) { return S.phase === 'indices' ? S.ordre[S.t % S.ordre.length] : null; },
@@ -261,7 +265,7 @@ App.moteur = {
   rejouer(S) {
     if (S.phase !== 'fin') return false;
     S.joueurs = S.joueurs.filter((j) => j.la); S.joueurs.forEach((j) => { j.pts = 0; delete j.st; });
-    S.phase = 'salon'; S.manche = 0; S.ordre = []; S.imp = []; S.mot = S.autre = S.theme = ''; S.choix = []; S.elus = []; S.gains = {}; S.annule = ''; S.votes = [{}, {}]; S.vus = []; S.devine = {}; S.candidats = [];
+    S.phase = 'salon'; S.manche = 0; S.ordre = []; S.imp = []; S.mot = S.autre = S.theme = S.themeAutre = ''; S.choix = []; S.elus = []; S.gains = {}; S.annule = ''; S.votes = [{}, {}]; S.vus = []; S.devine = {}; S.candidats = [];
     return true;
   },
 
@@ -278,7 +282,7 @@ App.moteur = {
     if (S.phase === 'devine') { p.elus = S.elus; p.pris = this.demasques(S); p.choix = S.choix; p.ont = Object.keys(S.devine); }
     if (S.phase === 'resultat') {
       p.annule = S.annule; p.derniere = this.derniere(S); p.imp = S.imp; p.mot = S.mot;
-      if (S.reglages.mode === 'proche') p.autre = S.autre;
+      if (S.reglages.mode !== 'sait') p.autre = S.autre;
       p.elus = S.elus; p.pris = this.demasques(S); p.devine = S.devine; p.gains = S.gains; p.voix = this.voix(S, 0);
       p.voix2 = S.vote === 1 ? this.voix(S, 1) : null;
       p.qui = S.votes[0];

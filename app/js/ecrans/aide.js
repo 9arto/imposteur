@@ -23,7 +23,7 @@ App.aide = {
   attend() { const P = App.partie, p = P.pub; return P.etat === 'joue' && !!p && (p.phase === 'salon' || (['cartes', 'indices', 'debat', 'vote', 'devine'].indexOf(p.phase) >= 0 && p.ordre.indexOf(P.moi()) < 0)); },
 
   rappel(p, etape) {
-    const a = App.db.data.aide, sait = p.mode !== 'proche', f = App.forme(p);
+    const a = App.db.data.aide, sait = p.mode === 'sait', f = App.forme(p);
     if (a.manche !== App.partie.code + '.' + p.r) return '';
     if (a.formes.length > 1 && ['cartes', 'vote', 'resultat'].indexOf(etape) >= 0) return ''; // déjà expliqué à la première manche
     const t = {
@@ -42,11 +42,11 @@ App.aide = {
 App.fenetres.depart = function (arg) {
   const m = String(arg || 'revoir.0').split('.'), n = +m[1], P = App.partie, p = P.etat === 'joue' && P.pub;
   if (m[0] === 'auto' && !App.aide.attend()) return '';
-  const proche = p && p.mode === 'proche', deux = p && p.nb === 2, f = App.forme(p), x = f.aide;
+  const hasard = p && p.mode === 'hasard', proche = hasard || (p && p.mode === 'proche'), deux = p && p.nb === 2, f = App.forme(p), x = f.aide;
   const ligne = (mot, avis, c) => '<li class="' + c + '"><b>' + App.fin(mot) + '</b><span>' + avis + '</span></li>';
   const page = [
-    ['Un mot secret', '<div class="aide-cartes" aria-hidden="true"><i>Sapin</i><i>Sapin</i><i class="autre">' + (proche ? 'Guirlande' : '?') + '</i><i>Sapin</i></div>'
-      + '<p>Tout le monde reçoit le même mot, sauf ' + (deux ? 'deux imposteurs' : 'l\'imposteur') + '. ' + (proche ? 'Le mot est alors un peu différent, sans que personne ne le sache.' : (deux ? 'Ils doivent' : 'Il doit') + ' faire semblant de le connaître.') + '</p>'],
+    ['Un mot secret', '<div class="aide-cartes" aria-hidden="true"><i>Sapin</i><i>Sapin</i><i class="autre">' + (hasard ? 'Girafe' : proche ? 'Guirlande' : '?') + '</i><i>Sapin</i></div>'
+      + '<p>Tout le monde reçoit le même mot, sauf ' + (deux ? 'deux imposteurs' : 'l\'imposteur') + '. ' + (proche ? (hasard ? 'Le mot n\'a alors rien à voir, et personne n\'est prévenu.' : 'Le mot est alors un peu différent, sans que personne ne le sache.') : (deux ? 'Ils doivent' : 'Il doit') + ' faire semblant de le connaître.') + '</p>'],
     [x[0], '<p>' + App.fin(x[1] + ' Pour « Sapin » :') + '</p><ul class="aide-indices">' + ligne(x[2], 'trop clair', '') + ligne(x[3], 'bien', 'bien') + ligne(x[4], 'trop vague', '') + '</ul>' + (p && p.forme === 'surprise' ? '<p class="doux petit">Ensuite, ça change à chaque manche : questions, mime, histoire.</p>' : '')],
     ['Démasquez l\'imposteur', '<ol class="etapes"><li>Discutez : qui a donné ' + f.bizarre + ' ?</li><li>Votez en secret, sur vos téléphones.</li><li>Démasqué, l\'imposteur peut encore marquer des points s\'il retrouve le mot.</li></ol>']
   ][n];

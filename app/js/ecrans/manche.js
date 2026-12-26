@@ -21,7 +21,7 @@ App.ecrans.cartes = function (p) {
   const P = App.partie, vu = p.vus.indexOf(P.moi()) >= 0 || P.mien.vu, reste = App.la(p.ordre).filter((id) => p.vus.indexOf(id) < 0 && !(id === P.moi() && vu));
   return {
     id: 'cartes' + p.r, son: 'cartes', haut: App.hautManche(p),
-    corps: '<div class="titre"><p class="annonce">' + App.ui.esc(App.forme(p).annonce) + '</p><h1>Ta carte secrète</h1><p class="doux">' + (p.mode === 'proche' ? (p.nb === 2 ? 'Deux personnes ont un mot un peu différent.' : 'Une personne a un mot un peu différent.') : (p.nb === 2 ? 'Deux personnes n\'ont pas le mot.' : 'Une personne n\'a pas le mot.')) + '</p></div>' + App.carteHTML() + App.aide.rappel(p, 'cartes'),
+    corps: '<div class="titre"><p class="annonce">' + App.ui.esc(App.forme(p).annonce) + '</p><h1>Ta carte secrète</h1><p class="doux">' + (p.mode !== 'sait' ? (p.nb === 2 ? 'Deux personnes ont ' : 'Une personne a ') + (p.mode === 'hasard' ? 'un mot qui n\'a rien à voir.' : 'un mot un peu différent.') : (p.nb === 2 ? 'Deux personnes n\'ont pas le mot.' : 'Une personne n\'a pas le mot.')) + '</p></div>' + App.carteHTML() + App.aide.rappel(p, 'cartes'),
     pied: vu ? (reste.length ? App.attente(reste) : '') + App.forcer('Commencer sans attendre') : App.B('manche.vu', 'J\'ai vu', { c: 'btn-primary', x: App.regardee !== p.r, k: 'vu' })
   };
 };
