@@ -16,7 +16,7 @@ const lienDe = (tel) => class { constructor(url) { this.l = {}; this.stop = new 
 function telephone(memoire) {
   const tel = { coupe: false, es: new Set() };
   const f = (u, o) => (tel.coupe ? Promise.reject(new Error('coupé')) : fetch(u, o));
-  const A = load(['js/config.js', 'js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/reseau.js', 'js/jeu/partie.js'], { fetch: f, EventSource: lienDe(tel), AbortController, setInterval, clearInterval, clearTimeout, URLSearchParams, crypto, location: { origin: 'http://x', pathname: '/' } });
+  const A = load(['js/config.js', 'js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/jeux.js', 'js/jeu/table.js', 'js/jeu/reseau.js', 'js/jeu/partie.js'], { fetch: f, EventSource: lienDe(tel), AbortController, setInterval, clearInterval, clearTimeout, URLSearchParams, crypto, location: { origin: 'http://x', pathname: '/' } });
   if (!ref.reel) { const h = 'http://127.0.0.1:' + ref.E.port; A.CONFIG = { cle: 'e', base: h + '/db', compte: h + '/auth', jeton: h + '/auth' }; }
   if (memoire) A.localStorage._d = memoire;
   if (!ref.reel) Object.assign(A.partie.DELAIS, { battement: 300, presence: 400, absent: 1500, hoteAbsent: 1200, reprises: [50, 100, 200, 200] });
@@ -30,6 +30,10 @@ function robot(A) {
   if (p.phase === 'indices' && P.parleur() === moi && P.mien.t !== p.t) P.jouer({ t: p.t });
   if (p.phase === 'vote' && p.ont.indexOf(moi) < 0 && !P.mien.v[p.vote]) { const l = p.votables.filter((x) => x !== moi).sort(() => Math.random() - 0.5).slice(0, p.sieges); if (l.length) P.jouer({ v: l, tour: p.vote }); }
   if (p.phase === 'devine' && p.pris.indexOf(moi) >= 0 && !P.mien.d) P.jouer({ d: p.choix[0] });
+  if ((p.phase === 'choix' || p.phase === 'jeu') && p.doit.indexOf(moi) >= 0 && p.ont.indexOf(moi) < 0 && P.mien.a === undefined) {
+    const x = p.x, au = (l) => l[Math.floor(Math.random() * l.length)];
+    P.jouer({ a: p.phase === 'choix' ? au(x.l) : p.jeu === 'qui' ? au(p.ordre) : p.jeu === 'onde' ? Math.floor(Math.random() * 101) : p.jeu === 'connais' ? Math.floor(Math.random() * x.o.length) : x.n >= 4 ? 'Noël' : 'mot ' + moi.slice(0, 4) + x.n });
+  }
   if (P.hote && p.phase === 'debat') P.commander((m, S) => m.forcer(S, m.repere(S)));
 }
 module.exports = { telephone, robot, ref };

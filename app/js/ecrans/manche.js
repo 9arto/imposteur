@@ -7,7 +7,7 @@ App.sel = { k: '', l: [] }; // choix en cours (vote ou mot)
 
 App.hautManche = (p, plus) => '<span>Manche ' + p.manche + ' sur ' + p.manches + (plus ? ' · ' + plus : '') + '</span>' + App.boutonInfo() + App.boutonMenu();
 /* Bouton « sans attendre » de l'organisateur : le repère évite qu'un double appui saute deux étapes. */
-App.forcer = (texte, c) => (App.partie.hote ? App.B('manche.forcer', texte, { c: c || 'btn-discret', a: App.moteur.repere(App.partie.S), k: 'forcer' }) : '');
+App.forcer = (texte, c) => (App.partie.hote ? App.B('manche.forcer', texte, { c: c || 'btn-discret', a: App.table.repere(App.partie.S), k: 'forcer' }) : '');
 App.attente = (ids) => '<p class="doux centre petit" data-k="att" role="status">' + App.ui.esc(App.attendus(ids)) + '</p>';
 
 App.carteHTML = function (mini) {
@@ -78,14 +78,14 @@ App.ecrans.devine = function (p) {
   };
 };
 App.ecrans.spectateur = (p) => ({
-  id: 'spectateur', haut: App.hautManche(p),
-  corps: '<div class="titre"><h1>Tu joueras à la prochaine manche</h1><p class="doux">Celle-ci a déjà commencé.</p></div>',
-  pied: App.forcer(p.phase === 'debat' ? 'Passer au vote' : 'Avancer sans attendre')
+  id: 'spectateur', haut: p.phase === 'jeu' ? App.hautJeu(p) : App.hautManche(p),
+  corps: '<div class="titre"><h1>Tu joueras ' + (p.phase === 'jeu' ? 'au prochain jeu' : 'à la prochaine manche') + '</h1><p class="doux">' + (p.phase === 'jeu' ? 'Celui-ci' : 'Celle-ci') + ' a déjà commencé.</p></div>',
+  pied: p.phase === 'jeu' ? (p.x.e === 'fin' ? App.piedFin(p) : p.x.e === 'b' ? App.suivantJeu(p, 'Terminer') : App.JEUX[p.jeu].aDeux ? '' : App.forcer('Compter sans attendre')) : App.forcer(p.phase === 'debat' ? 'Passer au vote' : 'Avancer sans attendre')
 });
 
 App.actions['manche.vu'] = () => App.partie.jouer({ vu: true });
 App.actions['manche.dit'] = (t) => App.partie.jouer({ t: +t });
-App.actions['manche.forcer'] = (r) => App.partie.commander((m, S) => m.forcer(S, r));
+App.actions['manche.forcer'] = (r) => App.partie.commander((m, S) => App.table.forcer(S, r));
 App.actions['manche.appuyer'] = () => { App.sel.sur = !App.sel.sur; App.render(); };
 App.actions['manche.voter'] = (tour) => App.partie.jouer({ v: App.sel.l.slice(), tour: +tour, sur: !!App.sel.sur && !+tour });
 App.actions['manche.deviner'] = () => App.partie.jouer({ d: App.sel.l[0] });

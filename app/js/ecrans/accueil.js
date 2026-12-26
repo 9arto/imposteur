@@ -13,7 +13,7 @@ App.ecrans.accueil = function () {
   const m = App.partie._lire(), x = App.saisie.erreur;
   return {
     id: 'accueil', c: 'accueil',
-    corps: '<div class="eventail" aria-hidden="true"><i>?</i><i>?</i><i>!</i></div><div class="titre"><h1>Imposteur</h1><p class="doux">Tout le monde a le même mot secret.<br>Sauf une personne.</p></div>'
+    corps: '<div class="eventail" aria-hidden="true"><i>?</i><i>?</i><i>!</i></div><div class="titre"><h1>Ramdam</h1><p class="doux">Les jeux de la soirée,<br>chacun sur son téléphone.</p></div>'
       + (x ? '<p class="erreur centre" role="alert">' + App.ui.esc(x) + '</p>' : ''),
     pied: (m ? App.B('accueil.revenir', 'Revenir dans la partie ' + m.code, { c: 'btn-primary', k: 'rev' }) : '')
       + App.B('accueil.creer', 'Créer une partie', { c: m ? 'btn-secondary' : 'btn-primary', k: 'creer' }) + App.B('accueil.rejoindre', 'Rejoindre une partie', { k: 'rej' })

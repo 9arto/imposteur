@@ -42,7 +42,7 @@ App.ecranCourant = function () {
     if (p.phase === 'fin') return E.fin(p);
     if (p.phase === 'resultat') return E.resultat(p);
     if (p.ordre.indexOf(P.moi()) < 0) return E.spectateur(p);
-    return E[p.phase](p);
+    return E[p.phase](p); // « choix » et « jeu » : ecrans/jeux.js
   }
   if (P.etat === 'retire' || P.etat === 'finie' || P.etat === 'ailleurs') return E.arret(P.etat);
   return E[App.page || 'accueil']();

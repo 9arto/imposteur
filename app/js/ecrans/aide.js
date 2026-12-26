@@ -12,15 +12,15 @@ App.aide = {
     if (P.etat !== 'joue' || !p || a.manche === 'non') return;
     const cle = P.code + '.' + p.r, connue = a.formes.indexOf(p.forme) >= 0;
     // Une façon de jouer nouvelle : ses rappels s'affichent une fois.
-    if (p.phase === 'cartes' && !connue && p.ordre.indexOf(P.moi()) >= 0) this.noter({ vu: true, manche: cle, formes: a.formes.concat(p.forme) });
+    if (p.phase === 'cartes' && !connue && p.ordre.indexOf(P.moi()) >= 0) this.noter({ manche: cle, formes: a.formes.concat(p.forme) });
     else if (p.phase === 'resultat' && p.annule && a.manche === cle) this.noter({ manche: '', formes: a.formes.filter((f) => f !== p.forme) }); // manche annulée : les rappels reviendront
   },
-  /* Après l'affichage : l'aide de départ s'ouvre toute seule, une fois, pendant qu'on attend. */
+  /* Après l'affichage : l'aide d'Imposteur s'ouvre toute seule, une fois, à la première carte (la manche attend que chacun ait vu la sienne). */
   proposer() {
     if (App.db.data.aide.vu || App.fenetre || !this.attend()) return;
     this.noter({ vu: true }); App.ouvrir('depart', 'auto.0');
   },
-  attend() { const P = App.partie, p = P.pub; return P.etat === 'joue' && !!p && (p.phase === 'salon' || (['cartes', 'indices', 'debat', 'vote', 'devine'].indexOf(p.phase) >= 0 && p.ordre.indexOf(P.moi()) < 0)); },
+  attend() { const P = App.partie, p = P.pub; return P.etat === 'joue' && !!p && (p.phase === 'cartes' || (['indices', 'debat', 'vote', 'devine'].indexOf(p.phase) >= 0 && p.ordre.indexOf(P.moi()) < 0)); },
 
   rappel(p, etape) {
     const a = App.db.data.aide, sait = p.mode === 'sait', f = App.forme(p);
@@ -53,9 +53,9 @@ App.fenetres.depart = function (arg) {
   if (!page) return '';
   return App.tete(page[0]) + '<div class="aide-page">' + page[1] + '</div>'
     + '<div class="points" role="img" aria-label="Page ' + (n + 1) + ' sur 3">' + [0, 1, 2].map((i) => '<i' + (i === n ? ' class="ici"' : '') + '></i>').join('') + '</div>'
-    + (n < 2 ? App.B('aide.page', 'Suivant', { c: 'btn-primary', a: m[0] + '.' + (n + 1) }) + App.B('aide.passer', 'Je connais déjà', { c: 'btn-discret' })
+    + (n < 2 ? App.B('aide.page', 'Suivant', { c: 'btn-primary', a: m[0] + '.' + (n + 1) }) + App.B('aide.passer', 'Je connais déjà', { c: 'btn-discret', a: m[0] })
       : App.B('ui.close', 'C\'est parti', { c: 'btn-primary' }) + App.B('ui.ouvrir', 'Toutes les règles', { c: 'btn-discret', a: 'regles' }));
 };
 App.actions['aide.page'] = (arg) => App.ouvrir('depart', arg);
-App.actions['aide.passer'] = () => { if (!App.db.data.aide.manche) App.aide.noter({ manche: 'non' }); App.fermer(); };
+App.actions['aide.passer'] = (a) => { if (a === 'auto' || !App.db.data.aide.manche) App.aide.noter({ manche: 'non' }); App.fermer(); };
 App.actions['aide.revoir'] = () => { App.aide.noter({ vu: true, manche: '', formes: [] }); App.ouvrir('depart', 'revoir.0'); };

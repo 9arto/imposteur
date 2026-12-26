@@ -22,7 +22,7 @@ const controle = () => {
   if (!fen && c && (!c.textContent.trim() || +getComputedStyle(c).opacity < .99 || +getComputedStyle(document.getElementById('main')).opacity < .99)) r.push('écran vide ou à moitié affiché');
   return [...new Set(r)];
 };
-const pw = require(process.env.PLAYWRIGHT || path.join(__dirname, '../../Kinetiks/tools/audit/node_modules/playwright'));
+const pw = require(process.env.PLAYWRIGHT || ['../../', '../../../../../'].map((x) => path.join(__dirname, x, 'Kinetiks/tools/audit/node_modules/playwright')).find((x) => fs.existsSync(x)));
 const lancer = (moteur) => pw[moteur].launch(moteur === 'chromium' && !fs.existsSync(pw.chromium.executablePath()) ? { executablePath: chromium() } : {});
 // Alertes attendues : pas de sw.js pendant les essais ; feuille de style que Playwright glisse pour photographier dans WebKit.
 const normale = (m) => /fetching the script|sw\.js/.test(m.text() + m.location().url) || /apply a stylesheet because its hash/.test(m.text());

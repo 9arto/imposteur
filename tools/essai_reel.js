@@ -1,4 +1,4 @@
-/* Partie d'essai sur la VRAIE base Firebase : 5 téléphones simulés, une manche, tentatives de triche, puis tout est effacé.
+/* Partie d'essai sur la VRAIE base Firebase : 5 téléphones simulés, une manche d'Imposteur, tentatives de triche, les autres jeux, puis tout est effacé.
    Lancer à la main : node tools/essai_reel.js (jamais à la publication ; Firebase limite à 100 nouveaux téléphones par heure et par adresse). */
 const { telephone, robot, ref } = require('../tests/telephone.js'); ref.reel = true;
 let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log(c ? 'bon  ' : 'ÉCHEC', m); };
@@ -24,6 +24,15 @@ const attendre = async (f, m, ms) => { const t = Date.now(); while (!f()) { if (
     ok(new Set(T.map((A) => JSON.stringify(A.P.pub.joueurs.map((j) => j.pts)))).size === 1, 'mêmes points partout');
     const avant = V.reseau.moi.court; await V.reseau.jeton(true); ok(V.reseau.moi.court && V.reseau.moi.uid, 'identité renouvelée' + (V.reseau.moi.court === avant ? ' (même jeton)' : ''));
     const mot = S.mot;
+    if (process.argv[2] !== 'reprise') { // les autres jeux de Ramdam, jusqu'au bout ; à deux pour les derniers
+      for (const k of ['qui', 'onde', 'connais', 'meme']) {
+        if (k === 'connais') { for (const A of T.slice(2)) await A.P.quitter(); await attendre(() => H.table.ici(H.P.S).indexOf('connais') >= 0, 'plus que deux joueurs'); }
+        const la = T.filter((A) => A.P.pub && A.P.code); ok(H.P.commander((m, S) => { H.table.salon(S); return H.table.lancer(S, k); }), 'lancer ' + k + ' à ' + la.length);
+        if (k === 'onde') { await attendre(() => { const g = T.find((A) => A.P.moi() === H.P.S.x.guide); return g.P.carte && g.P.carte.x === H.P.S.x.cible; }, 'cible reçue par le guide'); await dodo(1500); ok(la.every((A) => A.P.pub.x.cible === -1), 'cible absente de ce que tout le monde lit'); }
+        const j = setInterval(() => la.forEach(robot), 200), f = setInterval(() => H.P.pub.phase === 'jeu' && H.P.commander((m, S) => H.P.S.x.e === 'b' && H.table.forcer(S, H.table.repere(S))), 400);
+        await attendre(() => la.every((A) => A.P.pub.phase === 'fin' || (A.P.pub.phase === 'jeu' && A.P.pub.x.e === 'fin')), k + ' joué jusqu\'au bout', 60000); clearInterval(j); clearInterval(f);
+      }
+    }
     if (process.argv[2] === 'reprise') { // l'organisateur disparaît : un joueur prend la suite après 45 s
       let r0 = 'acceptée'; await V.P.reprendre().catch((e) => { r0 = e.type; }); ok(r0 === 'refus', 'reprise refusée tant que l\'organisateur est là');
       H.tel.couper(true); await attendre(() => V.P.hoteAbsent(), 'absence vue', 90000);
@@ -34,7 +43,7 @@ const attendre = async (f, m, ms) => { const t = Date.now(); while (!f()) { if (
     }
   } catch (e) { ok(false, e.stack || JSON.stringify(e)); }
   // Ménage : partie effacée, puis identités d'essai supprimées.
-  for (const A of T.slice().sort((a, b) => a.P.hote - b.P.hote)) await A.P.quitter().catch(() => ok(false, 'quitter'));
+  for (const A of T.filter((A) => A.P.code).sort((a, b) => a.P.hote - b.P.hote)) await A.P.quitter().catch(() => ok(false, 'quitter'));
   if (code) ok((await T[0].reseau.lire('parties/' + code + '/salon').catch((e) => e.type || 'erreur')) === null, 'partie effacée de la base');
   let n = 0; for (const A of T) { const j = await A.reseau.jeton().catch(() => null); if (!j) continue; const x = await fetch(A.CONFIG.compte + '/accounts:delete?key=' + A.CONFIG.cle, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: j }) }); if (x.ok) n++; }
   ok(n === 5, n + ' identités d\'essai supprimées'); T.forEach((A) => A.P._arreter());

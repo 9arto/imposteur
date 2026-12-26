@@ -39,11 +39,11 @@ App.partie = {
     await App.reseau.jeton();
     await this._quitterAncienne();
     const S = App.moteur.nouvelle(reglages, famille, joues, this.soireeEnCours(soiree)), moi = this.moi(), H = App.reseau.HEURE;
-    App.moteur.synchro(S, { [moi]: nom });
+    App.table.synchro(S, { [moi]: nom });
     for (let i = 0; ; i++) {
       this.code = Array.from({ length: 5 }, () => App.moteur.tirer(this.LETTRES.split(''))).join('');
       try {
-        await App.reseau.patch(this.chemin(), { 'salon/meta': { hote: moi, vu: H }, 'salon/pub': JSON.stringify(App.moteur.vue(S)), ['salon/joueurs/' + moi]: { nom }, ['salon/presence/' + moi]: H, secret: JSON.stringify(S) });
+        await App.reseau.patch(this.chemin(), { 'salon/meta': { hote: moi, vu: H }, 'salon/pub': JSON.stringify(App.table.vue(S)), ['salon/joueurs/' + moi]: { nom }, ['salon/presence/' + moi]: H, secret: JSON.stringify(S) });
         break;
       } catch (e) { if (e.type !== 'refus' || i >= 4) { this.code = ''; throw e; } } // code déjà pris : on en tire un autre
     }
@@ -142,7 +142,8 @@ App.partie = {
   /* Vérifie ce que l'organisateur publie avant de l'afficher (données venues d'un autre téléphone). */
   lirePub(t) {
     let p; try { p = JSON.parse(t); } catch (e) { return null; }
-    if (!p || typeof p !== 'object' || ['salon', 'cartes', 'indices', 'debat', 'vote', 'devine', 'resultat', 'fin'].indexOf(p.phase) < 0 || !Array.isArray(p.joueurs)) return null;
+    if (!p || typeof p !== 'object' || ['salon', 'cartes', 'indices', 'debat', 'vote', 'devine', 'resultat', 'fin', 'choix', 'jeu'].indexOf(p.phase) < 0 || !Array.isArray(p.joueurs)) return null;
+    const connu = Object.prototype.hasOwnProperty.call(App.JEUX, String(p.jeu)); if (p.phase === 'jeu' && (!connu || p.jeu === 'imposteur')) return null; // jeu d'une version plus récente
     const n = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0), ids = (l) => (Array.isArray(l) ? l.filter((x) => this.bonId(x)).slice(0, 40) : []);
     const nombres = (o) => { const r = {}; Object.keys(o && typeof o === 'object' ? o : {}).forEach((k) => { if (this.bonId(k)) r[k] = n(o[k]); }); return r; };
     const s = (v) => String(typeof v === 'string' ? v : '').slice(0, 40);
@@ -161,16 +162,20 @@ App.partie = {
     ['qui', 'qui2'].forEach((c) => { if (q[c]) Object.keys(p[c] || {}).forEach((k) => { if (this.bonId(k)) q[c][k] = ids(p[c][k]); }); });
     q.joueurs = p.joueurs.slice(0, 40).filter((j) => j && this.bonId(j.id)).map((j) => ({ id: j.id, nom: this.bonNom(j.nom) || 'Joueur', pts: n(j.pts), la: j.la !== false }));
     q.soiree = this.lireSoiree(p.soiree);
+    q.jeu = connu ? p.jeu : ['salon', 'choix'].indexOf(p.phase) < 0 ? 'imposteur' : ''; q.choisit = App.table.MODES.indexOf(p.choisit) >= 0 ? p.choisit : 'vote'; q.doit = ids(p.doit);
+    q.x = p.phase === 'choix' || p.phase === 'jeu' ? App.table.lireX(p, (id) => this.bonId(id)) : null;
     return q;
   },
   _pubRecue(p) {
     this.pub = p;
     if (!this.mien || this.mien.r !== p.r) { this.mien = { r: p.r, v: [] }; this._noter(); }
     if (this.carte && this.carte.r !== p.r) this.carte = null;
-    if (this.hote) this.carte = this.S.ordre.length ? App.moteur.carte(this.S, this.moi()) : null;
-    else if (!this.carte && p.ordre.indexOf(this.moi()) >= 0) this._chercherCarte(p.r);
+    if (this.hote) this.carte = this.S.ordre.length ? App.table.carte(this.S, this.moi()) : null;
+    else if (!this.carte && this.aUneCarte(p) && p.ordre.indexOf(this.moi()) >= 0) this._chercherCarte(p.r);
     if (!this.hote) this._verifierCoup();
   },
+  /* Imposteur, ou un jeu où cette personne reçoit un secret (le guide de « Même longueur d'onde »). */
+  aUneCarte(p) { return p.phase !== 'choix' && (p.phase !== 'jeu' || (!!App.JEUX[p.jeu].secret && p.x.guide === this.moi())); },
   async _chercherCarte(r) {
     if (this._rCarte === r) return; this._rCarte = r;
     clearTimeout(this._tCarte);
@@ -178,13 +183,13 @@ App.partie = {
     try { c = JSON.parse(await App.reseau.lire(this.chemin('cartes/' + this.moi()))); } catch (e) { /* on réessaie */ }
     if (this._rCarte === r) this._rCarte = 0;
     if (this.etat !== 'joue' || !this.pub || this.pub.r !== r || this.carte) return;
-    if (c && c.r === r) { this.carte = { r, imp: c.imp === true, mot: String(c.mot || '').slice(0, 40), theme: String(c.theme || '').slice(0, 40),
+    if (c && c.r === r) { this.carte = { r, x: Number.isInteger(c.x) ? c.x : null, imp: c.imp === true, mot: String(c.mot || '').slice(0, 40), theme: String(c.theme || '').slice(0, 40),
       avec: (Array.isArray(c.avec) ? c.avec : []).filter((x) => this.bonId(x)).slice(0, 2) }; this.onChange(); }
     else this._tCarte = setTimeout(() => this._chercherCarte(r), 1000);
   },
 
   /* ---------- Mes coups ---------- */
-  /* c = { vu:true } | { t:n } | { v:[…], tour:n } | { d:'mot' } */
+  /* c = { vu:true } | { t:n } | { v:[…], tour:n } | { d:'mot' } | { a: réponse } (autres jeux) */
   jouer(c) {
     const p = this.pub; if (!p || !this.mien || this.mien.r !== p.r) return;
     if (c.v) { this.mien.v[c.tour] = c.v; if (c.sur) this.mien.sur = true; for (let i = 0; i < c.tour; i++) if (!this.mien.v[i]) this.mien.v[i] = []; }
@@ -204,7 +209,8 @@ App.partie = {
   _verifierCoup() {
     const m = this.mien, p = this.pub, moi = this.moi(); if (!m || !p || m.r !== p.r) return;
     const attend = (p.phase === 'cartes' && m.vu && p.vus.indexOf(moi) < 0) || (p.phase === 'indices' && m.t === p.t && this.parleur() === moi)
-      || (p.phase === 'vote' && m.v[p.vote] && p.ont.indexOf(moi) < 0) || (p.phase === 'devine' && m.d && p.ont.indexOf(moi) < 0);
+      || (p.phase === 'vote' && m.v[p.vote] && p.ont.indexOf(moi) < 0) || (p.phase === 'devine' && m.d && p.ont.indexOf(moi) < 0)
+      || (m.a !== undefined && p.doit.indexOf(moi) >= 0 && p.ont.indexOf(moi) < 0);
     if (attend && this._confirme !== JSON.stringify(m) && this._envoi !== JSON.stringify(m)) this._envoyerCoup(0);
   },
 
@@ -235,13 +241,13 @@ App.partie = {
     clearTimeout(this._tPub); this.hote = false; this.S = null; this._sale = false; this.enRetard = false;
   },
   /* Ce téléphone lit directement son propre moteur. */
-  _montrer() { this._pubRecue(this.lirePub(JSON.stringify(App.moteur.vue(this.S)))); },
+  _montrer() { this._pubRecue(this.lirePub(JSON.stringify(App.table.vue(this.S)))); },
   _change() { this.S.rev++; this._montrer(); this._publier(); this.onChange(); },
   _synchro() {
     if (!this.salon) return;
     const l = {}, J = this.salon.joueurs || {};
     Object.keys(J).filter((id) => this.bonId(id)).slice(0, 60).forEach((id) => { l[id] = this.bonNom(J[id] && J[id].nom); });
-    if (App.moteur.synchro(this.S, l)) this._change();
+    if (App.table.synchro(this.S, l)) this._change();
   },
   _appliquer() {
     if (!this.hote) return;
@@ -250,9 +256,9 @@ App.partie = {
       encore = false;
       Object.keys(this._coups).filter((id) => this.bonId(id) && id !== this.moi()).forEach((id) => {
         let c; try { c = JSON.parse(this._coups[id]); } catch (e) { return; }
-        if (App.moteur.coup(this.S, id, c)) encore = true;
+        if (App.table.coup(this.S, id, c)) encore = true;
       });
-      if (this.mien && App.moteur.coup(this.S, this.moi(), this.mien)) encore = true;
+      if (this.mien && App.table.coup(this.S, this.moi(), this.mien)) encore = true;
       if (encore) change = true;
     }
     if (change) this._change();
@@ -275,8 +281,8 @@ App.partie = {
     clearTimeout(this._tPub);
     if (!this.hote || !this._sale) return;
     const S = this.S, code = this.code, corps = { 'salon/meta/vu': App.reseau.HEURE };
-    if (this._revPublie !== S.rev + code) { corps['salon/pub'] = JSON.stringify(App.moteur.vue(S)); corps.secret = JSON.stringify(S); }
-    if (this._rPublie !== S.r) { corps.cartes = {}; S.ordre.forEach((id) => { corps.cartes[id] = JSON.stringify(App.moteur.carte(S, id)); }); }
+    if (this._revPublie !== S.rev + code) { corps['salon/pub'] = JSON.stringify(App.table.vue(S)); corps.secret = JSON.stringify(S); }
+    if (this._rPublie !== S.r) { corps.cartes = {}; S.ordre.forEach((id) => { corps.cartes[id] = JSON.stringify(App.table.carte(S, id)); }); }
     const rev = S.rev, r = S.r;
     this._sale = false; this._envoiEnCours = true;
     let suite = 0;

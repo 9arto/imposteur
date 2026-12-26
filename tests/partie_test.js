@@ -95,6 +95,15 @@ const ESSAIS = {
     let m = ''; await telephone().P.rejoindre('ZZZZZ', 'X').catch((e) => { m = e.type; }); ok(m === 'absente', 'code inconnu');
     fermer(T.concat(tard));
   },
+  async jeux() { // chaque jeu joué jusqu'au bout par le réseau, puis retour au salon
+    for (const [k, n] of [['qui', 5], ['onde', 4], ['onde', 2], ['connais', 2], ['meme', 2]]) {
+      const T = await table(n, {}), H = T[0]; ok(H.P.commander((m, S) => H.table.lancer(S, k)), 'lancer ' + k);
+      if (k === 'onde') { const g = () => H.P.S.x.guide; await attendre(() => T.some((A) => A.P.moi() === g() && A.P.carte && A.P.carte.x === H.P.S.x.cible), 'cible reçue par le guide'); await attendre(() => T.every((A) => A.P.pub.x && A.P.pub.phase === 'jeu'), 'jeu affiché partout'); ok(T.every((A) => A.P.pub.x.cible === -1 && (A.P.moi() === g() || !A.P.carte || A.P.carte.x === undefined)), 'cible cachée aux autres'); }
+      const e = setInterval(() => H.P.pub.phase === 'jeu' && H.P.commander((m, S) => H.table.forcer(S, H.table.repere(S))), 60);
+      await jusqua(T, () => T.every((A) => A.P.pub.phase === 'fin' || (A.P.pub.phase === 'jeu' && A.P.pub.x.e === 'fin')), 'fin de ' + k + ' à ' + n, 40000); clearInterval(e);
+      ok(H.P.commander((m, S) => H.table.salon(S)), 'retour ' + k); await attendre(() => T.every((A) => A.P.pub.phase === 'salon'), 'tous au salon après ' + k); fermer(T);
+    }
+  },
   async complet() {
     const T = await table(12, {}); let m = ''; const X = telephone();
     await X.P.rejoindre(T[0].P.code, 'Treize').catch((e) => { m = e.type; }); ok(m === 'complete', 'treizième refusé'); fermer(T.concat(X));

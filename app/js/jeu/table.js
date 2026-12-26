@@ -1,0 +1,141 @@
+/* Ramdam — LA TABLE : choisir un jeu, le lancer, revenir au salon. Aiguille chaque coup vers le bon jeu.
+   Les joueurs et les scores de la soirée restent dans App.moteur (qui est aussi le moteur d'Imposteur).
+   S.jeu = jeu en cours, S.x = son état. Deux phases en plus : « choix » (vote du jeu) et « jeu » (tous sauf Imposteur).
+   Règle simple : un n° S.r = UNE réponse par personne, { r, a: réponse }. Nouvelle question = nouveau n°.
+   Un jeu (App.JEUX) fournit : min, max, debut, doit (qui doit répondre, ou null), lire (réponse permise ou undefined), clore (tout le monde a répondu), suivant,
+   vue (public, jamais le secret), forme (types attendus par les autres téléphones), et s'il le faut secret(S, id) et depart. */
+window.App = window.App || {};
+App.table = {
+  MODES: ['vote', 'moi', 'hasard'], // qui choisit le jeu
+  MIN: 2,
+
+  jeu(S) { return S.phase === 'jeu' ? App.JEUX[S.jeu] : null; },
+  /* Jeux jouables à n joueurs. S : pour vérifier qu'Imposteur a des mots. */
+  possibles(n, S) { return Object.keys(App.JEUX).filter((k) => n >= App.JEUX[k].min && n <= App.JEUX[k].max && (k !== 'imposteur' || !S || App.moteur.aDesMots(S))); },
+  ici(S) { return this.possibles(App.moteur.presents(S).length, S); },
+  /* Entre deux jeux : on peut en choisir un autre. */
+  libre(S) { return S.phase === 'salon' || S.phase === 'fin' || (S.phase === 'jeu' && S.x.e === 'fin'); },
+
+  /* ---------- Choisir ---------- */
+  salon(S) {
+    if (S.phase !== 'salon') { S.phase = 'fin'; App.moteur.rejouer(S); }
+    S.jeu = ''; S.x = null; return true;
+  },
+  voter(S) {
+    const l = this.ici(S); if (!this.libre(S) || !l.length) return false;
+    this.salon(S);
+    S.phase = 'choix'; S.r++; S.ordre = App.moteur.presents(S).map((j) => j.id); S.x = { e: 'v', l, rep: {} };
+    return true;
+  },
+  hasard(S) {
+    const l = this.ici(S), autres = l.filter((k) => k !== S.dernier);
+    return this.libre(S) && l.length > 0 && this.lancer(S, App.moteur.tirer(autres.length ? autres : l));
+  },
+  lancer(S, k) {
+    if ((!this.libre(S) && S.phase !== 'choix') || this.ici(S).indexOf(k) < 0) return false;
+    this.salon(S);
+    S.jeu = S.dernier = k;
+    if (k === 'imposteur') return App.moteur.manche(S);
+    S.phase = 'jeu'; S.ordre = App.moteur.melanger(App.moteur.presents(S).map((j) => j.id)); S.x = { e: '', n: 0, rep: {} };
+    App.JEUX[k].debut(S);
+    return true;
+  },
+  /* Le jeu le plus demandé ; égalité (ou aucun vote) : tirage au sort. */
+  elire(S) {
+    const n = {}, la = App.moteur.dedans(S), l = this.ici(S);
+    la.forEach((id) => { const k = S.x.rep[id]; if (l.indexOf(k) >= 0) n[k] = (n[k] || 0) + 1; });
+    const haut = Math.max(0, ...l.map((k) => n[k] || 0));
+    if (!l.length) this.salon(S); else this.lancer(S, App.moteur.tirer(l.filter((k) => (n[k] || 0) === haut)));
+  },
+
+  /* ---------- Pendant un jeu ---------- */
+  /* Nouvelle question : nouveau n°, plus aucune réponse. */
+  etape(S, e) { S.r++; S.x.e = e; S.x.rep = {}; },
+  gagner(S, id, n) { const j = App.moteur.joueur(S, id); j.pts += n; j.st = j.st || {}; },
+  mancheFinie(S) { App.moteur.dedans(S).forEach((id) => { const j = App.moteur.joueur(S, id); j.st = j.st || {}; j.st.n = (j.st.n || 0) + 1; }); },
+  /* Pioche dans une liste sans répéter ce qui est déjà sorti dans la soirée. */
+  piocher(S, cle, liste) {
+    S.faites = S.faites || {};
+    let l = liste.map((_, i) => i).filter((i) => (S.faites[cle] || []).indexOf(i) < 0);
+    if (!l.length) { S.faites[cle] = []; l = liste.map((_, i) => i); }
+    const i = App.moteur.tirer(l); S.faites[cle] = (S.faites[cle] || []).concat(i);
+    return liste[i];
+  },
+  doit(S) { return S.phase === 'choix' ? App.moteur.dedans(S) : this.jeu(S) ? this.jeu(S).doit(S) : null; },
+  suite(S) {
+    const d = this.doit(S); if (!d || !d.every((id) => S.x.rep[id] !== undefined)) return;
+    if (S.phase === 'choix') this.elire(S); else this.jeu(S).clore(S);
+  },
+  coup(S, id, c) {
+    if (S.phase !== 'choix' && S.phase !== 'jeu') return App.moteur.coup(S, id, c);
+    const d = this.doit(S);
+    if (!c || typeof c !== 'object' || c.r !== S.r || c.a === undefined || !d || d.indexOf(id) < 0 || S.x.rep[id] !== undefined) return false;
+    const a = S.phase === 'choix' ? (S.x.l.indexOf(c.a) >= 0 ? c.a : undefined) : this.jeu(S).lire(S, c.a, id);
+    if (a === undefined) return false;
+    S.x.rep[id] = a; this.suite(S);
+    return true;
+  },
+  repere(S) { return S.phase === 'choix' || S.phase === 'jeu' ? [S.r, S.phase, S.x.e].join('.') : App.moteur.repere(S); },
+  /* L'organisateur avance : « Suivant » après un résultat, ou sans attendre les retardataires. */
+  forcer(S, attendu) {
+    if (S.phase !== 'choix' && S.phase !== 'jeu') return App.moteur.forcer(S, attendu);
+    if (attendu !== this.repere(S)) return false;
+    if (S.phase === 'choix') { this.elire(S); return true; }
+    const J = this.jeu(S);
+    if (S.x.e === 'fin') return false;
+    if (J.doit(S)) { if (J.aDeux) return false; J.clore(S); } else J.suivant(S);
+    return true;
+  },
+  /* Arrêt avant la fin : les points déjà gagnés comptent. */
+  finir(S) {
+    if (S.phase === 'choix') return this.salon(S);
+    if (S.phase === 'jeu') return S.joueurs.some((j) => j.st && j.st.n) ? App.moteur.finir(S) : this.salon(S);
+    return App.moteur.finir(S);
+  },
+
+  synchro(S, liste) {
+    const M = App.moteur, r = S.r;
+    if (!M.synchro(S, liste)) return false;
+    if (S.phase === 'choix' && S.r === r) {
+      M.presents(S).forEach((j) => { if (S.ordre.indexOf(j.id) < 0) S.ordre.push(j.id); }); // un retardataire vote aussi
+      S.x.l = this.ici(S);
+      Object.keys(S.x.rep).forEach((id) => { if (S.x.l.indexOf(S.x.rep[id]) < 0) delete S.x.rep[id]; });
+      if (!S.x.l.length) this.salon(S); else this.suite(S);
+    } else if (S.phase === 'jeu' && S.x.e !== 'fin') {
+      const J = this.jeu(S);
+      if (M.dedans(S).length < J.min) this.finir(S);
+      else { if (J.depart) J.depart(S); this.suite(S); }
+    }
+    return true;
+  },
+
+  /* ---------- Ce qui part vers les téléphones ---------- */
+  carte(S, id) {
+    if (S.phase !== 'choix' && S.phase !== 'jeu') return App.moteur.carte(S, id);
+    const J = this.jeu(S), c = { r: S.r }, x = J && J.secret ? J.secret(S, id) : null;
+    if (x != null) c.x = x;
+    return c;
+  },
+  vue(S) {
+    const p = App.moteur.vue(S), J = this.jeu(S);
+    p.jeu = S.jeu || (S.phase === 'salon' || S.phase === 'choix' ? '' : 'imposteur'); p.choisit = this.MODES.indexOf(S.reglages.choisit) >= 0 ? S.reglages.choisit : 'vote';
+    if (S.phase === 'fin' && p.jeu !== 'imposteur') p.titres = {};
+    if (S.phase !== 'choix' && !J) return p;
+    p.x = J ? Object.assign({ e: S.x.e, n: S.x.n }, J.vue(S)) : { e: 'v', l: S.x.l };
+    p.manche = S.x.n || 0; p.manches = S.x.tot || 0;
+    p.doit = this.doit(S) || []; p.ont = Object.keys(S.x.rep);
+    return p;
+  },
+  /* Relit la partie publique d'un jeu : chaque champ a exactement le type attendu, sinon une valeur vide. */
+  FORME_CHOIX: { l: 'textes' },
+  lireX(p, bonId) {
+    const forme = p.phase === 'choix' ? this.FORME_CHOIX : App.JEUX[p.jeu].forme, x = p.x && typeof p.x === 'object' ? p.x : {};
+    const n = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0), t = (v) => (typeof v === 'string' ? v.slice(0, 160) : ''), l = (v) => (Array.isArray(v) ? v.slice(0, 40) : []);
+    const dico = (v) => { const r = {}; Object.keys(v && typeof v === 'object' ? v : {}).slice(0, 40).forEach((k) => { if (bonId(k)) r[k] = n(v[k]); }); return r; };
+    const lecteurs = { n, t, b: (v) => v === true, id: (v) => (bonId(v) ? v : ''), ids: (v) => l(v).filter(bonId), textes: (v) => l(v).map(t), dico, paires: (v) => l(v).map((y) => [t(l(y)[0]), t(l(y)[1])]) };
+    const q = { e: t(x.e), n: n(x.n) };
+    Object.keys(forme).forEach((k) => { q[k] = lecteurs[forme[k]](x[k]); });
+    if (p.phase === 'choix') q.l = q.l.filter((k) => Object.prototype.hasOwnProperty.call(App.JEUX, k));
+    return q;
+  }
+};

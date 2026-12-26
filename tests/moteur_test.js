@@ -27,7 +27,7 @@ const vote = (S, id, l) => { const v = []; v[S.vote] = l; if (S.vote) v[0] = v[0
   const P = partie(14); ok(M.presents(P).length === 12 && M.vue(P).plein, '12 joueurs au plus');
   const D = M.nouvelle(); M.synchro(D, { a: 'Papi', b: 'papi', c: '  ' }); ok(D.joueurs.map((j) => j.nom).join() === 'Papi,papi 2,Joueur', 'prénoms en double : ' + D.joueurs.map((j) => j.nom));
   ok(!M.manche(partie(5, { themes: [] })), 'aucun thème choisi : on ne commence pas');
-  ok(JSON.stringify(M.reglages({ mode: 'x', nb: 9, manches: 'z', tours: null, themes: ['noel', 'pirate<'] })) === JSON.stringify({ modes: ['sait'], nb: 1, manches: 5, tours: 2, debat: 0, themes: ['noel'], famille: true, forme: 'surprise', defis: true, appui: false, complice: false }), 'réglages abîmés réparés');
+  ok(JSON.stringify(M.reglages({ mode: 'x', nb: 9, manches: 'z', tours: null, themes: ['noel', 'pirate<'] })) === JSON.stringify({ modes: ['sait'], nb: 1, manches: 5, tours: 2, debat: 0, themes: ['noel'], famille: true, forme: 'surprise', defis: true, appui: false, choisit: 'vote', complice: false }), 'réglages abîmés réparés');
   { // mode Questions : même déroulé, annoncé à tous ; une partie commencée avant cette version reste en « mots »
   const S = partie(5, { forme: 'questions', tours: 1 }); ok(S.reglages.forme === 'questions' && M.vue(S).forme === 'questions', 'mode Questions annoncé');
   M.manche(S); S.ordre.forEach((id) => M.coup(S, id, { r: S.r, vu: true })); for (let i = 0; i < 5; i++) { ok(S.phase === 'indices', 'question ' + i); M.coup(S, S.ordre[i], { r: S.r, t: i }); } ok(S.phase === 'debat', 'une question chacun puis débat');

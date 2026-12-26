@@ -1,0 +1,62 @@
+/* Joue une soirée Ramdam entière (salon, choix du jeu, chaque jeu, retour au salon) dans deux téléphones affichés + robots,
+   photographie chaque écran et le contrôle. Lancer : node tools/soiree.js [chromium] [petit] [sombre] [joueurs=5]
+   joueurs=2 : jeux à deux. Le serveur est le faux Firebase local. */
+const path = require('path'), fs = require('fs');
+const { controle, lancer, normale } = require('./controle.js'), serveur = require('./serveur_essai.js'), { telephone, robot, ref } = require('../tests/telephone.js');
+const A = process.argv.slice(2), a = (n) => A.includes(n), N = +(A.find((x) => /^joueurs=/.test(x)) || '=5').split('=')[1], moteur = a('chromium') ? 'chromium' : 'webkit';
+const nom = ['soiree', moteur, a('petit') ? 'petit' : 'grand', a('sombre') ? 'sombre' : 'clair', N].join('-'), dossier = path.join(require('os').tmpdir(), 'imposteur-ecrans', nom);
+const NOMS = ['Emma', 'Marie-Christine', 'Papi', 'Mamie Jo', 'Léa', 'Tonton Bernard', 'Zoé', 'Jean-Baptiste', 'Hugo', 'Tata Françoise', 'Inès', 'Maximilien-Paul'];
+const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log('ALERTE', x); } }, dodo = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  fs.rmSync(dossier, { recursive: true, force: true }); fs.mkdirSync(dossier, { recursive: true });
+  const E = ref.E = await serveur({ sansSW: true }).pret, nav = await lancer(moteur), T = []; let n = 0;
+  const page = async (qui) => {
+    const c = await nav.newContext({ viewport: a('petit') ? { width: 375, height: 667 } : { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, colorScheme: a('sombre') ? 'dark' : 'light', locale: 'fr-FR' }), p = await c.newPage(); p.qui = qui; p.setDefaultTimeout(12000);
+    p.on('pageerror', (e) => alerte(qui + ' erreur : ' + e.message)); p.on('console', (m) => { if (m.type() === 'error' && !normale(m)) alerte(qui + ' console : ' + m.text().slice(0, 200)); }); return p;
+  };
+  const voir = async (p, id) => { await dodo(750); await p.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'), null, { polling: 60 }); const f = String(++n).padStart(2, '0') + '-' + p.qui + '-' + id; await p.screenshot({ path: path.join(dossier, f + '.png') }); (await p.evaluate(controle)).forEach((y) => alerte(f + ' : ' + y)); };
+  const clic = async (p, act, arg) => { await dodo(350); const f = await p.evaluate(() => !!App.fenetre); await p.locator((f ? '#fenetre ' : '#main ') + '[data-act="' + act + '"]' + (arg != null ? '[data-arg="' + arg + '"]' : '')).first().click(); };
+  const phase = (p, ph, e, r) => p.waitForFunction(([ph, e, r]) => { const x = App.partie.pub; return x && x.phase === ph && (!e || x.x.e === e) && (!r || x.r > r); }, [ph, e || '', r || 0]);
+  try {
+    const H = await page('hote'), I = await page('invite'), D = [H, I];
+    await H.goto(E.adresse); await voir(H, 'accueil'); await clic(H, 'accueil.creer'); await H.fill('#nom', NOMS[0]); await clic(H, 'accueil.valider'); await phase(H, 'salon'); await voir(H, 'salon-seul');
+    const code = await H.evaluate(() => App.partie.code); await I.goto(E.adresse + '#p=' + code); await I.fill('#nom', NOMS[1]); await clic(I, 'accueil.valider'); await phase(I, 'salon');
+    for (let i = 2; i < N; i++) { const t = telephone(); T.push(t); await t.P.rejoindre(code, NOMS[i]); }
+    await H.waitForFunction((k) => App.partie.pub.joueurs.length === k, N); for (const p of D) await voir(p, 'salon');
+    await clic(H, 'ui.ouvrir', 'menu'); await voir(H, 'menu'); await clic(H, 'ui.close'); await clic(I, 'ui.ouvrir', 'regles'); await voir(I, 'jeux-regles'); await clic(I, 'ui.close');
+    // Réponse d'un téléphone affiché, comme une personne : on touche ce que l'écran montre
+    const repondre = async (p, photo) => {
+      const x = await p.evaluate(() => { const P = App.partie, q = P.pub; return { doit: q.doit.includes(P.moi()), jeu: q.phase === 'choix' ? 'choix' : q.jeu, n: q.x.n }; });
+      if (photo) await voir(p, x.jeu + (x.doit ? '-repondre' : '-attendre'));
+      if (!x.doit) { if (x.jeu === 'onde') { await clic(p, 'jeux.cible'); if (photo) await voir(p, 'onde-cible'); } return; }
+      if (x.jeu === 'onde') { await p.locator('#curseur').fill('72'); await dodo(100); if (photo) await voir(p, 'onde-curseur'); await clic(p, 'jeux.placer'); }
+      else if (x.jeu === 'meme') { await p.fill('#motJeu', x.n > 2 ? 'Forêt' : p.qui + x.n); await clic(p, 'jeux.ecrire'); }
+      else { await p.locator('#main [data-act="manche.choisir"]').first().click(); if (photo) await voir(p, x.jeu + '-choisi'); await clic(p, 'jeux.repondre'); }
+      if (photo) await voir(p, x.jeu + '-envoye');
+    };
+    const robots = async () => { for (let i = 0; i < 12; i++) { T.forEach(robot); await dodo(60); } };
+    const jouer = async (jeu) => {
+      await phase(H, 'jeu', 'q'); if (await H.evaluate(() => App.partie.pub.jeu) !== jeu) alerte('mauvais jeu à la place de ' + jeu); let fini = false;
+      for (let t = 1; !fini && t < 15; t++) {
+        const r = await H.evaluate(() => App.partie.pub.r); const ordre = jeu === 'onde' && await H.evaluate(() => !App.partie.pub.doit.includes(App.partie.moi())) ? D : jeu === 'onde' ? [I, H] : D;
+        if (t === 1) { await clic(I, 'ui.ouvrir', 'regles'); await voir(I, 'regles-' + jeu); await clic(I, 'ui.close'); }
+        for (const p of ordre) await repondre(p, t < 3); await robots();
+        await H.waitForFunction((r) => { const q = App.partie.pub; return q.phase === 'fin' || q.r > r || q.x.e !== 'q'; }, r); await dodo(300);
+        if (await H.evaluate(() => { const q = App.partie.pub; return q.phase === 'jeu' && q.x.e === 'b'; })) { if (t < 3) for (const p of D) await voir(p, jeu + '-bilan'); await clic(H, 'manche.forcer'); await H.waitForFunction((r) => { const q = App.partie.pub; return q.phase === 'fin' || q.r > r || q.x.e === 'fin'; }, r); }
+        else if (t === 2) for (const p of D) await voir(p, jeu + '-suite');
+        await dodo(300); fini = await H.evaluate(() => { const q = App.partie.pub; return q.phase === 'fin' || q.x.e === 'fin'; });
+      }
+      if (!fini) alerte(jeu + ' ne finit pas'); for (const p of D) await voir(p, jeu + '-fin');
+    };
+    // 1. Par vote : les deux téléphones et les robots votent
+    await clic(H, 'jeux.voter'); for (const p of D) await phase(p, 'choix'); for (const p of D) await repondre(p, true); await robots(); await H.waitForFunction(() => App.partie.pub.phase !== 'choix'); await dodo(500);
+    await H.evaluate(() => { App.partie.commander((m, S) => { S.phase = 'salon'; return true; }); }); await phase(I, 'salon');
+    // 2. « Moi » : l'organisateur choisit dans la liste, puis enchaîne tous les jeux
+    await clic(H, 'salon.choisit', 'moi'); await I.waitForFunction(() => App.partie.pub.choisit === 'moi'); await voir(I, 'salon-moi');
+    for (const jeu of (N === 2 ? ['connais', 'meme', 'onde'] : ['qui', 'onde'])) { await clic(H, 'ui.ouvrir', 'jeux'); await voir(H, 'jeux'); await clic(H, 'jeux.lancer', jeu); await jouer(jeu); }
+    await clic(H, 'jeux.salon'); for (const p of D) await phase(p, 'salon'); await clic(H, 'salon.choisit', 'hasard'); await clic(H, 'jeux.hasard'); await I.waitForFunction(() => App.partie.pub.phase !== 'salon');
+  } catch (e) { alerte('ARRÊT ' + e.stack.split('\n').slice(0, 6).join(' | ')); for (const c of nav.contexts()) for (const p of c.pages()) await p.screenshot({ path: path.join(dossier, 'zz-arret-' + p.qui + '.png') }).catch(() => {}); }
+  const l = fs.readdirSync(dossier).filter((f) => /png$/.test(f)).sort(), q = await (await nav.newContext({ viewport: { width: 6 * 330, height: 740 } })).newPage();
+  for (let i = 0; i < l.length; i += 6) { await q.setContent('<body style="margin:0;display:flex;gap:6px;background:#888;font:12px sans-serif">' + l.slice(i, i + 6).map((f) => '<div>' + f + '<br><img style="width:324px" src="data:image/png;base64,' + fs.readFileSync(path.join(dossier, f)).toString('base64') + '"></div>').join('')); await q.screenshot({ path: path.join(dossier, 'planche-' + String(i / 6 + 1).padStart(2, '0') + '.png') }); }
+  T.forEach((x) => x.P._arreter()); await nav.close(); E.fermer(); console.log(nom, ':', n, 'écrans,', alertes.length, 'alerte(s) ->', dossier); process.exit(alertes.length ? 1 : 0);
+})();

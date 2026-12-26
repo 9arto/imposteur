@@ -39,9 +39,9 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
     const H = await page('hote'), I = await page('invite');
     await H.goto(adresse); await voir(H, 'accueil');
     await fenetre(H, 'regles'); await clic(H, 'ui.close'); await fenetre(H, 'appli'); await clic(H, 'ui.close');
-    await clic(H, 'accueil.creer'); await H.fill('#nom', NOMS[0]); await voir(H, 'prenom'); await clic(H, 'accueil.valider'); await ecran(H, 'salon'); await aide(H, 'ui.close'); await voir(H, 'salon-seul');
+    await clic(H, 'accueil.creer'); await H.fill('#nom', NOMS[0]); await voir(H, 'prenom'); await clic(H, 'accueil.valider'); await ecran(H, 'salon'); await voir(H, 'salon-seul');
     const code = await H.evaluate(() => App.partie.code);
-    await I.goto(adresse + '#p=' + code); await ecran(I, 'prenom'); await voir(I, 'rejoindre'); await I.fill('#nom', NOMS[1]); await clic(I, 'accueil.valider'); await ecran(I, 'salon'); await aide(I, 'ui.close');
+    await I.goto(adresse + '#p=' + code); await ecran(I, 'prenom'); await voir(I, 'rejoindre'); await I.fill('#nom', NOMS[1]); await clic(I, 'accueil.valider'); await ecran(I, 'salon');
     T = Array.from({ length: N - 2 }, () => telephone()); for (let i = 0; i < T.length; i++) await T[i].P.rejoindre(code, NOMS[i + 2]);
     await H.waitForFunction((k) => App.partie.pub.joueurs.length === k, N); await voir(H, 'salon'); await voir(I, 'salon');
     await fenetre(H, 'qr'); await clic(H, 'ui.close'); await fenetre(H, 'partie');
@@ -49,13 +49,13 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
     { const veut = a('imprevu') ? 'sait,proche,hasard' : a('proche') ? 'proche' : a('hasard') ? 'hasard' : 'sait', lu = await H.evaluate(() => App.partie.S.reglages.modes.join() + '|' + [...document.querySelectorAll('#fenetre [data-act="salon.mode"][aria-pressed="true"]')].map((b) => b.dataset.arg).join() + '|' + (App.db.data.reglages.modes || App.partie.S.reglages.modes)); if (lu !== [veut, veut, veut].join('|')) alerte('modes choisis : ' + lu); } if (forme) await clic(H, 'salon.forme', forme); if (val('debat')) await clic(H, 'salon.debat', val('debat')); if (a('amis')) await clic(H, 'salon.groupe', 'amis'); if (a('appui')) await clic(H, 'salon.appui', 'oui'); if (a('complice')) await clic(H, 'salon.complice', 'oui'); await clic(H, 'salon.manches', 3); await voir(H, 'partie-changee');
     { const lu = await H.evaluate(() => { const r = App.partie.S.reglages; return [App.moteur.groupe(r.themes), r.appui, r.complice].join(); }), veut = [a('amis') ? 'amis' : 'famille', a('appui'), a('complice')].join(); if (lu !== veut) alerte('options : ' + lu); }
     if (a('complice')) await H.evaluate(([h, i]) => { const M = App.moteur, avant = M.manche; M.manche = function (S) { const r = avant.call(M, S), id = [i, h][S.manche % 2]; if (r && S.complice && S.imp.indexOf(id) < 0) S.complice = id; return r; }; }, [await H.evaluate(() => App.partie.moi()), await I.evaluate(() => App.partie.moi())]); // pour voir la carte du complice sur un écran filmé
-    if (forme || a('proche') || a('hasard') || a('imprevu') || nb === 2) { await fenetre(I, 'choisies'); await clic(I, 'ui.close'); await fenetre(I, 'menu'); await fenetre(I, 'regles'); await clic(I, 'aide.revoir'); await aide(I, 'ui.close'); await voir(I, 'salon-regle'); }
+    if (forme || a('proche') || a('hasard') || a('imprevu') || nb === 2) { await fenetre(I, 'regles'); await clic(I, 'jeux.regles', 'imposteur'); await voir(I, 'regles-imposteur'); await clic(I, 'aide.revoir'); await aide(I, 'ui.close'); await voir(I, 'salon-regle'); }
     await fenetre(H, 'themes'); await clic(H, 'ui.ouvrir', 'partie'); await clic(H, 'ui.ouvrir', 'famille');
     for (const m of ['Raclette de Papi', 'Médor', 'Camping des Flots']) { await H.fill('#mot', m); await clic(H, 'famille.ajouter'); } await voir(H, 'famille'); await clic(H, 'ui.close');
     await fenetre(H, 'menu'); await fenetre(H, 'retirer'); await clic(H, 'ui.ouvrir', 'menu'); await fenetre(H, 'quitter'); await clic(H, 'ui.close');
     for (let m = 1; m <= (reel ? 1 : 3); m++) {
       const photo = m === 1 || !forme || a('imprevu') || (m === 2 && (a('proche') || a('hasard')));
-      await clic(H, m === 1 ? 'salon.commencer' : 'resultat.suite');
+      if (m === 1) await H.evaluate(() => { App.actions['jeux.lancer']('imposteur'); }).then(async () => { if (await H.evaluate(() => !App.db.data.aide.vu || App.fenetre === 'depart')) await aide(H, 'ui.close'); if (await I.evaluate(() => !App.db.data.aide.vu || App.fenetre === 'depart')) await aide(I, 'ui.close'); }); else await clic(H, 'resultat.suite');
       for (const p of [H, I]) {
         await ecran(p, '^cartes' + m + '$'); if (photo) await voir(p, 'cartes'); if (photo) { await fenetre(p, 'choisies'); await clic(p, 'ui.close'); }
         await p.waitForFunction(() => App.partie.carte && !document.querySelector('[data-carte]').disabled); await dodo(400);
@@ -111,7 +111,7 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
       // Scores de la soirée : rien de plus après une seule partie ; après la deuxième, tout doit tenir avec les pires cas (3 chiffres, victoires, personne partie)
       const bouton = (p) => p.locator('.pied [data-arg="soiree"]').count(), attendus = await H.evaluate(() => App.partie.S.joueurs.length);
       for (const p of [H, I]) if (await bouton(p)) alerte(p.qui + ' : soirée affichée après une seule partie');
-      await clic(H, 'resultat.rejouer');
+      await clic(H, 'jeux.salon');
       for (const p of [H, I]) { await ecran(p, '^salon'); await fenetre(p, 'menu'); await clic(p, 'ui.ouvrir', 'soiree'); const k = await p.locator('.score li').count(); if (k !== attendus) alerte(p.qui + ' : soirée à ' + k + ' noms'); await voir(p, 'soiree-salon'); await clic(p, 'ui.close'); }
       await H.evaluate(() => { const P = App.partie; P.commander((m, S) => m.manche(S)); P.commander((m, S) => { S.joueurs.forEach((j, i) => { j.pts = i % 3 ? i : 11; j.st = { n: 1, b: 1 }; }); S.soiree.j.forEach((x, i) => { x.v += 11; x.pts += i === 2 ? -140 : 120; }); S.soiree.n = 14; S.soiree.j.push({ id: 'parti', nom: 'Maximilien-Paul', pts: 131, v: 12 }); return m.finir(S); }); });
       for (const p of [H, I]) { await ecran(p, '^fin'); await p.waitForSelector('.pied [data-arg="soiree"]', { timeout: 5000 }).catch(() => alerte(p.qui + ' : bouton de la soirée absent')); await dodo(900); await voir(p, 'fin-2'); await clic(p, 'ui.ouvrir', 'soiree'); await voir(p, 'soiree'); const c = await p.evaluate(() => [...document.querySelectorAll('#fenetre .score span')].filter((x) => x.scrollWidth > x.clientWidth + 1).map((x) => x.textContent).join()); if (c) alerte(p.qui + ' : prénoms coupés dans la soirée : ' + c); if (p === I && await p.locator('[data-arg="soireeZero"]').count()) alerte('invité : peut remettre à zéro'); await clic(p, 'ui.close'); }

@@ -5,25 +5,26 @@ App.qrPartie = function () { const l = App.partie.lienPartie(); if (!App._qr || 
 
 App.salonVu = 0; // joueurs déjà comptés : un petit son à chaque arrivée
 App.ecrans.salon = function (p) {
-  const P = App.partie, M = App.moteur, la = p.joueurs.filter((j) => j.la), e = App.ui.esc, manque = M.MIN - la.length;
+  const P = App.partie, la = p.joueurs.filter((j) => j.la), e = App.ui.esc;
   if (App._ecran === 'salon' && la.length > App.salonVu) App.son.jouer('joueur');
   App.salonVu = la.length;
-  const modes = App.modes(p), resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', modes.length > 1 ? modes.length + '\u00a0modes' : modes[0] === 'proche' ? 'mot proche' : modes[0] === 'hasard' ? 'mot au hasard' : '', p.forme === 'mots' ? '' : App.FORMES[p.forme].nom.toLowerCase(), p.debat ? 'débat\u00a0' + p.debat + '\u00a0min' : '', p.reg && p.reg.pour === 'amis' ? 'entre\u00a0amis' : '', App.s(p.manches, 'manche').replace(' ', '\u00a0')].filter(Boolean).join(' · ');
   return {
     id: 'salon', haut: '<span>Partie ' + e(P.code) + '</span>' + App.boutonInfo() + App.boutonMenu(),
     corps: '<button type="button" class="invite" data-act="ui.ouvrir" data-arg="qr" data-k="qr">' + App.qrPartie() + '<span>Scanne pour jouer ou tape le code<b>' + e(P.code) + '</b></span></button>'
       + '<h1 class="centre compte" data-k="n' + la.length + '">' + App.s(la.length, 'joueur') + '</h1>'
       + '<ul class="pastilles">' + la.map((j) => '<li data-k="' + e(j.id) + '"' + (P.absent(j.id) ? ' class="absent"' : '') + '>' + e(j.nom) + (j.id === P.moi() && la.length > 1 ? ' (toi)' : '') + '</li>').join('') + '</ul>'
-      + (P.hote ? App.B('ui.ouvrir', '', { c: 'resume', a: 'partie', k: 'reg', html: App.icon('sliders-horizontal') + '<span>' + resume + '</span>' + App.icon('chevron-right') }) : '<p class="doux petit centre">' + resume + '</p>'),
+      + (P.hote ? '<div class="reglage choisit" data-k="qui"><h3>Qui choisit le jeu ?</h3>' + App.segments('salon.choisit', [['vote', 'On vote'], ['moi', 'Moi'], ['hasard', 'Le hasard']], p.choisit) + '</div>'
+        + App.B('ui.ouvrir', '', { c: 'resume', a: 'partie', k: 'reg', html: App.icon('sliders-horizontal') + '<span>Réglages d\'Imposteur</span>' + App.icon('chevron-right') })
+        : '<p class="doux petit centre">' + { vote: 'Vous choisirez le jeu ensemble, par vote.', moi: e(App.vraiNom(P.hoteId())) + ' choisira le jeu.', hasard: 'Le jeu sera tiré au hasard.' }[p.choisit] + '</p>'),
     pied: App.B('salon.partager', 'Envoyer le lien', { i: 'share-2', k: 'part' })
-      + (P.hote ? App.B('salon.commencer', manque > 0 ? 'Encore ' + App.s(manque, 'joueur') : (M.aDesMots(P.S) ? 'Commencer' : 'Choisis un thème'), { c: 'btn-primary', x: !M.peutCommencer(P.S), k: 'go' })
-        : '<p class="doux centre" data-k="go">' + e(App.vraiNom(P.hoteId())) + ' lancera la partie.</p>')
+      + (P.hote ? App.boutonJeu(p)
+        : '<p class="doux centre" data-k="go">' + e(App.vraiNom(P.hoteId())) + ' lance le premier jeu.</p>')
   };
 };
-App.actions['salon.commencer'] = () => App.partie.commander((m, S) => m.manche(S));
+App.actions['salon.choisit'] = (v) => App.regler({ choisit: v });
 App.actions['salon.partager'] = async () => {
   const url = App.partie.lienPartie();
-  if (navigator.share) { try { await navigator.share({ title: 'Imposteur', text: 'Rejoins ma partie d\'Imposteur', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  if (navigator.share) { try { await navigator.share({ title: 'Ramdam', text: 'Rejoins-nous sur Ramdam', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(url); App.ui.toast('Lien copié'); } catch (e) { App.ui.toast('Donne le code ' + App.partie.code); }
 };
 
@@ -36,7 +37,7 @@ App.GROUPES = { famille: 'Connus de 7 à 90 ans.', amis: 'Marques, séries, rés
 App.fenetres.partie = function () {
   const P = App.partie; if (!P.hote || !P.pub || P.pub.phase !== 'salon') return '';
   const r = P.S.reglages, modes = App.moteur.lireModes(r), forme = r.forme || 'mots', puces = (act, l, noms, choisi) => '<div class="puces">' + l.map((x) => App.B(act, noms[x].nom, { c: 'puce', a: x, p: x === choisi, i: x === choisi ? 'check' : '' })).join('') + '</div>', bloc = (t, corps, note) => '<div class="reglage"><h3>' + t + '</h3>' + corps + (note ? '<p>' + note + '</p>' : '') + '</div>';
-  return App.tete('Réglages de la partie')
+  return App.tete('Réglages d\'Imposteur')
     + bloc('Façon de jouer', puces('salon.forme', ['surprise'].concat(App.moteur.FORMES), App.FORMES, forme), App.FORMES[forme].note)
     + bloc('L\'imposteur', '<div class="puces">' + App.moteur.MODES.map((x) => { const oui = modes.indexOf(x) >= 0; return App.B('salon.mode', App.IMPOSTEUR[x].nom, { c: 'puce', a: x, p: oui, i: oui ? 'check' : 'plus' }); }).join('') + '</div>',
       modes.length > 1 ? 'Ça change à chaque manche. Le mode est annoncé avec les cartes.' : App.IMPOSTEUR[modes[0]].note + ' Tu peux choisir plusieurs modes.')

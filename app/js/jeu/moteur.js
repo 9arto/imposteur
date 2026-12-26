@@ -12,7 +12,7 @@ App.moteur = {
   CHOIX: 12, // mots proposés à l'imposteur démasqué
   COMPLICE: [6, 9], // joueurs minimum pour un complice : avec 1 imposteur, avec 2
   DEFIS: 24, // nombre de petits défis (textes : App.DEFIS)
-  REGLAGES: { modes: ['sait'], nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise', defis: true, appui: false, complice: false }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
+  REGLAGES: { modes: ['sait'], nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise', defis: true, appui: false, complice: false, choisit: 'vote' }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
 
   /* Hasard : remplacé par une suite connue dans les tests. */
   hasard() {
@@ -46,7 +46,7 @@ App.moteur = {
     const connus = App.MOTS.map((t) => t.id);
     const th = Array.isArray(r.themes) ? connus.filter((id) => r.themes.indexOf(id) >= 0) : null;
     return { modes: this.lireModes(r, d.modes[0]), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours), debat: un(r.debat, [0, 1, 2, 3], d.debat),
-      themes: th && th.join() !== this.themesDe('famille').join() ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme), defis: r.defis !== false, appui: r.appui === true, complice: r.complice === true };
+      themes: th && th.join() !== this.themesDe('famille').join() ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme), defis: r.defis !== false, appui: r.appui === true, choisit: un(r.choisit, ['vote', 'moi', 'hasard'], d.choisit), complice: r.complice === true };
   },
   /* Mots de la famille : 60 au plus, 24 lettres au plus, sans doublon. */
   famille(l) {

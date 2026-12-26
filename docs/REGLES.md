@@ -24,3 +24,12 @@
 - Minuteur (`app/js/ecrans/minuteur.js`) : chaque téléphone compte seul ; début gardé dans `sessionStorage` (`imposteur_debat`), donc recharger ne relance pas le compte. Son de fin chez l'organisateur seulement.
 - Votes : `qui` et `qui2` publiés par `vue(S)` en phase `resultat` seulement, jamais avant (testé). Réglages choisis : `reg`, à toutes les phases.
 - Titres : attribués par `titres(S)` dans `moteur.js`, publiés en phase `fin` seulement ; textes dans `App.TITRES` (`resultat.js`), valables au féminin comme au masculin.
+
+## Les jeux de Ramdam
+- Un jeu = ses règles dans `app/js/jeu/jeux.js` (`App.JEUX`), ses textes dans `App.FICHES`, son écran dans `App.JEU` (`app/js/ecrans/jeux.js`), ses questions dans `questions.js`, ses essais dans `tests/jeux_test.js`.
+- Ce qui est secret (cible, réponses) reste chez l'organisateur jusqu'au dévoilement et ne passe que par la carte de la personne concernée.
+- Qui de nous ? : 8 questions, 1 point si on désigne la personne la plus citée ; si personne n'est cité deux fois, aucun point.
+- Même longueur d'onde : 4, 3 ou 2 points selon la distance ; le guide marque la moyenne. À deux : 6 manches, score commun sur 24.
+- Tu me connais ? : 10 questions, rôles échangés. Même mot : 12 essais ; accents, majuscules et pluriels ne comptent pas.
+- Les jeux coopératifs à deux ne comptent pas dans les scores de la soirée.
+- Les questions restent jouables devant des enfants et sans méchanceté.

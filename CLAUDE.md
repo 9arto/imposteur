@@ -1,6 +1,6 @@
-# Imposteur
+# Ramdam (ancien nom : Imposteur, gardé pour le dossier, l'adresse et les clés du téléphone)
 
-Jeu de société pour les fêtes en famille : 4 à 12 joueurs dans la même pièce, chacun sur son téléphone (iPhone et Android). Chacun reçoit le même mot, sauf l'imposteur ; indices à voix haute, puis vote secret.
+Jeux de soirée : 2 à 12 joueurs dans la même pièce, chacun sur son téléphone (iPhone et Android). On rejoint une fois, puis on enchaîne les jeux : Imposteur, Qui de nous ?, Même longueur d'onde, Tu me connais ?, Même mot.
 Appli web sans compte ni installation (les invités scannent un QR code), base en ligne Firebase gratuite. But : utilisable le 31/12/2026.
 Suivre le skill `appli-iphone` (règles, vérifications, leçons).
 
@@ -12,9 +12,9 @@ Suivre le skill `appli-iphone` (règles, vérifications, leçons).
 - Publier seulement quand Jérémy écrit « publie ». Changer un réglage de son compte Firebase : lui demander avant.
 
 ## Index
-- `app/` : l'appli, version 0.8.0 (`js/jeu/` = règles, mots, réseau, partie ; `js/ecrans/` = écrans ; `js/son.js` = sons).
+- `app/` : l'appli, version 0.9.0 (`js/jeu/` = `moteur.js` règles d'Imposteur, `table.js` choix et déroulé des jeux, `jeux.js` règles des autres jeux, `questions.js`, réseau, partie ; `js/ecrans/` = écrans, `jeux.js` pour les nouveaux jeux ; `js/son.js` = sons).
 - `tests/` : suites `*_test.js`, lancées avant chaque publication.
-- `tools/` : `serveur_essai.js` (faux Firebase local), `ecrans.js` (partie complète filmée), `pannes.js` (essais de panne A à K), `essai_reel.js` (partie d'essai sur la vraie base).
+- `tools/` : `serveur_essai.js` (faux Firebase local), `ecrans.js` (partie d'Imposteur filmée), `soiree.js` (soirée avec les autres jeux, filmée), `pannes.js` (essais de panne A à K), `essai_reel.js` (partie d'essai sur la vraie base).
 - `docs/SUIVI.md` : avancement daté, testé / non testé.
 - `docs/DECISIONS.md` : décisions et raisons.
 - `docs/REGLES.md` : règles du jeu et conventions techniques.
