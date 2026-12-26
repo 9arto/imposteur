@@ -17,7 +17,7 @@ App.fenetres.menu = function () {
   const P = App.partie, p = P.pub; if (P.etat !== 'joue' || !p) return '';
   const l = (nom, texte, icone, c) => App.B('ui.ouvrir', '', { c: 'ligne' + (c || ''), a: nom, html: App.icon(icone) + '<span>' + texte + '</span>' });
   return App.tete('Partie ' + P.code) + '<div class="groupe">'
-    + (p.phase === 'salon' ? '' : l('scores', 'Scores', 'trophy') + l('qr', 'Faire entrer quelqu\'un', 'users')) + l('regles', 'Règles du jeu', 'book-open')
+    + (p.phase === 'salon' ? '' : l('scores', 'Scores', 'trophy') + l('qr', 'Faire entrer quelqu\'un', 'users')) + l('regles', 'Règles du jeu', 'book-open') + l('appli', 'Réglages', 'sliders-horizontal')
     + (P.hote && p.joueurs.some((j) => j.la && j.id !== P.moi()) ? l('retirer', 'Retirer un joueur', 'x') : '')
     + (P.hote && p.phase !== 'salon' && p.phase !== 'fin' ? l('terminer', 'Terminer maintenant', 'flag') : '') + l('quitter', 'Quitter la partie', 'log-out', ' danger') + '</div>';
 };
@@ -52,6 +52,8 @@ App.fenetres.regles = function () {
 
 App.fenetres.appli = () => App.tete('Réglages')
   + '<div class="reglage"><h3>Apparence</h3>' + App.segments('menu.theme', ['auto', 'light', 'dark'].map((k) => [k, App.theme.LABELS[k]]), App.theme.get()) + '</div>'
-  + '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>'
+  + '<div class="reglage"><h3>Sons</h3>' + App.segments('menu.sons', [['oui', 'Oui'], ['non', 'Non']], App.db.data.sons ? 'oui' : 'non') + '<p>Ceux de toute la table sortent du téléphone de l\'organisateur.</p></div>'
+  + (App.partie.etat === 'joue' ? '' : '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>')
   + '<p class="doux petit centre">Version ' + App.VERSION + '</p>';
+App.actions['menu.sons'] = (v) => { App.db.data.sons = v === 'oui'; App.db.save(); App.son.reveiller(); App.son.jouer('atoi'); App.render(); };
 App.actions['menu.theme'] = (m) => { App.theme.set(m); App.render(); };

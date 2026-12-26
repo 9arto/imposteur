@@ -3,13 +3,16 @@ window.App = window.App || {};
 /* Le QR code ne change pas pendant la partie : calculé une fois. */
 App.qrPartie = function () { const l = App.partie.lienPartie(); if (!App._qr || App._qr.l !== l) App._qr = { l, svg: App.qr.svg(l) }; return App._qr.svg; };
 
+App.salonVu = 0; // joueurs déjà comptés : un petit son à chaque arrivée
 App.ecrans.salon = function (p) {
   const P = App.partie, M = App.moteur, la = p.joueurs.filter((j) => j.la), e = App.ui.esc, manque = M.MIN - la.length;
+  if (App._ecran === 'salon' && la.length > App.salonVu) App.son.jouer('joueur');
+  App.salonVu = la.length;
   const resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', p.mode === 'proche' ? 'mot proche' : '', p.forme === 'mots' ? '' : App.FORMES[p.forme].nom.toLowerCase(), App.s(p.manches, 'manche').replace(' ', '\u00a0')].filter(Boolean).join(' · ');
   return {
     id: 'salon', haut: '<span>Partie ' + e(P.code) + '</span>' + App.boutonMenu(),
     corps: '<button type="button" class="invite" data-act="ui.ouvrir" data-arg="qr" data-k="qr">' + App.qrPartie() + '<span>Scanne pour jouer ou tape le code<b>' + e(P.code) + '</b></span></button>'
-      + '<h1 class="centre">' + App.s(la.length, 'joueur') + '</h1>'
+      + '<h1 class="centre compte" data-k="n' + la.length + '">' + App.s(la.length, 'joueur') + '</h1>'
       + '<ul class="pastilles">' + la.map((j) => '<li data-k="' + e(j.id) + '"' + (P.absent(j.id) ? ' class="absent"' : '') + '>' + e(j.nom) + (j.id === P.moi() && la.length > 1 ? ' (toi)' : '') + '</li>').join('') + '</ul>'
       + (P.hote ? App.B('ui.ouvrir', '', { c: 'resume', a: 'partie', k: 'reg', html: App.icon('sliders-horizontal') + '<span>' + resume + '</span>' + App.icon('chevron-right') }) : '<p class="doux petit centre">' + resume + '</p>'),
     pied: App.B('salon.partager', 'Envoyer le lien', { i: 'share-2', k: 'part' })

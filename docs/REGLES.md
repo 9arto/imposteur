@@ -6,7 +6,7 @@
 - Façons de jouer (`app/js/ecrans/formes.js`, tous les textes) : un mot, questions, mime, histoire. « Surprise » (réglage de départ) commence par un mot, puis change à chaque manche, jamais deux fois de suite la même. Même moteur pour toutes.
 - Esprit : jeu d'ambiance, vivant, drôle, pas pénible. Manches courtes, consignes d'une ligne.
 - Aide : 3 pages au premier jeu, puis un rappel par écran la première fois que chaque façon de jouer est découverte. « Je connais déjà » les coupe.
-- **Rien à l'écran ne doit trahir l'imposteur** : textes et idées identiques pour tous.
+- **Rien à l'écran ne doit trahir l'imposteur** : textes, idées, sons et animations identiques pour tous.
 - 312 mots tout public par thèmes (`app/js/jeu/mots.js`) + mots de la famille ajoutés dans l'appli.
 
 ## Technique
@@ -15,3 +15,5 @@
 - Boutons `data-act` + `App.actions[...]` ; pas de `style=""` ni de script dans la page (CSP). Texte des joueurs toujours par `App.ui.esc()`.
 - Nouveau fichier de l'appli : l'ajouter à `FILES` de `app/sw.js`. Version identique dans `sw.js` et `App.VERSION`.
 - Jamais de rechargement automatique pendant une partie.
+- Sons (`app/js/son.js`) : fabriqués par le téléphone, aucun fichier. Champ `son` renvoyé par un écran, joué une fois à son arrivée ; liste `TABLE` = organisateur seulement. `App.son.SUSPENSE` doit rester égal à `--suspense` de `style.css`.
+- Animations : transform et opacity seulement ; « Réduire les animations » montre tout immédiatement.

@@ -10,3 +10,5 @@
 - 26/12/2026 : dépôt public `9arto/imposteur`, site `https://9arto.github.io/imposteur/` (« publie » de Jérémy). Commits signés avec l'adresse masquée de GitHub.
 - **26/12/2026 — Aide courte plutôt qu'un tutoriel** : Jérémy veut que tout le monde comprenne, sans que ce soit envahissant ni barbant.
 - **26/12/2026 — Modes Questions, Mime, Histoire et Surprise** : demande de Jérémy (plus de débat, jeu d'ambiance). Même déroulé pour tous, donc peu de risque avant le 31. Dessin écarté pour l'instant : il faudrait une surface de dessin et l'envoi des images.
+- **26/12/2026 — Petits sons et animations de moments forts** (demande de Jérémy). Les sons de toute la table ne sortent que du téléphone de l'organisateur (douze téléphones en même temps feraient un brouhaha décalé) ; « à toi » et le bulletin déposé sonnent sur le téléphone concerné. Aucun son en regardant sa carte. Réglage « Sons », activé au départ.
+- **26/12/2026 — 1,2 s de suspense avant le nom de l'imposteur** : assez pour l'ambiance, trop court pour lasser après dix manches. Pas de décor qui bouge en permanence.

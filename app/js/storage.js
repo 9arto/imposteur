@@ -17,6 +17,7 @@ App.db = {
     d.joues = mots(d.joues).slice(-200);                              // mots déjà joués, pour ne pas les revoir
     d.aide = d.aide && typeof d.aide === 'object' && !Array.isArray(d.aide) ? Object.assign({}, d.aide) : {}; // aide de départ et rappels déjà vus (voir ecrans/aide.js)
     d.aide.vu = d.aide.vu === true; d.aide.manche = typeof d.aide.manche === 'string' ? d.aide.manche : ''; d.aide.formes = mots(d.aide.formes);
+    d.sons = d.sons !== false;                                         // sons du jeu : oui, sauf si la personne les a coupés
     d.schemaVersion = App.db.SCHEMA;
     return d;
   },

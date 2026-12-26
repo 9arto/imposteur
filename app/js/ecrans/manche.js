@@ -20,7 +20,7 @@ App.carteHTML = function (mini) {
 App.ecrans.cartes = function (p) {
   const P = App.partie, vu = p.vus.indexOf(P.moi()) >= 0 || P.mien.vu, reste = App.la(p.ordre).filter((id) => p.vus.indexOf(id) < 0 && !(id === P.moi() && vu));
   return {
-    id: 'cartes' + p.r, haut: App.hautManche(p),
+    id: 'cartes' + p.r, son: 'cartes', haut: App.hautManche(p),
     corps: '<div class="titre"><p class="annonce">' + App.ui.esc(App.forme(p).annonce) + '</p><h1>Ta carte secrète</h1><p class="doux">' + (p.mode === 'proche' ? (p.nb === 2 ? 'Deux personnes ont un mot un peu différent.' : 'Une personne a un mot un peu différent.') : (p.nb === 2 ? 'Deux personnes n\'ont pas le mot.' : 'Une personne n\'a pas le mot.')) + '</p></div>' + App.carteHTML() + App.aide.rappel(p, 'cartes'),
     pied: vu ? (reste.length ? App.attente(reste) : '') + App.forcer('Commencer sans attendre') : App.B('manche.vu', 'J\'ai vu', { c: 'btn-primary', x: App.regardee !== p.r, k: 'vu' })
   };
@@ -28,7 +28,7 @@ App.ecrans.cartes = function (p) {
 App.ecrans.indices = function (p) {
   const P = App.partie, qui = P.parleur(), moi = qui === P.moi(), e = App.ui.esc, n = p.ordre.length, tour = Math.floor(p.t / n), i = p.t % n, envoye = P.mien.t === p.t, f = App.forme(p), charge = f.idee && n > 8; // charge : écran déjà plein, le rappel laisse la place à l'idée
   return {
-    id: 'indices' + p.r + '.' + p.t, c: moi ? 'a-toi' : '', haut: App.hautManche(p, p.tours > 1 ? 'tour ' + (tour + 1) + ' sur ' + p.tours : ''),
+    id: 'indices' + p.r + '.' + p.t, c: moi ? 'a-toi' : '', son: moi ? 'atoi' : '', haut: App.hautManche(p, p.tours > 1 ? 'tour ' + (tour + 1) + ' sur ' + p.tours : ''),
     corps: '<div class="titre">' + (moi ? '<h1 class="tour">À toi</h1>' + '<p>' + e(!p.t && f.debut || f.toi) + '</p>' + (f.idee ? '<p class="doux">' + App.fin(f.idee(p)) + '</p>' : '') : '<p class="doux">Au tour de</p><h1 class="tour">' + e(App.vraiNom(qui)) + '</h1><p class="doux">' + (P.absent(qui) ? 'Son téléphone ne répond plus.' : e(f.ecoute)) + '</p>') + '</div>'
       + '<ul class="pastilles" aria-label="Ordre de passage">' + p.ordre.filter((id) => App.la([id]).length).map((id) => { const k = p.ordre.indexOf(id); return '<li data-k="' + e(id) + '" class="' + (k === i ? 'parle' : k < i ? 'fait' : '') + '">' + (k < i ? App.icon('check') : '') + e(App.vraiNom(id)) + '</li>'; }).join('') + '</ul>' + (moi ? (charge ? '' : App.aide.rappel(p, 'parler')) : p.t < 2 ? App.aide.rappel(p, 'ecouter') : '') + App.carteHTML(true),
     pied: moi ? App.B('manche.dit', envoye ? 'Envoi…' : f.fini, { c: 'btn-primary', a: p.t, x: envoye, k: 'dit' }) : App.forcer('Passer son tour')
@@ -52,12 +52,12 @@ App.ecrans.vote = function (p) {
   App.nbChoix = n;
   const s = App.selection('v' + p.r + '.' + p.vote, autres), reste = la.filter((id) => ont.indexOf(id) < 0), haut = App.hautManche(p, App.s(ont.length, 'vote') + ' sur ' + la.length);
   if (fait) return {
-    id: 'vote' + p.r + '.' + p.vote + 'ok', haut,
-    corps: '<div class="titre"><h1>A voté</h1><p class="doux">' + (P.mien.v[p.vote] && P.mien.v[p.vote].length ? 'Ton choix : ' + App.ui.esc(App.liste(P.mien.v[p.vote].map(App.vraiNom))) : 'Ton vote est enregistré.') + '</p></div>',
+    id: 'vote' + p.r + '.' + p.vote + 'ok', son: 'poser', haut,
+    corps: '<div class="urne" aria-hidden="true"><i>' + App.icon('check') + '</i></div><div class="titre"><h1>A voté</h1><p class="doux">' + (P.mien.v[p.vote] && P.mien.v[p.vote].length ? 'Ton choix : ' + App.ui.esc(App.liste(P.mien.v[p.vote].map(App.vraiNom))) : 'Ton vote est enregistré.') + '</p></div>',
     pied: (reste.length ? App.attente(reste) : '') + App.forcer('Compter sans attendre')
   };
   return {
-    id: 'vote' + p.r + '.' + p.vote, haut, c: 'en-haut',
+    id: 'vote' + p.r + '.' + p.vote, son: 'vote', haut, c: 'en-haut',
     corps: '<div class="titre"><h1>' + (p.vote ? 'Égalité, on revote' : (n > 1 ? 'Qui sont les imposteurs ?' : 'Qui est l\'imposteur ?')) + '</h1>' + (n > 1 ? '<p class="doux">Choisis ' + n + ' personnes.</p>' : (p.vote ? '<p class="doux">Il faut les départager.</p>' : '')) + '</div>' + (p.vote ? '' : App.aide.rappel(p, 'vote')) + App.listeChoix(autres, s, App.vraiNom),
     pied: App.B('manche.voter', 'Voter', { c: 'btn-primary', x: s.length !== n, a: p.vote })
   };
@@ -68,12 +68,12 @@ App.ecrans.devine = function (p) {
   if (pris.indexOf(moi) >= 0 && p.ont.indexOf(moi) < 0 && !P.mien.d) {
     const s = App.selection('d' + p.r, p.choix);
     return {
-      id: 'devine' + p.r, haut, c: 'en-haut', corps: '<div class="titre"><h1>Dernière chance</h1><p class="doux">L\'imposteur, c\'est toi, et ça s\'est vu. Retrouve le mot secret pour gagner 2 points.</p></div>' + App.listeChoix(p.choix, s, (x) => x),
+      id: 'devine' + p.r, son: 'revele', haut, c: 'en-haut', corps: '<div class="titre"><h1>Dernière chance</h1><p class="doux">L\'imposteur, c\'est toi, et ça s\'est vu. Retrouve le mot secret pour gagner 2 points.</p></div>' + App.listeChoix(p.choix, s, (x) => x),
       pied: App.B('manche.deviner', 'Valider', { c: 'btn-primary', x: !s.length })
     };
   }
   return {
-    id: 'devine' + p.r + 'att', haut, corps: '<div class="titre"><p class="doux">' + (pris.length > 1 ? 'Imposteurs démasqués' : 'Imposteur démasqué') + '</p><h1 class="coupable">' + App.ui.esc(App.liste(pris.map(App.vraiNom))) + '</h1><p class="doux">Dernière chance : retrouver le mot secret.</p></div>',
+    id: 'devine' + p.r + 'att', son: pris.indexOf(moi) < 0 ? 'revele' : '', c: pris.indexOf(moi) < 0 ? 'suspense' : '', haut, corps: '<div class="titre"><p class="doux">' + (pris.length > 1 ? 'Imposteurs démasqués' : 'Imposteur démasqué') + '</p><h1 class="coupable">' + App.ui.esc(App.liste(pris.map(App.vraiNom))) + '</h1><p class="doux apres">Dernière chance : retrouver le mot secret.</p></div>',
     pied: (reste.length ? App.attente(reste) : '') + App.forcer('Continuer sans attendre')
   };
 };

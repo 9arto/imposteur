@@ -17,6 +17,7 @@ const na = App.db.normalize({ aide: { vu: true, manche: 'ABCDE.1', futur: 2 } })
 ok(Array.isArray(na.formes) && App.db.normalize({ aide: { formes: ['mime', 3] } }).aide.formes.join() === 'mime', 'façons de jouer découvertes : retenues');
 ok(na.vu === true && na.manche === 'ABCDE.1' && na.futur === 2, 'aide déjà vue : retenue');
 ok(['x', null, [1], 3].every((x) => App.db.normalize({ aide: x }).aide.vu === false), 'aide abîmée : remise à zéro');
+ok(n.sons === true && App.db.normalize({ sons: false }).sons === false && App.db.normalize({ sons: 'x' }).sons === true, 'sons : oui par défaut, coupés si demandé');
 // Données illisibles : mises de côté, pas écrasées.
 App.db.load.call(App.db); // localStorage vide
 ok(App.db.data.famille.length === 0, 'premier lancement');

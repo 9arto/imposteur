@@ -1,5 +1,5 @@
 /* Imposteur — AFFICHAGE : un seul écran à la fois, choisi d'après l'état de la partie.
-   Chaque écran renvoie { id, haut, corps, pied }. Au même écran, seules les différences sont appliquées
+   Chaque écran renvoie { id, haut, corps, pied } et, s'il le faut, son (voir son.js). Au même écran, seules les différences sont appliquées
    (App.morph) : rien ne clignote, un appui en cours ou un texte en train d'être tapé est gardé. */
 window.App = window.App || {};
 App.ecrans = App.ecrans || {};
@@ -58,6 +58,7 @@ App.render = function () {
   if (neuf) {
     App._ecran = e.id; App._neufA = Date.now();
     if (/a-toi/.test(e.c)) App.motion.haptic();
+    App.son.jouer(e.son);
     main.replaceChildren(c);
     main.classList.remove('entre'); void main.offsetWidth; main.classList.add('entre');
     const h = main.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } // les lecteurs d'écran annoncent le nouvel écran
