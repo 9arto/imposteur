@@ -2,7 +2,11 @@
 
 ## Le jeu
 - 1 imposteur, ou 2 possibles à partir de 7 joueurs. Au choix : il sait qu'il est imposteur, ou il a un mot proche sans le savoir.
-- Déroulé : carte (appui maintenu) → un mot d'indice chacun à voix haute → discussion → vote secret → révélation. Un imposteur démasqué peut encore gagner en devinant le mot. Points cumulés sur les manches.
+- Déroulé : carte (appui maintenu) → à chacun son tour, selon la façon de jouer → discussion → vote secret → révélation. Un imposteur démasqué peut encore gagner en devinant le mot. Points cumulés sur les manches.
+- Façons de jouer (`app/js/ecrans/formes.js`, tous les textes) : un mot, questions, mime, histoire. « Surprise » (réglage de départ) commence par un mot, puis change à chaque manche, jamais deux fois de suite la même. Même moteur pour toutes.
+- Esprit : jeu d'ambiance, vivant, drôle, pas pénible. Manches courtes, consignes d'une ligne.
+- Aide : 3 pages au premier jeu, puis un rappel par écran la première fois que chaque façon de jouer est découverte. « Je connais déjà » les coupe.
+- **Rien à l'écran ne doit trahir l'imposteur** : textes et idées identiques pour tous.
 - 312 mots tout public par thèmes (`app/js/jeu/mots.js`) + mots de la famille ajoutés dans l'appli.
 
 ## Technique

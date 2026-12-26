@@ -27,7 +27,20 @@ const vote = (S, id, l) => { const v = []; v[S.vote] = l; if (S.vote) v[0] = v[0
   const P = partie(14); ok(M.presents(P).length === 12 && M.vue(P).plein, '12 joueurs au plus');
   const D = M.nouvelle(); M.synchro(D, { a: 'Papi', b: 'papi', c: '  ' }); ok(D.joueurs.map((j) => j.nom).join() === 'Papi,papi 2,Joueur', 'prénoms en double : ' + D.joueurs.map((j) => j.nom));
   ok(!M.manche(partie(5, { themes: [] })), 'aucun thème choisi : on ne commence pas');
-  ok(JSON.stringify(M.reglages({ mode: 'x', nb: 9, manches: 'z', tours: null, themes: ['noel', 'pirate<'] })) === JSON.stringify({ mode: 'sait', nb: 1, manches: 5, tours: 2, themes: ['noel'], famille: true }), 'réglages abîmés réparés');
+  ok(JSON.stringify(M.reglages({ mode: 'x', nb: 9, manches: 'z', tours: null, themes: ['noel', 'pirate<'] })) === JSON.stringify({ mode: 'sait', nb: 1, manches: 5, tours: 2, themes: ['noel'], famille: true, forme: 'surprise' }), 'réglages abîmés réparés');
+  { // mode Questions : même déroulé, annoncé à tous ; une partie commencée avant cette version reste en « mots »
+  const S = partie(5, { forme: 'questions', tours: 1 }); ok(S.reglages.forme === 'questions' && M.vue(S).forme === 'questions', 'mode Questions annoncé');
+  M.manche(S); S.ordre.forEach((id) => M.coup(S, id, { r: S.r, vu: true })); for (let i = 0; i < 5; i++) { ok(S.phase === 'indices', 'question ' + i); M.coup(S, S.ordre[i], { r: S.r, t: i }); } ok(S.phase === 'debat', 'une question chacun puis débat');
+  delete S.reglages.forme; delete S.forme; ok(M.vue(S).forme === 'mots', 'ancienne partie : mots');
+}
+  { // mode Surprise : un mot d'abord, jamais deux fois de suite la même façon de jouer, toutes vues en 4 manches
+  for (let k = 0; k < 60; k++) {
+    const S = partie(5, { forme: 'surprise', manches: 7 }), l = []; ok(M.vue(S).forme === 'surprise', 'surprise annoncée au salon');
+    for (let i = 0; i < 7; i++) { M.manche(S); l.push(S.forme); ok(M.vue(S).forme === S.forme, 'façon de la manche publiée'); if (i === 2) { M.annuler(S, 'nombre'); M.manche(S); ok(S.forme === l[2], 'manche refaite : même façon'); } while (S.phase !== 'resultat') force(S); }
+    ok(l[0] === 'mots' && new Set(l.slice(0, 4)).size === 4 && l.every((f, i) => M.FORMES.indexOf(f) >= 0 && f !== l[i - 1]), 'surprise variée : ' + l);
+    M.finir(S); ok(M.vue(S).forme === 'surprise' && M.rejouer(S) && M.manche(S) && S.forme !== l[6], 'nouvelle partie : la surprise continue');
+  } }
+  M.FORMES.forEach((f) => { const S = partie(4, { forme: f }); M.manche(S); ok(S.forme === f, 'façon choisie : ' + f); });
   ok(M.reglages({ themes: 5 }).themes === null, 'thèmes abîmés');
 }
 

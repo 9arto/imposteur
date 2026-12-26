@@ -7,7 +7,8 @@
 window.App = window.App || {};
 App.moteur = {
   MIN: 4, MAX: 12, DEUX: 7, FAMILLE_MIN: 6,
-  REGLAGES: { mode: 'sait', nb: 1, manches: 5, tours: 2, themes: null, famille: true },
+  FORMES: ['mots', 'questions', 'mime', 'histoire'], // façons de jouer : même déroulé, seule la consigne change (textes : ecrans/formes.js)
+  REGLAGES: { mode: 'sait', nb: 1, manches: 5, tours: 2, themes: null, famille: true, forme: 'surprise' }, // surprise = une façon de jouer différente à chaque manche
 
   /* Hasard : remplacé par une suite connue dans les tests. */
   hasard() {
@@ -22,7 +23,7 @@ App.moteur = {
 
   nouvelle(reglages, famille, joues) {
     return { v: 1, rev: 1, phase: 'salon', manche: 0, r: 0, reglages: this.reglages(reglages), famille: this.famille(famille), joueurs: [],
-      ordre: [], imp: [], mot: '', autre: '', theme: '', choix: [], vus: [], t: 0, vote: 0, sieges: 0, candidats: [], votes: [{}, {}], elus: [], devine: {}, gains: {}, annule: '', joues: (joues || []).slice(-200) };
+      ordre: [], imp: [], mot: '', autre: '', theme: '', forme: '', sac: [], choix: [], vus: [], t: 0, vote: 0, sieges: 0, candidats: [], votes: [{}, {}], elus: [], devine: {}, gains: {}, annule: '', joues: (joues || []).slice(-200) };
   },
   /* Réglages venus de la mémoire du téléphone : on ne garde que des valeurs permises. */
   reglages(r) {
@@ -31,7 +32,7 @@ App.moteur = {
     const connus = App.MOTS.map((t) => t.id);
     const th = Array.isArray(r.themes) ? connus.filter((id) => r.themes.indexOf(id) >= 0) : null;
     return { mode: un(r.mode, ['sait', 'proche'], d.mode), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours),
-      themes: th && th.length < connus.length ? th : null, famille: r.famille !== false };
+      themes: th && th.length < connus.length ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme) };
   },
   /* Mots de la famille : 60 au plus, 24 lettres au plus, sans doublon. */
   famille(l) {
@@ -96,7 +97,9 @@ App.moteur = {
     if (S.phase !== 'salon' && S.phase !== 'resultat') return false;
     if (!this.peutCommencer(S)) return false;
     if (S.phase === 'resultat' && !S.annule && S.manche >= S.reglages.manches) return false;
-    if (!(S.phase === 'resultat' && S.annule)) S.manche++;
+    const refaite = S.phase === 'resultat' && !!S.annule;
+    if (!refaite) S.manche++;
+    if (!refaite || !S.forme) S.forme = this.tirerForme(S);
     S.r++;
     const ids = this.presents(S).map((j) => j.id), n = ids.length, d = S.r % n;
     S.ordre = ids.slice(d).concat(ids.slice(0, d)); // chacun commence à son tour
@@ -108,6 +111,15 @@ App.moteur = {
     S.vus = []; S.t = 0; S.vote = 0; S.sieges = nb; S.candidats = []; S.votes = [{}, {}]; S.elus = []; S.devine = {}; S.gains = {}; S.annule = '';
     S.phase = 'cartes';
     return true;
+  },
+  /* Mode Surprise : d'abord le plus simple, puis toutes les façons de jouer dans le désordre, jamais deux fois de suite la même. */
+  tirerForme(S) {
+    if (S.reglages.forme !== 'surprise') return S.reglages.forme || 'mots';
+    if (!S.forme) { S.sac = this.melanger(this.FORMES.slice(1)); return 'mots'; }
+    let l = (S.sac || []).filter((f) => f !== S.forme);
+    if (!l.length) l = this.melanger(this.FORMES.filter((f) => f !== S.forme));
+    S.sac = l.slice(1);
+    return l[0];
   },
   /* Choisit un thème, puis un mot pas encore joué. */
   piocher(S) {
@@ -226,7 +238,7 @@ App.moteur = {
 
   /* ---------- Ce que tout le monde peut lire ---------- */
   vue(S) {
-    const p = { v: 1, rev: S.rev, phase: S.phase, r: S.r, manche: S.manche, manches: S.reglages.manches, tours: S.reglages.tours, mode: S.reglages.mode, nb: S.phase === 'salon' ? S.reglages.nb : S.imp.length,
+    const p = { v: 1, rev: S.rev, phase: S.phase, r: S.r, manche: S.manche, manches: S.reglages.manches, tours: S.reglages.tours, mode: S.reglages.mode, forme: (S.phase === 'salon' || S.phase === 'fin' ? '' : S.forme) || S.reglages.forme || 'mots', nb: S.phase === 'salon' ? S.reglages.nb : S.imp.length,
       joueurs: S.joueurs.map((j) => ({ id: j.id, nom: j.nom, pts: j.pts, la: j.la })), plein: this.presents(S).length >= this.MAX };
     if (S.phase === 'salon' || S.phase === 'fin') return p;
     p.ordre = S.ordre;

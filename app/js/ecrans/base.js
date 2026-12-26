@@ -49,6 +49,7 @@ App.ecranCourant = function () {
 };
 
 App.render = function () {
+  App.aide.suivre();
   const e = App.ecranCourant();
   if (App.tenu && App._ecran !== e.id) return; // carte maintenue : l'écran change dès que le doigt la relâche
   const main = document.getElementById('main');
@@ -66,6 +67,7 @@ App.render = function () {
     const f = App.fenetres[App.fenetre](App.fenetreArg);
     if (f) App.morphDans(document.querySelector('#fenetre .sheet-corps'), App._modele(f)); else App.fermer();
   }
+  App.aide.proposer();
   App.update.montrer();
 };
 

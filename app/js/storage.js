@@ -15,6 +15,8 @@ App.db = {
     d.reglages = d.reglages && typeof d.reglages === 'object' ? d.reglages : {}; // réglages de partie préférés
     d.famille = mots(d.famille);                                      // mots de la famille : restent sur ce téléphone
     d.joues = mots(d.joues).slice(-200);                              // mots déjà joués, pour ne pas les revoir
+    d.aide = d.aide && typeof d.aide === 'object' && !Array.isArray(d.aide) ? Object.assign({}, d.aide) : {}; // aide de départ et rappels déjà vus (voir ecrans/aide.js)
+    d.aide.vu = d.aide.vu === true; d.aide.manche = typeof d.aide.manche === 'string' ? d.aide.manche : ''; d.aide.formes = mots(d.aide.formes);
     d.schemaVersion = App.db.SCHEMA;
     return d;
   },

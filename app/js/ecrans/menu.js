@@ -40,10 +40,15 @@ App.actions['menu.retirer'] = (id) => { App.fermer(); App.partie.retirer(id); };
 App.actions['menu.terminer'] = () => { App.fermer(); App.partie.commander((m, S) => m.finir(S)); };
 App.actions['menu.quitter'] = () => { App.fermer(); App.aller('accueil', { code: '' }); App.partie.quitter(); };
 
-App.fenetres.regles = () => App.tete('Règles du jeu')
-  + '<ol class="etapes"><li>Chacun découvre sa carte. Tout le monde a le même mot, sauf l\'imposteur.</li><li>À tour de rôle, dis un mot d\'indice à voix haute. Trop clair, tu aides l\'imposteur. Trop vague, tu as l\'air suspect.</li><li>Discutez, puis votez en secret pour démasquer l\'imposteur.</li><li>S\'il est démasqué, il a une dernière chance : retrouver le mot secret.</li></ol>'
+App.fenetres.regles = function () {
+  const p = App.partie.etat === 'joue' && App.partie.pub, f = App.forme(p), toutes = !p || p.forme === 'surprise';
+  return App.tete('Règles du jeu')
+  + '<ol class="etapes"><li>Chacun découvre sa carte. Tout le monde a le même mot, sauf l\'imposteur.</li><li>' + f.regle + '</li><li>Discutez, puis votez en secret pour démasquer l\'imposteur.</li><li>S\'il est démasqué, il a une dernière chance : retrouver le mot secret.</li></ol>'
   + '<div class="reglage"><h3>Les points</h3><p>Imposteur jamais démasqué : 3 points. Démasqué, mais il retrouve le mot : 2 points.</p><p>Les autres : 1 point pour avoir désigné un imposteur, et 1 de plus si l\'imposteur perd.</p></div>'
-  + '<p class="doux petit">De 4 à 12 joueurs, dans la même pièce. C\'est encore mieux à partir de 5.</p>';
+  + (toutes ? '<div class="reglage"><h3>Les autres façons de jouer</h3>' + App.moteur.FORMES.slice(1).map((k) => '<p><b>' + App.FORMES[k].nom + '.</b> ' + App.FORMES[k].regle + '</p>').join('') + '<p><b>Surprise.</b> Une façon différente à chaque manche.</p></div>' : '')
+  + '<p class="doux petit">De 4 à 12 joueurs, dans la même pièce. C\'est encore mieux à partir de 5.</p>'
+  + App.B('aide.revoir', 'Revoir l\'aide de départ', { c: 'btn-secondary' });
+};
 
 App.fenetres.appli = () => App.tete('Réglages')
   + '<div class="reglage"><h3>Apparence</h3>' + App.segments('menu.theme', ['auto', 'light', 'dark'].map((k) => [k, App.theme.LABELS[k]]), App.theme.get()) + '</div>'

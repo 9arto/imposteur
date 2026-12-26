@@ -18,7 +18,7 @@ App.ecrans.resultat = function (p) {
     id: 'resultat' + p.r, haut: App.hautManche(p),
     corps: '<div class="titre"><p class="doux">' + (n > 1 ? 'Les imposteurs étaient' : 'L\'imposteur était') + '</p><h1 class="coupable">' + noms(p.imp) + '</h1><p class="apres">' + bilan + '</p></div>'
       + '<div class="mot apres"><small>Le mot secret</small><strong>' + e(p.mot) + '</strong>' + (p.autre ? '<small>' + (n > 1 ? 'Les imposteurs avaient' : 'L\'imposteur avait') + ' : ' + e(p.autre) + '</small>' : '') + '</div>'
-      + '<ul class="gains apres" aria-label="Points de la manche">' + gains.map((id) => '<li data-k="' + e(id) + '"' + (p.gains[id] ? '' : ' class="zero"') + '><span>' + e(App.vraiNom(id)) + '</span><b>+' + p.gains[id] + '</b></li>').join('') + '</ul>',
+      + '<ul class="gains apres" aria-label="Points de la manche">' + gains.map((id) => '<li data-k="' + e(id) + '"' + (p.gains[id] ? '' : ' class="zero"') + '><span>' + e(App.vraiNom(id)) + '</span><b>+' + p.gains[id] + '</b></li>').join('') + '</ul>' + App.aide.rappel(p, 'resultat'),
     pied: App.B('ui.ouvrir', 'Scores', { a: 'scores', i: 'trophy', k: 'sc' }) + (p.derniere ? (P.hote ? App.B('resultat.fin', 'Voir le classement', { c: 'btn-primary', k: 'suite' }) : '<p class="doux centre" data-k="suite">' + hote + ' ouvrira le classement.</p>') : suite)
   };
 };

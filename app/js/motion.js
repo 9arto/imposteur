@@ -8,6 +8,7 @@ App.motion = {
   /* Petite vibration iPhone (astuce de l'interrupteur iOS 18+, sans garantie) ; Android : vibrate. */
   haptic() {
     try {
+      if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // écran jamais touché : le navigateur refuserait
       if (navigator.vibrate) { navigator.vibrate(12); return; }
       const label = document.createElement('label'), input = document.createElement('input');
       input.type = 'checkbox'; input.setAttribute('switch', '');

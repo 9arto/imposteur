@@ -5,7 +5,7 @@ App.qrPartie = function () { const l = App.partie.lienPartie(); if (!App._qr || 
 
 App.ecrans.salon = function (p) {
   const P = App.partie, M = App.moteur, la = p.joueurs.filter((j) => j.la), e = App.ui.esc, manque = M.MIN - la.length;
-  const resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', p.mode === 'proche' ? 'mot proche' : '', App.s(p.manches, 'manche')].filter(Boolean).join(' · ');
+  const resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', p.mode === 'proche' ? 'mot proche' : '', p.forme === 'mots' ? '' : App.FORMES[p.forme].nom.toLowerCase(), App.s(p.manches, 'manche').replace(' ', '\u00a0')].filter(Boolean).join(' · ');
   return {
     id: 'salon', haut: '<span>Partie ' + e(P.code) + '</span>' + App.boutonMenu(),
     corps: '<button type="button" class="invite" data-act="ui.ouvrir" data-arg="qr" data-k="qr">' + App.qrPartie() + '<span>Scanne pour jouer ou tape le code<b>' + e(P.code) + '</b></span></button>'
@@ -30,12 +30,13 @@ App.fenetres.qr = () => (App.partie.etat === 'joue' ? App.tete('Rejoindre la par
 App.segments = (act, valeurs, choisi) => '<div class="segmented">' + valeurs.map((v) => App.B(act, v[1], { c: '', a: v[0], p: String(v[0]) === String(choisi) })).join('') + '</div>';
 App.fenetres.partie = function () {
   const P = App.partie; if (!P.hote || !P.pub || P.pub.phase !== 'salon') return '';
-  const r = P.S.reglages, bloc = (t, corps, note) => '<div class="reglage"><h3>' + t + '</h3>' + corps + (note ? '<p>' + note + '</p>' : '') + '</div>';
+  const r = P.S.reglages, forme = r.forme || 'mots', bloc = (t, corps, note) => '<div class="reglage"><h3>' + t + '</h3>' + corps + (note ? '<p>' + note + '</p>' : '') + '</div>';
   return App.tete('Réglages de la partie')
+    + bloc('Façon de jouer', '<div class="puces">' + ['surprise'].concat(App.moteur.FORMES).map((f) => App.B('salon.forme', App.FORMES[f].nom, { c: 'puce', a: f, p: f === forme, i: f === forme ? 'check' : '' })).join('') + '</div>', App.FORMES[forme].note)
     + bloc('L\'imposteur', App.segments('salon.mode', [['sait', 'Il le sait'], ['proche', 'Mot proche']], r.mode), r.mode === 'sait' ? 'Il connaît le thème, pas le mot. Il doit bluffer.' : 'Il reçoit un mot voisin, sans savoir que c\'est lui.')
     + bloc('Nombre d\'imposteurs', App.segments('salon.nb', [[1, '1'], [2, '2']], r.nb), r.nb === 2 ? 'À partir de ' + App.moteur.DEUX + ' joueurs. Un seul en dessous.' : '')
     + bloc('Manches', App.segments('salon.manches', [[3, '3'], [5, '5'], [7, '7']], r.manches))
-    + bloc('Indices par joueur', App.segments('salon.tours', [[1, '1'], [2, '2'], [3, '3']], r.tours))
+    + bloc('Tours de table', App.segments('salon.tours', [[1, '1'], [2, '2'], [3, '3']], r.tours))
     + '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'themes', html: '<span>Thèmes : ' + (r.themes ? r.themes.length + ' sur ' + App.MOTS.length : 'tous') + '</span>' + App.icon('chevron-right') })
     + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>';
 };
@@ -54,6 +55,7 @@ App.regler = function (change) {
   App.db.data.reglages = Object.assign({}, App.db.data.reglages, P.S.reglages); App.db.save();
 };
 App.actions['salon.mode'] = (v) => App.regler({ mode: v });
+App.actions['salon.forme'] = (v) => App.regler({ forme: v });
 App.actions['salon.nb'] = (v) => App.regler({ nb: +v });
 App.actions['salon.manches'] = (v) => App.regler({ manches: +v });
 App.actions['salon.tours'] = (v) => App.regler({ tours: +v });

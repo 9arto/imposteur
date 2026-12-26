@@ -21,7 +21,8 @@ const dodo = (ms) => new Promise((r) => setTimeout(r, ms)), bilan = [];
         const p = await (c || await o.contexte()).newPage(); p.setDefaultTimeout(30000);
         p.on('pageerror', (e) => { if (!/access control checks/.test(e.message)) soucis.push('erreur : ' + e.message); }); // WebKit : envoi interrompu par un rechargement
         p.on('dialog', (d) => { soucis.push('dialogue : ' + d.message()); d.dismiss(); });
-        p.on('console', (m) => { if (m.type() === 'error' && !normale(m) && !(coupures && /Failed to load|network|EventSource|access control|offline|Fetch API/i.test(m.text()))) soucis.push('console : ' + m.text().slice(0, 160)); });
+        // Essai E : le joueur retiré signale parfois encore sa présence dans la seconde ; le serveur doit la refuser.
+        p.on('console', (m) => { if (m.type() === 'error' && !normale(m) && !(lettre === 'E' && /401/.test(m.text()) && /\/salon\/presence\/\w+\.json/.test(m.location().url)) && !(coupures && /Failed to load|network|EventSource|access control|offline|Fetch API/i.test(m.text()))) soucis.push('console : ' + m.text().slice(0, 160) + ' ' + (m.location().url || '').replace(/\?.*/, '')); });
         await p.goto(url || E.adresse); await p.waitForFunction(() => window.App && App._ecran); return p;
       },
       regler: (p) => p.evaluate(() => { Object.assign(App.partie.DELAIS, { battement: 1500, presence: 1000, absent: 15000, hoteAbsent: 9000, reprises: [200, 300, 400, 500] }); }),
@@ -29,8 +30,9 @@ const dodo = (ms) => new Promise((r) => setTimeout(r, ms)), bilan = [];
       texte: (p, t) => p.waitForFunction((x) => document.body.innerText.replace(/\s+/g, ' ').includes(x), t).catch(async () => { throw new Error('texte absent « ' + t + ' » ; vu : ' + (await p.evaluate(() => document.getElementById('main').innerText)).replace(/\s+/g, ' ').slice(0, 200)); }),
       clic: async (p, act, arg) => { await dodo(450); const f = await p.evaluate(() => !!App.fenetre); await p.locator((f ? '#fenetre ' : '#main ') + '[data-act="' + act + '"]' + (arg != null ? '[data-arg="' + arg + '"]' : '')).first().click(); },
       voir: async (p, id, saut) => { miens.forEach((x) => { x.pause = true; }); await dodo(300); await p.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'), null, { polling: 80 }); const f = lettre + ++n + '-' + id; await p.screenshot({ path: path.join(dossier, f + '.png') }); (await p.evaluate(controle)).forEach((x) => soucis.push(f + ' : ' + x)); if (!saut) miens.forEach((x) => { x.pause = false; }); },
-      creer: async (p, nom) => { await o.regler(p); await o.clic(p, 'accueil.creer'); await p.fill('#nom', nom || 'Jérémy'); await o.clic(p, 'accueil.valider'); await o.ecran(p, 'salon'); return p.evaluate(() => App.partie.code); },
-      entrer: async (p, code, nom) => { await p.goto(E.adresse + '#p=' + code); await o.regler(p); await o.ecran(p, 'prenom'); await p.fill('#nom', nom); await o.clic(p, 'accueil.valider'); },
+      passer: async (p) => { await p.waitForFunction(() => App.fenetre === 'depart').catch(() => { throw new Error('aide de départ absente'); }); await o.clic(p, 'aide.passer'); },
+      creer: async (p, nom, garde) => { await o.regler(p); await o.clic(p, 'accueil.creer'); await p.fill('#nom', nom || 'Jérémy'); await o.clic(p, 'accueil.valider'); await o.ecran(p, 'salon'); if (!garde) await o.passer(p); return p.evaluate(() => App.partie.code); },
+      entrer: async (p, code, nom) => { await p.goto(E.adresse + '#p=' + code); await o.regler(p); await o.ecran(p, 'prenom'); await p.fill('#nom', nom); await o.clic(p, 'accueil.valider'); await o.passer(p); },
       robots: async (code, noms) => { const l = noms.map(() => telephone()); for (let i = 0; i < l.length; i++) { Object.assign(l[i].P.DELAIS, { absent: 15000, hoteAbsent: 60000, presence: 1000 }); await l[i].P.rejoindre(code, noms[i]).catch(async (e) => { if (e.type !== 'reseau') throw e; await dodo(500); await l[i].P.rejoindre(code, noms[i]); }); robots.add(l[i]); miens.push(l[i]); } return l; },
       lancer: async (p, combien) => { await p.waitForFunction((k) => App.partie.pub.joueurs.length === k, combien); await o.clic(p, 'salon.commencer'); await o.ecran(p, 'cartes'); },
       carte: (p) => p.waitForFunction(() => App.partie.carte).then(() => p.evaluate(() => { const c = App.partie.carte; return JSON.stringify([c.r, !!c.imp, c.mot || '', c.theme]); })),
@@ -105,6 +107,12 @@ const dodo = (ms) => new Promise((r) => setTimeout(r, ms)), bilan = [];
       const forcer = async (re) => { await h.evaluate(() => App.actions['manche.forcer'](App.moteur.repere(App.partie.S))); if (re) await o.ecran(h, re); }; for (let k = 0; k < 30 && await h.evaluate(() => App.partie.S.phase) !== 'vote'; k++) await forcer(); await o.ecran(h, 'vote'); await o.clic(h, 'manche.choisir', id); await o.clic(h, 'manche.voter'); await o.ecran(h, '^vote.*ok'); await forcer('devine');
       await o.ecran(i, 'devine1$'); await o.voir(i, 'devine', true); await o.voir(h, 'devine-attente', true); const mot = await h.evaluate(() => App.partie.S.mot); await o.clic(i, 'manche.choisir', mot); await o.clic(i, 'manche.deviner'); await o.ecran(i, 'resultat'); await o.voir(i, 'gagne-au-mot', true); o.vrai(await h.evaluate((x) => App.partie.S.gains[x], id) === 2, 'pas 2 points');
       await o.clic(h, 'ui.ouvrir', 'menu'); await o.clic(h, 'ui.ouvrir', 'quitter'); await o.clic(h, 'menu.quitter'); await o.ecran(h, '^accueil$'); await i.waitForFunction(() => App.partie.hote || App.partie.salon.meta.hote !== undefined); await i.waitForFunction(() => App.partie.pub.joueurs.filter((j) => j.la).length === 3, null, { timeout: 15000 }).catch(() => o.dire('organisateur parti : personne ne prend la suite'));
+    }),
+    essai('K', 'manche lancée pendant que l\'aide est ouverte, mode Questions', async (o) => {
+      const h = await o.page(), code = await o.creer(h), i = await o.page(); await i.goto(E.adresse + '#p=' + code); await o.ecran(i, 'prenom'); await i.fill('#nom', 'Papi'); await o.clic(i, 'accueil.valider'); await i.waitForFunction(() => App.fenetre === 'depart'); await o.clic(i, 'aide.page');
+      await o.robots(code, ['Léa', 'Zoé']); o.pause(true); await h.waitForFunction(() => App.partie.pub.joueurs.length === 4); await h.evaluate(() => App.actions['salon.forme']('questions')); await o.texte(i, 'Des questions pièges');
+      await o.clic(h, 'salon.commencer'); await o.ecran(i, 'cartes'); await i.waitForFunction(() => !App.fenetre); await o.carte(i); await o.voir(i, 'carte-accessible', true); o.vrai(await i.locator('.rappel').count() === 1, 'rappel absent');
+      o.vrai(await h.locator('.rappel').count() === 0, 'rappel montré à qui n\'en veut pas'); await o.forcer(h); await o.ecran(i, 'indices'); await i.reload(); await o.ecran(i, 'indices'); o.vrai(!(await i.evaluate(() => App.fenetre)), 'l\'aide revient toute seule');
     })
   ]);
   try {

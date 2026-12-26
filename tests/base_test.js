@@ -12,6 +12,11 @@ ok(n.champInconnu && n.champInconnu.garde === true, 'champ inconnu gardé');
 ok(n.schemaVersion === App.db.SCHEMA, 'numéro de schéma');
 ok(JSON.stringify(App.db.normalize(n)) === JSON.stringify(n), 'normalize deux fois = même résultat');
 ok(App.db.normalize(null).famille.length === 0 && App.db.normalize('n importe quoi').famille.length === 0, 'données absentes ou cassées');
+ok(n.aide.vu === false && n.aide.manche === '', 'aide de départ proposée aux anciens téléphones');
+const na = App.db.normalize({ aide: { vu: true, manche: 'ABCDE.1', futur: 2 } }).aide;
+ok(Array.isArray(na.formes) && App.db.normalize({ aide: { formes: ['mime', 3] } }).aide.formes.join() === 'mime', 'façons de jouer découvertes : retenues');
+ok(na.vu === true && na.manche === 'ABCDE.1' && na.futur === 2, 'aide déjà vue : retenue');
+ok(['x', null, [1], 3].every((x) => App.db.normalize({ aide: x }).aide.vu === false), 'aide abîmée : remise à zéro');
 // Données illisibles : mises de côté, pas écrasées.
 App.db.load.call(App.db); // localStorage vide
 ok(App.db.data.famille.length === 0, 'premier lancement');

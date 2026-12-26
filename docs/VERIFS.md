@@ -16,11 +16,11 @@ Noter le résultat dans `docs/SUIVI.md` : ce qui est testé, ce qui ne l'est pas
 - Nouvelle suite : nommée `tests/<nom>_test.js` (le modèle la lance automatiquement avant publication ; dans un ancien projet, l'ajouter à `.github/workflows/pages.yml`).
 
 ## 3. Audit d'interface
-`node tools/ecrans.js <webkit|chromium> <petit|grand> <clair|sombre> joueurs=N [nb=2]` joue une partie complète contre la fausse base, photographie chaque écran et contrôle contraste, tailles, zones à toucher et débordements. Objectif : 0 alerte, au moins une passe claire et une sombre, petit et grand écran, dont une à 12 joueurs.
+`node tools/ecrans.js <webkit|chromium> <petit|grand> <clair|sombre> joueurs=N [nb=2] [proche] [forme=mots|questions|mime|histoire]` joue une partie complète contre la fausse base, photographie chaque écran et contrôle contraste, tailles, zones à toucher et débordements. Objectif : 0 alerte, au moins une passe claire et une sombre, petit et grand écran, dont une à 12 joueurs.
 Relire les planches à l'œil : « 0 alerte » ne dit pas que l'écran est le bon.
 
 ## 3 bis. Pannes propres à ce jeu
-`node tools/pannes.js <webkit|chromium>` (essais A à J ; un seul : `seul=C`). À faire dans les deux moteurs.
+`node tools/pannes.js <webkit|chromium>` (essais A à K ; un seul : `seul=C`). À faire dans les deux moteurs, l'un après l'autre et sans autre essai en même temps : un Mac chargé donne de faux soucis (délais dépassés).
 
 ## 3 ter. Essais de panne et de malveillance (obligatoire depuis le 25/12/2026)
 **Pourquoi** : dans Kinetiks, les versions sortaient avec « tests bons, audit à 0 », et une séance pouvait pourtant être perdue. Tous nos contrôles regardaient l'appli quand tout va bien. Ceux-ci la cassent exprès. Un essai non fait = le dire dans le rapport, jamais « audit complet ».
