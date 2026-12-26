@@ -1,11 +1,11 @@
 # Suivi
 
-## 27/12/2026 — v0.8.0 (enregistrée sur ce Mac, pas publiée ; en ligne : 0.6.0)
+## 27/12/2026 — v0.8.0 (publiée)
 **Fait** : scores de la soirée (idée n° 2). Contient la 0.7.0 et la 0.6.1. Sauvegarde : `sauvegardes/avant-0.8.0_2026-12-26.tgz`.
 **Testé sur ce Mac, fausse base** : les 6 suites ; parties filmées sans alerte, Safari petit clair 12 joueurs et Chrome grand sombre 6 joueurs. Essais de panne : 11 sur 11 dans Safari et dans Chrome.
 **Pas testé** : sur de vrais téléphones.
 
-## 26/12/2026 — v0.7.0 (enregistrée sur ce Mac, pas publiée ; en ligne : 0.6.0)
+## 26/12/2026 — v0.7.0 (jamais publiée seule, incluse dans la 0.8.0)
 **Fait** : 7 thèmes « Entre amis » et le réglage « Les mots » ; vote appuyé ; complice. Contient la 0.6.1 (plusieurs modes d'imposteur, dernière chance à 12 mots). Audit visuel : résultat à 12 joueurs resserré sur petit téléphone, nom du complice plus répété quand c'est lui l'accusé.
 
 **Essai réel (Jérémy)** : plusieurs parties jouées avec la version en ligne, tout marchait bien, Android compris.
