@@ -1,6 +1,6 @@
 # Suivi
 
-## 26/12/2026 — v0.4.0 (prête, NON PUBLIÉE : en ligne = 0.3.0)
+## 26/12/2026 — v0.4.0 (publiée)
 **Fait** : titres pour rire sur le classement final ; minuteur de discussion facultatif (Libre, 1, 2, 3 min) ; sur petit téléphone à 9 joueurs ou plus, l'astuce du résultat est masquée (elle débordait).
 
 **Testé sur ce Mac, avec la fausse base locale**
