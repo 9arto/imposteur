@@ -138,10 +138,12 @@ App.partie = {
     const s = (v) => String(typeof v === 'string' ? v : '').slice(0, 40);
     const q = { phase: p.phase, mode: App.moteur.MODES.indexOf(p.mode) >= 0 ? p.mode : 'sait', forme: App.moteur.FORMES.concat('surprise').indexOf(p.forme) >= 0 ? p.forme : 'mots', plein: p.plein === true, derniere: p.derniere === true, debat: [1, 2, 3].indexOf(p.debat) >= 0 ? p.debat : 0, titres: {}, annule: s(p.annule), mot: s(p.mot), autre: s(p.autre), devine: {}, qui: {}, qui2: p.qui2 && typeof p.qui2 === 'object' ? {} : null };
     ['rev', 'r', 'manche', 'manches', 'tours', 'nb', 't', 'vote', 'sieges'].forEach((k) => { q[k] = n(p[k]); });
-    ['ordre', 'vus', 'votables', 'ont', 'elus', 'pris', 'imp'].forEach((k) => { q[k] = ids(p[k]); });
+    ['ordre', 'vus', 'votables', 'ont', 'elus', 'pris', 'imp', 'surs'].forEach((k) => { q[k] = ids(p[k]); });
+    q.compl = p.compl === true; q.complice = this.bonId(p.complice) ? p.complice : '';
     const f = p.defi; q.defi = f && this.bonId(f.id) && Number.isInteger(f.n) && f.n >= 0 && f.n < App.moteur.DEFIS ? { id: f.id, n: f.n } : null;
     const g = p.reg, M = App.moteur; // absent si l'organisateur a une ancienne version
-    q.reg = g && typeof g === 'object' ? { modes: M.lireModes(g, q.mode), forme: M.FORMES.indexOf(g.forme) >= 0 || g.forme === 'surprise' ? g.forme : q.forme, defis: g.defis === true, th: Math.max(0, Math.min(99, n(g.th))) } : null;
+    q.reg = g && typeof g === 'object' ? { modes: M.lireModes(g, q.mode), forme: M.FORMES.indexOf(g.forme) >= 0 || g.forme === 'surprise' ? g.forme : q.forme, defis: g.defis === true, th: Math.max(0, Math.min(99, n(g.th))),
+      pour: ['famille', 'amis', 'tous'].indexOf(g.pour) >= 0 ? g.pour : '', appui: g.appui === true, complice: g.complice === true } : null;
     q.gains = nombres(p.gains); q.voix = nombres(p.voix); q.voix2 = p.voix2 ? nombres(p.voix2) : null;
     q.choix = (Array.isArray(p.choix) ? p.choix : []).slice(0, App.moteur.CHOIX).map(s);
     Object.keys(p.devine || {}).forEach((k) => { if (this.bonId(k)) q.devine[k] = s(p.devine[k]); });
@@ -165,7 +167,8 @@ App.partie = {
     try { c = JSON.parse(await App.reseau.lire(this.chemin('cartes/' + this.moi()))); } catch (e) { /* on réessaie */ }
     if (this._rCarte === r) this._rCarte = 0;
     if (this.etat !== 'joue' || !this.pub || this.pub.r !== r || this.carte) return;
-    if (c && c.r === r) { this.carte = { r, imp: c.imp === true, mot: String(c.mot || '').slice(0, 40), theme: String(c.theme || '').slice(0, 40) }; this.onChange(); }
+    if (c && c.r === r) { this.carte = { r, imp: c.imp === true, mot: String(c.mot || '').slice(0, 40), theme: String(c.theme || '').slice(0, 40),
+      avec: (Array.isArray(c.avec) ? c.avec : []).filter((x) => this.bonId(x)).slice(0, 2) }; this.onChange(); }
     else this._tCarte = setTimeout(() => this._chercherCarte(r), 1000);
   },
 
@@ -173,7 +176,7 @@ App.partie = {
   /* c = { vu:true } | { t:n } | { v:[…], tour:n } | { d:'mot' } */
   jouer(c) {
     const p = this.pub; if (!p || !this.mien || this.mien.r !== p.r) return;
-    if (c.v) { this.mien.v[c.tour] = c.v; for (let i = 0; i < c.tour; i++) if (!this.mien.v[i]) this.mien.v[i] = []; }
+    if (c.v) { this.mien.v[c.tour] = c.v; if (c.sur) this.mien.sur = true; for (let i = 0; i < c.tour; i++) if (!this.mien.v[i]) this.mien.v[i] = []; }
     else Object.assign(this.mien, c);
     this._noter();
     if (App.motion) App.motion.haptic();

@@ -1,6 +1,18 @@
 # Suivi
 
-## 26/12/2026 — v0.6.0 (publication demandée par Jérémy ; en ligne avant : 0.4.0)
+## 26/12/2026 — v0.7.0 (enregistrée sur ce Mac, pas publiée ; en ligne : 0.6.0)
+**Fait** : 7 thèmes « Entre amis » et le réglage « Les mots » ; vote appuyé ; complice. Contient la 0.6.1 (plusieurs modes d'imposteur, dernière chance à 12 mots). Audit visuel : résultat à 12 joueurs resserré sur petit téléphone, nom du complice plus répété quand c'est lui l'accusé.
+
+**Essai réel (Jérémy)** : plusieurs parties jouées avec la version en ligne, tout marchait bien, Android compris.
+
+**Testé sur ce Mac, avec la fausse base locale**
+- Les 6 suites `tests/*_test.js` : bonnes (851 manches, dont 390 avec complice).
+- Parties filmées, 0 alerte : Safari grand clair 6 joueurs et Chrome petit sombre 12 joueurs 2 imposteurs, Safari petit clair 12 joueurs 2 imposteurs (thèmes amis, vote appuyé, complice), Safari petit clair 8 joueurs.
+- Essais de panne A à K : 11 sur 11 dans les deux moteurs.
+
+**À faire** : étapes restantes de `FIREBASE.md` (accord de Jérémy).
+
+## 26/12/2026 — v0.6.0 (publiée)
 **Fait** : imposteur « Surprise » (le réglage change à chaque manche) ; petits défis pour rire au résultat ; 130 mots actuels en 5 thèmes (stars, chanteurs, groupes et tubes, télé et jeux vidéo, vie d'aujourd'hui) ; bouton « i » avec les règles choisies pour la partie ; bouton « Votes » au résultat (qui a voté pour qui). Contient aussi la 0.5.0.
 
 **Testé sur ce Mac, avec la fausse base locale**
@@ -9,12 +21,6 @@
 - Essais de panne A à K : 11 sur 11 dans les deux moteurs.
 
 **Testé sur la vraie base Firebase** (0.1.0) : partie complète à 5 téléphones simulés, 7 tentatives de triche refusées, organisateur absent remplacé.
-
-**Pas testé** : de vrais téléphones (son réel, bouton silencieux, caméra, veille, réseau de la maison).
-
-**À faire**
-1. Essai à 4 vrais téléphones dont un Android, avant le 30/12.
-2. Étapes restantes de `FIREBASE.md` (accord de Jérémy).
 
 ## 26/12/2026 — v0.5.0 (jamais publiée seule, incluse dans la 0.6.0)
 **Fait** : troisième réglage pour l'imposteur, « Au hasard » (un mot d'un tout autre thème, sans être prévenu).

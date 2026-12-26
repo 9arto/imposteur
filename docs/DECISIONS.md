@@ -15,7 +15,10 @@
 - **26/12/2026 — Titres de fin de partie** (accord de Jérémy) : pour rire, jamais méchants, un par personne au plus, chacun donné une seule fois ; la dernière place en a toujours un. Affichés seulement à la fin, ils ne révèlent rien pendant le jeu.
 - **26/12/2026 — Minuteur de discussion éteint au départ** (accord de Jérémy) : à zéro il prévient, il ne lance jamais le vote, pour ne pas couper un bon débat.
 - **26/12/2026 — Imposteur « Au hasard »** (demande de Jérémy) : mot pris dans un autre thème, avec le thème de ce mot sur la carte (afficher le vrai thème le préviendrait tout de suite). Les autres réglages ne changent pas.
-- **26/12/2026 — Imposteur « Surprise » et petits défis** (accord de Jérémy). Le réglage de départ reste « Il le sait », le plus simple pour débuter. Défis activés au départ, désactivables, et on peut toujours refuser.
+- **26/12/2026 — Petits défis, et plusieurs modes d'imposteur à cocher** (Jérémy ; le mode « Surprise » de l'imposteur, publié en 0.6.0, est remplacé par ce choix). Le réglage de départ reste « Il le sait », le plus simple pour débuter. Défis activés au départ, désactivables, et on peut toujours refuser.
 - **26/12/2026 — Thèmes actuels** (demande de Jérémy) : vedettes de plusieurs générations, pour que toute la table en connaisse. Chaque thème peut être retiré dans les réglages.
 - **26/12/2026 — Bouton « i » visible par tous** (demande de Jérémy) : même fenêtre pour chacun, rien sur la carte.
 - **26/12/2026 — Qui a voté pour qui** (demande de Jérémy) : dans une fenêtre à part, ouverte par « Votes » au résultat, pour ne pas charger l'écran à 12 joueurs. Le vote reste secret jusque-là, sinon les derniers à voter suivraient les autres.
+- **26/12/2026 — Dernière chance à 12 mots proches** (Jérémy : l'imposteur trouvait trop facilement). Limite connue : en « mot proche », son propre mot le met sur la piste.
+- **26/12/2026 — Vote appuyé et complice en options, coupés au départ** (demande de Jérémy) : une règle de plus à expliquer, donc jamais imposée. Complice à partir de 6 joueurs (9 avec deux imposteurs) : en dessous, trop peu d'innocents pour gagner.
+- **26/12/2026 — Thèmes « Entre amis »** (Jérémy : parties entre trentenaires). « En famille » reste le départ, pour que mamie ne tombe pas sur un mot inconnu.

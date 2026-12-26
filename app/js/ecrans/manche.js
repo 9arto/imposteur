@@ -11,8 +11,8 @@ App.forcer = (texte, c) => (App.partie.hote ? App.B('manche.forcer', texte, { c:
 App.attente = (ids) => '<p class="doux centre petit" data-k="att" role="status">' + App.ui.esc(App.attendus(ids)) + '</p>';
 
 App.carteHTML = function (mini) {
-  const c = App.partie.carte, e = App.ui.esc, t = App.tenu && c;
-  const face = !t ? '' : (c.imp ? '<strong>Tu es l\'imposteur</strong><small>Thème : ' + e(c.theme) + '</small>' : '<small>Ton mot secret</small><strong>' + e(c.mot) + '</strong>' + (mini ? '' : '<small>Thème : ' + e(c.theme) + '</small>'));
+  const c = App.partie.carte, e = App.ui.esc, t = App.tenu && c, avec = c && c.avec && c.avec.length ? e(App.liste(c.avec.map(App.vraiNom))) : '';
+  const face = !t ? '' : (c.imp ? '<strong>Tu es l\'imposteur</strong><small>Thème : ' + e(c.theme) + '</small>' : '<small>' + (mini && avec ? 'Complice de ' + avec : 'Ton mot secret') + '</small><strong>' + e(c.mot) + '</strong>' + (mini ? '' : '<small>Thème : ' + e(c.theme) + '</small>' + (avec ? '<small class="complice">Tu es complice de ' + avec + '. Aide en cachette.</small>' : '')));
   return '<button type="button" class="carte' + (mini ? ' mini' : '') + (t ? ' tenue' : '') + '" data-carte data-k="carte" aria-label="' + (t ? 'Ta carte. Relâche pour la cacher.' : 'Ta carte. Maintiens pour la voir.') + '"' + (c ? '' : ' disabled') + '>'
     + '<span class="dos">' + App.icon('eye') + '<small>' + (c ? (mini ? 'Maintiens pour revoir ta carte' : 'Maintiens pour voir') : 'Ta carte arrive…') + '</small></span><span class="face" aria-live="polite">' + face + (t && !mini ? '<small>Relâche pour cacher</small>' : '') + '</span></button>';
 };
@@ -21,7 +21,7 @@ App.ecrans.cartes = function (p) {
   const P = App.partie, vu = p.vus.indexOf(P.moi()) >= 0 || P.mien.vu, reste = App.la(p.ordre).filter((id) => p.vus.indexOf(id) < 0 && !(id === P.moi() && vu));
   return {
     id: 'cartes' + p.r, son: 'cartes', haut: App.hautManche(p),
-    corps: '<div class="titre"><p class="annonce">' + App.ui.esc(App.forme(p).annonce) + '</p><h1>Ta carte secrète</h1><p class="doux">' + (p.mode !== 'sait' ? (p.nb === 2 ? 'Deux personnes ont ' : 'Une personne a ') + (p.mode === 'hasard' ? 'un mot qui n\'a rien à voir.' : 'un mot un peu différent.') : (p.nb === 2 ? 'Deux personnes n\'ont pas le mot.' : 'Une personne n\'a pas le mot.')) + '</p></div>' + App.carteHTML() + App.aide.rappel(p, 'cartes'),
+    corps: '<div class="titre"><p class="annonce">' + App.ui.esc(App.forme(p).annonce) + '</p><h1>Ta carte secrète</h1><p class="doux">' + (p.mode !== 'sait' ? (p.nb === 2 ? 'Deux personnes ont ' : 'Une personne a ') + (p.mode === 'hasard' ? 'un mot qui n\'a rien à voir.' : 'un mot un peu différent.') : (p.nb === 2 ? 'Deux personnes n\'ont pas le mot.' : 'Une personne n\'a pas le mot.')) + (p.compl ? ' Une autre ' + (p.nb === 2 ? 'les ' : 'l\'') + 'aide en cachette.' : '') + '</p></div>' + App.carteHTML() + App.aide.rappel(p, 'cartes'),
     pied: vu ? (reste.length ? App.attente(reste) : '') + App.forcer('Commencer sans attendre') : App.B('manche.vu', 'J\'ai vu', { c: 'btn-primary', x: App.regardee !== p.r, k: 'vu' })
   };
 };
@@ -53,13 +53,13 @@ App.ecrans.vote = function (p) {
   const s = App.selection('v' + p.r + '.' + p.vote, autres), reste = la.filter((id) => ont.indexOf(id) < 0), haut = App.hautManche(p, App.s(ont.length, 'vote') + ' sur ' + la.length);
   if (fait) return {
     id: 'vote' + p.r + '.' + p.vote + 'ok', son: 'poser', haut,
-    corps: '<div class="urne" aria-hidden="true"><i>' + App.icon('check') + '</i></div><div class="titre"><h1>A voté</h1><p class="doux">' + (P.mien.v[p.vote] && P.mien.v[p.vote].length ? 'Ton choix : ' + App.ui.esc(App.liste(P.mien.v[p.vote].map(App.vraiNom))) : 'Ton vote est enregistré.') + '</p></div>',
+    corps: '<div class="urne" aria-hidden="true"><i>' + App.icon('check') + '</i></div><div class="titre"><h1>A voté</h1><p class="doux">' + (P.mien.v[p.vote] && P.mien.v[p.vote].length ? 'Ton choix : ' + App.ui.esc(App.liste(P.mien.v[p.vote].map(App.vraiNom))) + (P.mien.sur && !p.vote ? ', appuyé' : '') : 'Ton vote est enregistré.') + '</p></div>',
     pied: (reste.length ? App.attente(reste) : '') + App.forcer('Compter sans attendre')
   };
   return {
     id: 'vote' + p.r + '.' + p.vote, son: 'vote', haut, c: 'en-haut',
     corps: '<div class="titre"><h1>' + (p.vote ? 'Égalité, on revote' : (n > 1 ? 'Qui sont les imposteurs ?' : 'Qui est l\'imposteur ?')) + '</h1>' + (n > 1 ? '<p class="doux">Choisis ' + n + ' personnes.</p>' : (p.vote ? '<p class="doux">Il faut les départager.</p>' : '')) + '</div>' + (p.vote ? '' : App.aide.rappel(p, 'vote')) + App.listeChoix(autres, s, App.vraiNom),
-    pied: App.B('manche.voter', 'Voter', { c: 'btn-primary', x: s.length !== n, a: p.vote })
+    pied: (p.reg && p.reg.appui && !p.vote ? App.B('manche.appuyer', 'J\'appuie mon vote : +1 ou −1', { c: 'puce', p: !!App.sel.sur, i: App.sel.sur ? 'check' : 'plus', k: 'sur' }) : '') + App.B('manche.voter', 'Voter', { c: 'btn-primary', x: s.length !== n, a: p.vote })
   };
 };
 App.ecrans.devine = function (p) {
@@ -68,7 +68,7 @@ App.ecrans.devine = function (p) {
   if (pris.indexOf(moi) >= 0 && p.ont.indexOf(moi) < 0 && !P.mien.d) {
     const s = App.selection('d' + p.r, p.choix);
     return {
-      id: 'devine' + p.r, son: 'revele', haut, c: 'en-haut', corps: '<div class="titre"><h1>Dernière chance</h1><p class="doux">L\'imposteur, c\'est toi, et ça s\'est vu. Retrouve le mot secret pour gagner 2 points.</p></div>' + App.listeChoix(p.choix, s, (x) => x),
+      id: 'devine' + p.r, son: 'revele', haut, c: 'en-haut', corps: '<div class="titre"><h1>Dernière chance</h1><p class="doux">Ça s\'est vu ! Retrouve le mot secret : 2 points.</p></div>' + App.listeChoix(p.choix, s, (x) => x),
       pied: App.B('manche.deviner', 'Valider', { c: 'btn-primary', x: !s.length })
     };
   }
@@ -86,7 +86,8 @@ App.ecrans.spectateur = (p) => ({
 App.actions['manche.vu'] = () => App.partie.jouer({ vu: true });
 App.actions['manche.dit'] = (t) => App.partie.jouer({ t: +t });
 App.actions['manche.forcer'] = (r) => App.partie.commander((m, S) => m.forcer(S, r));
-App.actions['manche.voter'] = (tour) => App.partie.jouer({ v: App.sel.l.slice(), tour: +tour });
+App.actions['manche.appuyer'] = () => { App.sel.sur = !App.sel.sur; App.render(); };
+App.actions['manche.voter'] = (tour) => App.partie.jouer({ v: App.sel.l.slice(), tour: +tour, sur: !!App.sel.sur && !+tour });
 App.actions['manche.deviner'] = () => App.partie.jouer({ d: App.sel.l[0] });
 App.actions['manche.choisir'] = (x) => {
   const l = App.sel.l, i = l.indexOf(x);

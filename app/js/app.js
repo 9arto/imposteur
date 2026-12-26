@@ -1,6 +1,6 @@
 /* Imposteur — démarrage. */
 window.App = window.App || {};
-App.VERSION = '0.6.1'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.7.0'; // à augmenter en même temps que VERSION dans sw.js
 
 /* À chaque nouvelle de la partie : adresse de la page, écran allumé, mots joués retenus, affichage. */
 App.partie.onChange = function () {

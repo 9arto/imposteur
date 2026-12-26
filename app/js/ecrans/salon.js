@@ -8,7 +8,7 @@ App.ecrans.salon = function (p) {
   const P = App.partie, M = App.moteur, la = p.joueurs.filter((j) => j.la), e = App.ui.esc, manque = M.MIN - la.length;
   if (App._ecran === 'salon' && la.length > App.salonVu) App.son.jouer('joueur');
   App.salonVu = la.length;
-  const modes = App.modes(p), resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', modes.length > 1 ? modes.length + '\u00a0modes' : modes[0] === 'proche' ? 'mot proche' : modes[0] === 'hasard' ? 'mot au hasard' : '', p.forme === 'mots' ? '' : App.FORMES[p.forme].nom.toLowerCase(), p.debat ? 'débat\u00a0' + p.debat + '\u00a0min' : '', App.s(p.manches, 'manche').replace(' ', '\u00a0')].filter(Boolean).join(' · ');
+  const modes = App.modes(p), resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', modes.length > 1 ? modes.length + '\u00a0modes' : modes[0] === 'proche' ? 'mot proche' : modes[0] === 'hasard' ? 'mot au hasard' : '', p.forme === 'mots' ? '' : App.FORMES[p.forme].nom.toLowerCase(), p.debat ? 'débat\u00a0' + p.debat + '\u00a0min' : '', p.reg && p.reg.pour === 'amis' ? 'entre\u00a0amis' : '', App.s(p.manches, 'manche').replace(' ', '\u00a0')].filter(Boolean).join(' · ');
   return {
     id: 'salon', haut: '<span>Partie ' + e(P.code) + '</span>' + App.boutonInfo() + App.boutonMenu(),
     corps: '<button type="button" class="invite" data-act="ui.ouvrir" data-arg="qr" data-k="qr">' + App.qrPartie() + '<span>Scanne pour jouer ou tape le code<b>' + e(P.code) + '</b></span></button>'
@@ -31,6 +31,8 @@ App.fenetres.qr = () => (App.partie.etat === 'joue' ? App.tete('Rejoindre la par
 
 /* ---------- Réglages de la partie (organisateur, au salon) ---------- */
 App.segments = (act, valeurs, choisi) => '<div class="segmented">' + valeurs.map((v) => App.B(act, v[1], { c: '', a: v[0], p: String(v[0]) === String(choisi) })).join('') + '</div>';
+/* Quels mots : la note sous le choix ('' = thèmes cochés à la main). */
+App.GROUPES = { famille: 'Connus de 7 à 90 ans.', amis: 'Marques, séries, réseaux, soirées… Pour la trentaine.', tous: 'Les deux mélangés.', '': 'Tes thèmes, choisis un par un.' };
 App.fenetres.partie = function () {
   const P = App.partie; if (!P.hote || !P.pub || P.pub.phase !== 'salon') return '';
   const r = P.S.reglages, modes = App.moteur.lireModes(r), forme = r.forme || 'mots', puces = (act, l, noms, choisi) => '<div class="puces">' + l.map((x) => App.B(act, noms[x].nom, { c: 'puce', a: x, p: x === choisi, i: x === choisi ? 'check' : '' })).join('') + '</div>', bloc = (t, corps, note) => '<div class="reglage"><h3>' + t + '</h3>' + corps + (note ? '<p>' + note + '</p>' : '') + '</div>';
@@ -38,21 +40,25 @@ App.fenetres.partie = function () {
     + bloc('Façon de jouer', puces('salon.forme', ['surprise'].concat(App.moteur.FORMES), App.FORMES, forme), App.FORMES[forme].note)
     + bloc('L\'imposteur', '<div class="puces">' + App.moteur.MODES.map((x) => { const oui = modes.indexOf(x) >= 0; return App.B('salon.mode', App.IMPOSTEUR[x].nom, { c: 'puce', a: x, p: oui, i: oui ? 'check' : 'plus' }); }).join('') + '</div>',
       modes.length > 1 ? 'Ça change à chaque manche. Le mode est annoncé avec les cartes.' : App.IMPOSTEUR[modes[0]].note + ' Tu peux choisir plusieurs modes.')
+    + bloc('Les mots', App.segments('salon.groupe', [['famille', 'En famille'], ['amis', 'Entre amis'], ['tous', 'Tous']], App.moteur.groupe(r.themes)), App.GROUPES[App.moteur.groupe(r.themes)])
     + bloc('Nombre d\'imposteurs', App.segments('salon.nb', [[1, '1'], [2, '2']], r.nb), r.nb === 2 ? 'À partir de ' + App.moteur.DEUX + ' joueurs. Un seul en dessous.' : '')
     + bloc('Manches', App.segments('salon.manches', [[3, '3'], [5, '5'], [7, '7']], r.manches))
     + bloc('Tours de table', App.segments('salon.tours', [[1, '1'], [2, '2'], [3, '3']], r.tours))
     + bloc('Temps de discussion', App.segments('salon.debat', [[0, 'Libre'], [1, '1 min'], [2, '2 min'], [3, '3 min']], r.debat || 0), r.debat ? 'À la fin, ton téléphone sonne. Tu lances le vote quand tu veux.' : '')
     + bloc('Petits défis', App.segments('salon.defis', [['oui', 'Oui'], ['non', 'Non']], r.defis ? 'oui' : 'non'), r.defis ? 'Un gage pour rire à qui perd la manche. On peut toujours refuser.' : '')
-    + '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'themes', html: '<span>Thèmes : ' + (r.themes ? r.themes.length + ' sur ' + App.MOTS.length : 'tous') + '</span>' + App.icon('chevron-right') })
+    + bloc('Vote appuyé', App.segments('salon.appui', [['oui', 'Oui'], ['non', 'Non']], r.appui ? 'oui' : 'non'), r.appui ? 'Sûr de toi ? Appuie ton vote : 1 point de plus si c\'est juste, 1 de moins sinon.' : '')
+    + bloc('Complice', App.segments('salon.complice', [['oui', 'Oui'], ['non', 'Non']], r.complice ? 'oui' : 'non'), r.complice ? 'Il a le mot, sait qui est l\'imposteur et l\'aide en cachette. À partir de ' + App.moteur.COMPLICE[r.nb - 1] + ' joueurs.' : '')
+    + '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'themes', html: '<span>Thèmes : ' + (r.themes || App.moteur.themesDe('famille')).length + ' sur ' + App.MOTS.length + '</span>' + App.icon('chevron-right') })
     + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>';
 };
 App.fenetres.themes = function () {
   const P = App.partie; if (!P.hote || !P.pub || P.pub.phase !== 'salon') return '';
-  const S = P.S, r = S.reglages, on = (id) => !r.themes || r.themes.indexOf(id) >= 0;
+  const S = P.S, r = S.reglages, choisis = r.themes || App.moteur.themesDe('famille'), liste = (amis) => App.MOTS.filter((t) => (t.pour === 'amis') === amis).map((t) => puce('salon.theme', t.id, t.nom, choisis.indexOf(t.id) >= 0)).join('');
   const puce = (act, id, nom, oui) => App.B(act, nom, { c: 'puce', a: id, p: oui, i: oui ? 'check' : 'plus' });
-  return App.tete('Thèmes', 'partie') + '<div class="puces">' + App.MOTS.map((t) => puce('salon.theme', t.id, t.nom, on(t.id))).join('')
-    + (S.famille.length >= App.moteur.FAMILLE_MIN ? puce('salon.themeFamille', '', 'La famille', r.famille) : '') + '</div>'
-    + (App.moteur.aDesMots(S) ? '' : '<p class="erreur" role="alert">Garde au moins un thème.</p>') + App.B('salon.tous', 'Tout choisir', { x: !r.themes });
+  return App.tete('Thèmes', 'partie') + '<div class="reglage"><h3>Pour tout le monde</h3><div class="puces">' + liste(false)
+    + (S.famille.length >= App.moteur.FAMILLE_MIN ? puce('salon.themeFamille', '', 'La famille', r.famille) : '') + '</div></div>'
+    + '<div class="reglage"><h3>Entre amis</h3><div class="puces">' + liste(true) + '</div></div>'
+    + (App.moteur.aDesMots(S) ? '' : '<p class="erreur" role="alert">Garde au moins un thème.</p>') + App.B('salon.tous', 'Tout choisir', { x: choisis.length === App.MOTS.length });
 };
 /* Change un réglage de la partie et le retient pour la prochaine fois. */
 App.regler = function (change) {
@@ -71,10 +77,13 @@ App.actions['salon.manches'] = (v) => App.regler({ manches: +v });
 App.actions['salon.tours'] = (v) => App.regler({ tours: +v });
 App.actions['salon.debat'] = (v) => App.regler({ debat: +v });
 App.actions['salon.defis'] = (v) => App.regler({ defis: v === 'oui' });
-App.actions['salon.tous'] = () => App.regler({ themes: null });
+App.actions['salon.appui'] = (v) => App.regler({ appui: v === 'oui' });
+App.actions['salon.complice'] = (v) => App.regler({ complice: v === 'oui' });
+App.actions['salon.groupe'] = (g) => App.regler({ themes: App.moteur.themesDe(g) });
+App.actions['salon.tous'] = () => App.regler({ themes: App.moteur.themesDe('tous') });
 App.actions['salon.themeFamille'] = () => App.regler({ famille: !App.partie.S.reglages.famille });
 App.actions['salon.theme'] = (id) => {
-  const l = App.partie.S.reglages.themes || App.MOTS.map((t) => t.id);
+  const l = App.partie.S.reglages.themes || App.moteur.themesDe('famille');
   App.regler({ themes: l.indexOf(id) >= 0 ? l.filter((x) => x !== id) : l.concat(id) });
 };
 

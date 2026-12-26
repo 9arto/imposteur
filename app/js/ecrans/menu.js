@@ -9,7 +9,9 @@ App.fenetres.choisies = function () {
   const P = App.partie, p = P.pub; if (P.etat !== 'joue' || !p) return '';
   const salon = p.phase === 'salon', enJeu = !salon && p.phase !== 'fin', g = p.reg || { forme: p.forme, th: 0 }, nom = (l, k, ici) => l[k].nom + (k === 'surprise' && enJeu ? ', ici : ' + l[ici].nom.toLowerCase() : '');
   const l = [['Façon de jouer', nom(App.FORMES, g.forme, p.forme)], ['L\'imposteur', App.modes(p).map((k, i) => (i ? App.IMPOSTEUR[k].nom.toLowerCase() : App.IMPOSTEUR[k].nom)).join(', ')], ['Imposteurs', p.nb + (salon && p.nb === 2 ? ' (à partir de ' + App.moteur.DEUX + ' joueurs)' : '')], ['Manches', p.manches], ['Tours de table', p.tours],
-    ['Discussion', p.debat ? p.debat + ' min' : 'Libre']].concat(p.reg ? [['Petits défis', g.defis ? 'Oui' : 'Non'], ['Thèmes', g.th ? g.th + ' sur ' + App.MOTS.length : 'Tous']] : []);
+    ['Discussion', p.debat ? p.debat + ' min' : 'Libre']].concat(p.reg ? [['Petits défis', g.defis ? 'Oui' : 'Non'], ['Vote appuyé', g.appui ? 'Oui' : 'Non'],
+      ['Complice', g.complice ? 'Oui' + (salon ? ' (à partir de ' + App.moteur.COMPLICE[p.nb === 2 ? 1 : 0] + ' joueurs)' : enJeu && !p.compl ? ' (pas assez de joueurs)' : '') : 'Non'],
+      ['Mots', { famille: 'En famille', amis: 'Entre amis', tous: 'Tous' }[g.pour] || App.s(g.th, 'thème') + ' sur ' + App.MOTS.length]] : []);
   return App.tete('Cette partie') + '<dl class="choisies">' + l.map((x) => '<div><dt>' + x[0] + '</dt><dd>' + x[1] + '</dd></div>').join('') + '</dl>'
     + '<div class="reglage">' + (enJeu ? '<h3>Cette manche</h3><p>' + App.fin(App.forme(p).regle) + '</p><p>L\'imposteur : ' + App.IMPOSTEUR[p.mode].note.charAt(0).toLowerCase() + App.IMPOSTEUR[p.mode].note.slice(1) + '</p>'
       : '<p>' + (salon ? P.hote ? 'Tu peux tout changer avant de commencer.' : App.ui.esc(App.vraiNom(P.hoteId())) + ' peut tout changer avant de commencer.' : '') + '</p>') + '</div>'
@@ -55,11 +57,13 @@ App.actions['menu.terminer'] = () => { App.fermer(); App.partie.commander((m, S)
 App.actions['menu.quitter'] = () => { App.fermer(); App.aller('accueil', { code: '' }); App.partie.quitter(); };
 
 App.fenetres.regles = function () {
-  const p = App.partie.etat === 'joue' && App.partie.pub, f = App.forme(p), toutes = !p || p.forme === 'surprise', modes = p ? App.modes(p) : App.moteur.MODES;
+  const p = App.partie.etat === 'joue' && App.partie.pub, f = App.forme(p), toutes = !p || p.forme === 'surprise', modes = p ? App.modes(p) : App.moteur.MODES, g = p && p.reg;
   return App.tete('Règles du jeu')
   + '<ol class="etapes"><li>Chacun découvre sa carte. Tout le monde a le même mot, sauf l\'imposteur.</li><li>' + f.regle + '</li><li>Discutez, puis votez en secret pour démasquer l\'imposteur. Au résultat, on voit qui a voté pour qui.</li><li>S\'il est démasqué, il a une dernière chance : retrouver le mot secret.</li></ol>'
   + '<div class="reglage"><h3>Les points</h3><p>Imposteur jamais démasqué : 3 points. Démasqué, mais il retrouve le mot : 2 points.</p><p>Les autres : 1 point pour avoir désigné un imposteur, et 1 de plus si l\'imposteur perd.</p></div>'
   + '<div class="reglage"><h3>L\'imposteur</h3>' + modes.map((k) => '<p><b>' + App.IMPOSTEUR[k].nom + '.</b> ' + App.IMPOSTEUR[k].note + '</p>').join('') + (modes.length > 1 ? '<p>L\'organisateur choisit un ou plusieurs modes. S\'il y en a plusieurs, ça change à chaque manche, et c\'est annoncé avec les cartes.</p>' : '') + '</div>'
+  + (!g || g.appui ? '<div class="reglage"><h3>Le vote appuyé</h3><p>Sûr de toi ? Appuie ton vote : 1 point de plus si c\'est juste, 1 de moins sinon.' + (g ? '' : ' En option.') + '</p></div>' : '')
+  + (!g || g.complice ? '<div class="reglage"><h3>Le complice</h3><p>Il a le mot, sait qui est l\'imposteur et l\'aide sans se faire voir. Il marque 2 points si un imposteur n\'est pas démasqué, 1 s\'il est démasqué mais retrouve le mot.' + (g ? '' : ' En option, à partir de ' + App.moteur.COMPLICE[0] + ' joueurs.') + '</p></div>' : '')
   + '<div class="reglage"><h3>Les petits défis</h3><p>Un gage pour rire à qui perd la manche. On peut toujours refuser. L\'organisateur peut les couper dans les réglages de la partie.</p></div>'
   + (toutes ? '<div class="reglage"><h3>Les autres façons de jouer</h3>' + App.moteur.FORMES.slice(1).map((k) => '<p><b>' + App.FORMES[k].nom + '.</b> ' + App.FORMES[k].regle + '</p>').join('') + '<p><b>Surprise.</b> Une façon différente à chaque manche.</p></div>' : '')
   + '<p class="doux petit">De 4 à 12 joueurs, dans la même pièce. C\'est encore mieux à partir de 5.</p>'

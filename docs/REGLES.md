@@ -1,14 +1,16 @@
 # Règles
 
 ## Le jeu
-- 1 imposteur, ou 2 possibles à partir de 7 joueurs. Au choix : il sait qu'il est imposteur, ou il a un mot proche sans le savoir, ou un mot au hasard (d'un autre thème) sans le savoir. Sa carte porte alors le thème de son propre mot. « Surprise » commence par « il le sait », puis change à chaque manche ; la façon de la manche est annoncée à tous.
-- Déroulé : carte (appui maintenu) → à chacun son tour, selon la façon de jouer → discussion → vote secret → révélation, où le bouton « Votes » montre qui a voté pour qui (second vote compris). Un imposteur démasqué peut encore gagner en devinant le mot. Points cumulés sur les manches.
+- 1 imposteur, ou 2 possibles à partir de 7 joueurs. L'organisateur coche un ou plusieurs modes : il sait qu'il est imposteur, ou il a un mot proche sans le savoir, ou un mot au hasard (d'un autre thème) sans le savoir. Sa carte porte alors le thème de son propre mot. S'il y a plusieurs modes, ils alternent d'une manche à l'autre ; celui de la manche est annoncé à tous.
+- Déroulé : carte (appui maintenu) → à chacun son tour, selon la façon de jouer → discussion → vote secret → révélation, où le bouton « Votes » montre qui a voté pour qui (second vote compris). Un imposteur démasqué peut encore gagner en retrouvant le mot parmi 12, choisis proches. Points cumulés sur les manches.
 - Façons de jouer (`app/js/ecrans/formes.js`, tous les textes) : un mot, questions, mime, histoire. « Surprise » (réglage de départ) commence par un mot, puis change à chaque manche, jamais deux fois de suite la même. Même moteur pour toutes.
 - Esprit : jeu d'ambiance, vivant, drôle, pas pénible. Manches courtes, consignes d'une ligne.
 - Aide : 3 pages au premier jeu, puis un rappel par écran la première fois que chaque façon de jouer est découverte. « Je connais déjà » les coupe.
 - **Rien à l'écran ne doit trahir l'imposteur** : textes, idées, sons et animations identiques pour tous.
+- Vote appuyé (option, coupé au départ) : sur le premier vote, +1 si juste, −1 sinon. Le score total peut descendre sous zéro.
+- Complice (option, coupé au départ) : à partir de 6 joueurs, 9 avec deux imposteurs. Il a le mot, sait qui est l'imposteur et l'aide ; l'imposteur ne sait pas qui l'aide. 2 points si au moins un imposteur échappe au vote, 1 si tous sont pris mais que le mot est retrouvé, 0 sinon. Tous savent qu'il existe, son nom n'apparaît qu'au résultat.
 - Petits défis (`App.DEFIS`, `formes.js`) : au résultat, pour l'imposteur battu ou quelqu'un sans point ; jamais à la dernière manche.
-- 442 mots tout public en 17 thèmes (`app/js/jeu/mots.js`) + mots de la famille ajoutés dans l'appli.
+- 624 mots tout public en 24 thèmes (`app/js/jeu/mots.js`). « Les mots » : « En famille » (départ), « Entre amis » (marques, réseaux, séries, jeux vidéo, souvenirs 90-2000, soirées, boulot, plus stars et télé) ou « Tous » ; thèmes au détail possibles + mots de la famille ajoutés dans l'appli.
 
 ## Technique
 - Base : `/parties/CODE/` avec `salon` (visible de tous), `cartes/uid` (lisible par ce joueur seul), `coups/uid` (joueur et créateur), `secret` (créateur seul). Code de 5 caractères, lien `#p=CODE`.

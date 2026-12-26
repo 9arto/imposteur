@@ -1,7 +1,8 @@
 /* Imposteur — LES MOTS (tout public).
    Chaque ligne « a|b » réunit deux mots proches : a ou b est le mot secret, et l'autre sert
    au mode « mot proche » (l'imposteur reçoit un mot voisin sans savoir qu'il est l'imposteur).
-   Règles : mots connus de tous, de 7 à 90 ans ; jamais deux fois le même mot ; rien de vexant.
+   `pour` : rien = thème « En famille » ; 'tous' = aussi « Entre amis » ; 'amis' = seulement « Entre amis » (la trentaine).
+   Règles : mots connus de tous, de 7 à 90 ans (hors thèmes 'amis') ; jamais deux fois le même mot ; rien de vexant.
    Personnes connues : seulement des vedettes de plusieurs générations, sans polémique, et une vedette proche en face.
    Les mots de la famille ne sont PAS ici : ils restent sur le téléphone qui les a tapés. */
 window.App = window.App || {};
@@ -25,7 +26,7 @@ App.MOTS = [
   { id: 'voyages', nom: 'Villes et pays', paires: [
     'Paris|Londres', 'Italie|Espagne', 'Tour Eiffel|Arc de Triomphe', 'New York|Los Angeles', 'Égypte|Maroc', 'Japon|Chine',
     'Bretagne|Normandie', 'Marseille|Nice', 'Venise|Amsterdam', 'Canada|Finlande', 'Brésil|Mexique', 'Australie|Afrique du Sud', 'Suisse|Belgique'] },
-  { id: 'films', nom: 'Films et dessins animés', paires: [
+  { id: 'films', pour: 'tous', nom: 'Films et dessins animés', paires: [
     'Harry Potter|Le Seigneur des anneaux', 'Le Roi lion|Tarzan', 'La Reine des neiges|Cendrillon', 'Titanic|Pirates des Caraïbes',
     'Star Wars|Star Trek', 'Astérix|Lucky Luke', 'Spider-Man|Batman', 'Shrek|La Belle et la Bête', 'Jurassic Park|King Kong',
     'Mickey|Bugs Bunny', 'Maman, j\'ai raté l\'avion|Le Père Noël est une ordure', 'James Bond|Indiana Jones', 'Toy Story|Pinocchio'] },
@@ -44,28 +45,70 @@ App.MOTS = [
   { id: 'nature', nom: 'Nature et histoires', paires: [
     'Lune|Soleil', 'Pluie|Neige', 'Orage|Tempête', 'Arc-en-ciel|Aurore boréale', 'Rivière|Lac', 'Rose|Tulipe', 'Champignon|Châtaigne',
     'Fantôme|Vampire', 'Sorcière|Fée', 'Dragon|Dinosaure', 'Pirate|Chevalier', 'Princesse|Reine', 'Robot|Extraterrestre'] },
-  { id: 'stars', nom: 'Stars', paires: [
+  { id: 'stars', pour: 'tous', nom: 'Stars', paires: [
     'Omar Sy|Jamel Debbouze', 'Louis de Funès|Bourvil', 'Jean Dujardin|Dany Boon', 'Florence Foresti|Muriel Robin',
     'Jean-Paul Belmondo|Alain Delon', 'Marilyn Monroe|Audrey Hepburn', 'Leonardo DiCaprio|Tom Cruise', 'Charlie Chaplin|Laurel et Hardy',
     'Nagui|Michel Drucker', 'Philippe Etchebest|Cyril Lignac', 'Kylian Mbappé|Zinédine Zidane', 'Teddy Riner|Antoine Dupont',
     'Marion Cotillard|Sophie Marceau'] },
-  { id: 'chanteurs', nom: 'Chanteurs et chanteuses', paires: [
+  { id: 'chanteurs', pour: 'tous', nom: 'Chanteurs et chanteuses', paires: [
     'Johnny Hallyday|Eddy Mitchell', 'Céline Dion|Lara Fabian', 'Jean-Jacques Goldman|Francis Cabrel', 'Édith Piaf|Dalida',
     'Charles Aznavour|Jacques Brel', 'Michel Sardou|Julien Clerc', 'Madonna|Lady Gaga', 'Beyoncé|Rihanna', 'Taylor Swift|Ariana Grande',
     'Stromae|Angèle', 'Jul|Soprano', 'Aya Nakamura|Dua Lipa', 'Vianney|Louane'] },
-  { id: 'tubes', nom: 'Groupes et tubes', paires: [
+  { id: 'tubes', pour: 'tous', nom: 'Groupes et tubes', paires: [
     'ABBA|Queen', 'Les Beatles|Les Rolling Stones', 'Daft Punk|Indochine', 'BTS|One Direction', 'La Macarena|La Danse des canards',
     'Petit Papa Noël|Jingle Bells', 'Frère Jacques|Au clair de la lune', 'La Marseillaise|Joyeux anniversaire',
     'Alexandrie Alexandra|Les Lacs du Connemara', 'Libérée, délivrée|Hakuna Matata', 'Gangnam Style|Despacito', 'YMCA|Les Démons de minuit',
     'I Will Survive|We Will Rock You'] },
-  { id: 'tele', nom: 'Télé et jeux vidéo', paires: [
+  { id: 'tele', pour: 'tous', nom: 'Télé et jeux vidéo', paires: [
     'Mario|Sonic', 'Pikachu|Pac-Man', 'Minecraft|Fortnite', 'Koh-Lanta|Fort Boyard', 'The Voice|Star Academy',
     'Top Chef|Le Meilleur Pâtissier', 'Les Simpson|Bob l\'éponge', 'Stranger Things|Mercredi', 'Naruto|Dragon Ball',
     'Peppa Pig|La Pat\' Patrouille', 'Les Minions|Les Schtroumpfs', 'Questions pour un champion|Qui veut gagner des millions ?',
     'Plus belle la vie|Un gars, une fille'] },
-  { id: 'actuel', nom: 'La vie d\'aujourd\'hui', paires: [
+  { id: 'actuel', pour: 'tous', nom: 'La vie d\'aujourd\'hui', paires: [
     'Selfie|Emoji', 'YouTube|TikTok', 'WhatsApp|Instagram', 'Netflix|Disney+', 'Intelligence artificielle|Moteur de recherche',
     'Montre connectée|Enceinte connectée', 'Écouteurs sans fil|Casque audio', 'Drone|Voiture télécommandée',
     'Voiture électrique|Vélo électrique', 'Escape game|Laser game', 'QR code|Code-barres', 'Friteuse sans huile|Robot cuiseur',
-    'Télétravail|Visioconférence'] }
+    'Télétravail|Visioconférence'] },
+  { id: 'marques', pour: 'amis', nom: 'Marques', paires: [
+    'Apple|Samsung', 'Nike|Adidas', 'McDonald\'s|Burger King',
+    'Coca-Cola|Pepsi', 'Ikea|Leroy Merlin', 'Zara|H&M',
+    'Fnac|Darty', 'Lidl|Carrefour', 'Peugeot|Renault',
+    'Nutella|Kinder', 'Starbucks|Nespresso', 'Sephora|L\'Oréal',
+    'Gucci|Louis Vuitton'] },
+  { id: 'reseaux', pour: 'amis', nom: 'Réseaux et applis', paires: [
+    'Snapchat|BeReal', 'Facebook|LinkedIn', 'Tinder|Meetic',
+    'Uber|BlaBlaCar', 'Uber Eats|Deliveroo', 'Vinted|Leboncoin',
+    'Airbnb|Booking', 'Spotify|Deezer', 'Google Maps|Waze',
+    'ChatGPT|Siri', 'Twitch|Discord', 'Doctolib|Ameli',
+    'PayPal|Lydia'] },
+  { id: 'series', pour: 'amis', nom: 'Séries', paires: [
+    'Friends|How I Met Your Mother', 'Game of Thrones|Vikings', 'Breaking Bad|Narcos',
+    'La Casa de papel|Lupin', 'Squid Game|Black Mirror', 'The Walking Dead|The Last of Us',
+    'Kaamelott|Caméra Café', 'Grey\'s Anatomy|Dr House', 'Bref|Dix pour cent',
+    'Prison Break|Lost', 'Desperate Housewives|Gossip Girl', 'Emily in Paris|La Chronique des Bridgerton',
+    'The Big Bang Theory|Malcolm'] },
+  { id: 'jeuxvideo', pour: 'amis', nom: 'Jeux vidéo', paires: [
+    'Call of Duty|Counter-Strike', 'GTA|Red Dead Redemption', 'FIFA|Rocket League',
+    'Les Sims|Animal Crossing', 'Zelda|Assassin\'s Creed', 'League of Legends|World of Warcraft',
+    'PlayStation|Xbox', 'Game Boy|Nintendo Switch', 'Mario Kart|Crash Bandicoot',
+    'Tetris|Candy Crush', 'Among Us|Fall Guys', 'Guitar Hero|Just Dance',
+    'Tomb Raider|Resident Evil'] },
+  { id: 'souvenirs', pour: 'amis', nom: 'Souvenirs 90-2000', paires: [
+    'Tamagotchi|Furby', 'Pogs|Cartes Pokémon', 'Cassette vidéo|DVD',
+    'Walkman|Baladeur MP3', 'MSN Messenger|Skyblog', 'Nokia 3310|BlackBerry',
+    'Cabine téléphonique|Minitel', 'Club Dorothée|Les Minikeums', 'Spice Girls|Britney Spears',
+    'La Tecktonik|Le Moonwalk', 'Loft Story|Secret Story', 'Diddl|Hello Kitty',
+    'Power Rangers|Tortues Ninja'] },
+  { id: 'soirees', pour: 'amis', nom: 'Soirées et sorties', paires: [
+    'Mojito|Spritz', 'Bière|Cidre', 'Champagne|Vin rouge',
+    'Apéro|Brunch', 'Barbecue|Pique-nique', 'Boîte de nuit|Bar à cocktails',
+    'Festival|Fête foraine', 'Enterrement de vie de garçon|Mariage', 'Blind test|Quiz',
+    'Action ou vérité|Je n\'ai jamais', 'Beer-pong|Fléchettes', 'Kebab|Tacos',
+    'Sushi|Poke bowl'] },
+  { id: 'boulot', pour: 'amis', nom: 'Boulot et quotidien', paires: [
+    'Réunion|Entretien d\'embauche', 'Open space|Machine à café', 'Crédit immobilier|Loyer',
+    'Impôts|Facture', 'Colocation|Pendaison de crémaillère', 'Déménagement|Travaux',
+    'Salle de sport|Yoga', 'Appli de rencontre|Premier rendez-vous', 'Baby-sitter|Belle-mère',
+    'Embouteillage|Contrôle technique', 'Grasse matinée|Sieste', 'Lundi matin|Vendredi soir',
+    'Jour férié|RTT'] }
 ];

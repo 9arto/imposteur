@@ -12,7 +12,7 @@ Suivre le skill `appli-iphone` (règles, vérifications, leçons).
 - Publier seulement quand Jérémy écrit « publie ». Changer un réglage de son compte Firebase : lui demander avant.
 
 ## Index
-- `app/` : l'appli, version 0.6.1 (`js/jeu/` = règles, mots, réseau, partie ; `js/ecrans/` = écrans ; `js/son.js` = sons).
+- `app/` : l'appli, version 0.7.0 (`js/jeu/` = règles, mots, réseau, partie ; `js/ecrans/` = écrans ; `js/son.js` = sons).
 - `tests/` : suites `*_test.js`, lancées avant chaque publication.
 - `tools/` : `serveur_essai.js` (faux Firebase local), `ecrans.js` (partie complète filmée), `pannes.js` (essais de panne A à K), `essai_reel.js` (partie d'essai sur la vraie base).
 - `docs/SUIVI.md` : avancement daté, testé / non testé.

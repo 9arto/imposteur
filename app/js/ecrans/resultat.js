@@ -12,33 +12,36 @@ App.ecrans.resultat = function (p) {
   const votes = n === 1 && tous ? (p.voix2 && p.voix2[p.imp[0]]) || p.voix[p.imp[0]] || 0 : 0;
   const bilan = juste.length ? (n > 1 ? noms(juste) + ' a retrouvé le mot secret.' : 'Démasqué, mais le mot est retrouvé.')
     : tous ? (n > 1 ? 'Tous les deux démasqués.' : 'Démasqué avec ' + App.s(votes, 'vote') + '.')
-    : p.pris.length ? 'Seulement ' + noms(p.pris) + ' s\'est fait prendre.' : (innocents.length ? 'Vous avez accusé ' + noms(innocents) + '.' : 'Le vote n\'a désigné personne.');
+    : p.pris.length ? 'Seulement ' + noms(p.pris) + ' s\'est fait prendre.' : (innocents.length ? 'Vous avez accusé ' + noms(innocents) + (innocents.join() === p.complice ? ', qui était complice.' : '.') : 'Le vote n\'a désigné personne.');
+  const complice = !p.complice ? '' : !juste.length && !p.pris.length && innocents.join() === p.complice ? '' : ' Complice : ' + e(App.vraiNom(p.complice)) + '.';
   const d = p.defi && App.DEFIS[p.defi.n], defi = d ? '<p class="rappel defi apres" data-k="defi">' + App.icon('flag') + '<span><b>Petit défi pour ' + (p.defi.id === P.moi() ? 'toi' : e(App.vraiNom(p.defi.id))) + '</b>' + App.fin(d) + '</span></p>' : '';
   const gains = p.ordre.filter((id) => p.gains[id] != null).sort((a, b) => p.gains[b] - p.gains[a]);
   return {
-    id: 'resultat' + p.r, son: tous ? 'resultat' : 'revele', c: tous ? '' : 'suspense', haut: App.hautManche(p), // tous démasqués : les noms sont déjà connus, pas de suspense
-    corps: '<div class="titre"><p class="doux">' + (n > 1 ? 'Les imposteurs étaient' : 'L\'imposteur était') + '</p><h1 class="coupable">' + noms(p.imp) + '</h1><p class="apres">' + bilan + '</p></div>'
+    id: 'resultat' + p.r, son: tous ? 'resultat' : 'revele', c: (tous ? '' : 'suspense') + (d && gains.length > 8 ? ' serre' : ''), haut: App.hautManche(p), // tous démasqués : les noms sont déjà connus, pas de suspense
+    corps: '<div class="titre"><p class="doux">' + (n > 1 ? 'Les imposteurs étaient' : 'L\'imposteur était') + '</p><h1 class="coupable">' + noms(p.imp) + '</h1><p class="apres">' + bilan + complice + '</p></div>'
       + '<div class="mot apres"><small>Le mot secret</small><strong>' + e(p.mot) + '</strong>' + (p.autre ? '<small>' + (n > 1 ? 'Les imposteurs avaient' : 'L\'imposteur avait') + ' : ' + e(p.autre) + '</small>' : '') + '</div>' + defi
-      + '<ul class="gains apres' + (gains.length > 8 ? ' nombreux' : '') + '" aria-label="Points de la manche">' + gains.map((id) => '<li data-k="' + e(id) + '"' + (p.gains[id] ? '' : ' class="zero"') + '><span>' + e(App.vraiNom(id)) + '</span><b>+' + p.gains[id] + '</b></li>').join('') + '</ul>' + App.aide.rappel(p, 'resultat'),
+      + '<ul class="gains apres' + (gains.length > 8 ? ' nombreux' : '') + '" aria-label="Points de la manche">' + gains.map((id) => '<li data-k="' + e(id) + '"' + (p.gains[id] ? '' : ' class="zero"') + '><span>' + e(App.vraiNom(id)) + '</span><b>' + App.points(p.gains[id], true) + '</b></li>').join('') + '</ul>' + App.aide.rappel(p, 'resultat'),
     pied: '<div class="deux" data-k="deux">' + App.B('ui.ouvrir', 'Votes', { a: 'votes', i: 'eye', k: 'vo' }) + App.B('ui.ouvrir', 'Scores', { a: 'scores', i: 'trophy', k: 'sc' }) + '</div>' + (p.derniere ? (P.hote ? App.B('resultat.fin', 'Voir le classement', { c: 'btn-primary', k: 'suite' }) : '<p class="doux centre" data-k="suite">' + hote + ' ouvrira le classement.</p>') : suite)
   };
 };
+/* Un vrai signe moins ; `plus` ajoute le + des points gagnés. */
+App.points = (n, plus) => (n < 0 ? '−' + -n : (plus && n > 0 ? '+' : '') + n);
 /* Qui a voté pour qui : seulement au résultat. Les imposteurs sont en rouge. Se ferme seule à la manche suivante. */
 App.fenetres.votes = function () {
   const p = App.partie.etat === 'joue' && App.partie.pub; if (!p || p.phase !== 'resultat' || p.annule) return '';
   const nom = (id) => App.ui.esc(App.vraiNom(id)), la = p.ordre.filter((id) => p.joueurs.some((j) => j.id === id && j.la));
   const choix = (l) => (l && l.length ? App.liste(l.map((id) => (p.imp.indexOf(id) >= 0 ? '<b>' + nom(id) + '</b>' : nom(id)))) : 'pas de vote');
   return App.tete('Qui a voté pour qui') + '<p class="doux petit">' + (p.imp.length > 1 ? 'Les imposteurs sont' : 'L\'imposteur est') + ' en rouge.' + (p.qui2 ? ' Il y a eu égalité : après « puis », le second vote.' : '') + '</p>'
-    + '<dl class="choisies bulletins">' + la.map((id) => '<div><dt>' + nom(id) + '</dt><dd>' + choix(p.qui[id]) + (p.qui2 ? ', puis ' + choix(p.qui2[id]) : '') + '</dd></div>').join('') + '</dl>';
+    + '<dl class="choisies bulletins">' + la.map((id) => '<div><dt>' + nom(id) + '</dt><dd>' + choix(p.qui[id]) + (p.surs.indexOf(id) >= 0 ? ', appuyé' : '') + (p.qui2 ? ', puis ' + choix(p.qui2[id]) : '') + '</dd></div>').join('') + '</dl>';
 };
 /* Classement : mêmes points = même place. */
 App.classement = function (p) {
   const l = p.joueurs.filter((j) => j.la || j.pts).slice().sort((a, b) => b.pts - a.pts);
-  return { l: l.map((j) => ({ j, rang: 1 + l.filter((x) => x.pts > j.pts).length })), tete: l.length && l[0].pts ? l.filter((j) => j.pts === l[0].pts) : [] };
+  return { l: l.map((j) => ({ j, rang: 1 + l.filter((x) => x.pts > j.pts).length })), tete: l.length && l[0].pts > 0 ? l.filter((j) => j.pts === l[0].pts) : [] };
 };
 /* Titres de fin : pour rire (attribués par le moteur). Courts, et les mêmes pour elle ou lui. */
 App.TITRES = { insoupconnable: 'Insoupçonnable', limier: 'Fin limier', rattrapage: 'As du rattrapage', coupable: 'Tête de coupable', ouvert: 'Livre ouvert', flair: 'Flair en panne', discret: 'Profil bas', moral: 'Moral d\'acier' };
-App.scoresHTML = (p) => '<ol class="score">' + App.classement(p).l.map((x) => '<li data-k="' + App.ui.esc(x.j.id) + '"' + (x.rang === 1 && x.j.pts ? ' class="premier"' : '') + '><i>' + x.rang + '</i><span>' + App.ui.esc(x.j.nom) + (x.j.la ? '' : ' (parti)') + '</span>' + (p.titres[x.j.id] ? '<em>' + App.TITRES[p.titres[x.j.id]] + '</em>' : '') + '<b>' + x.j.pts + '</b></li>').join('') + '</ol>';
+App.scoresHTML = (p) => '<ol class="score">' + App.classement(p).l.map((x) => '<li data-k="' + App.ui.esc(x.j.id) + '"' + (x.rang === 1 && x.j.pts > 0 ? ' class="premier"' : '') + '><i>' + x.rang + '</i><span>' + App.ui.esc(x.j.nom) + (x.j.la ? '' : ' (parti)') + '</span>' + (p.titres[x.j.id] ? '<em>' + App.TITRES[p.titres[x.j.id]] + '</em>' : '') + '<b>' + App.points(x.j.pts) + '</b></li>').join('') + '</ol>';
 App.ecrans.fin = function (p) {
   const P = App.partie, t = App.classement(p).tete, e = App.ui.esc;
   return {
