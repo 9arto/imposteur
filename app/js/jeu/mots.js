@@ -2,6 +2,7 @@
    Chaque ligne « a|b » réunit deux mots proches : a ou b est le mot secret, et l'autre sert
    au mode « mot proche » (l'imposteur reçoit un mot voisin sans savoir qu'il est l'imposteur).
    Règles : mots connus de tous, de 7 à 90 ans ; jamais deux fois le même mot ; rien de vexant.
+   Personnes connues : seulement des vedettes de plusieurs générations, sans polémique, et une vedette proche en face.
    Les mots de la famille ne sont PAS ici : ils restent sur le téléphone qui les a tapés. */
 window.App = window.App || {};
 App.MOTS = [
@@ -42,5 +43,29 @@ App.MOTS = [
     'Stylo|Crayon', 'Pyjama|Peignoir', 'Bottes|Pantoufles', 'Marteau|Tournevis', 'Brosse à dents|Peigne', 'Ballon|Bulle de savon'] },
   { id: 'nature', nom: 'Nature et histoires', paires: [
     'Lune|Soleil', 'Pluie|Neige', 'Orage|Tempête', 'Arc-en-ciel|Aurore boréale', 'Rivière|Lac', 'Rose|Tulipe', 'Champignon|Châtaigne',
-    'Fantôme|Vampire', 'Sorcière|Fée', 'Dragon|Dinosaure', 'Pirate|Chevalier', 'Princesse|Reine', 'Robot|Extraterrestre'] }
+    'Fantôme|Vampire', 'Sorcière|Fée', 'Dragon|Dinosaure', 'Pirate|Chevalier', 'Princesse|Reine', 'Robot|Extraterrestre'] },
+  { id: 'stars', nom: 'Stars', paires: [
+    'Omar Sy|Jamel Debbouze', 'Louis de Funès|Bourvil', 'Jean Dujardin|Dany Boon', 'Florence Foresti|Muriel Robin',
+    'Jean-Paul Belmondo|Alain Delon', 'Marilyn Monroe|Audrey Hepburn', 'Leonardo DiCaprio|Tom Cruise', 'Charlie Chaplin|Laurel et Hardy',
+    'Nagui|Michel Drucker', 'Philippe Etchebest|Cyril Lignac', 'Kylian Mbappé|Zinédine Zidane', 'Teddy Riner|Antoine Dupont',
+    'Marion Cotillard|Sophie Marceau'] },
+  { id: 'chanteurs', nom: 'Chanteurs et chanteuses', paires: [
+    'Johnny Hallyday|Eddy Mitchell', 'Céline Dion|Lara Fabian', 'Jean-Jacques Goldman|Francis Cabrel', 'Édith Piaf|Dalida',
+    'Charles Aznavour|Jacques Brel', 'Michel Sardou|Julien Clerc', 'Madonna|Lady Gaga', 'Beyoncé|Rihanna', 'Taylor Swift|Ariana Grande',
+    'Stromae|Angèle', 'Jul|Soprano', 'Aya Nakamura|Dua Lipa', 'Vianney|Louane'] },
+  { id: 'tubes', nom: 'Groupes et tubes', paires: [
+    'ABBA|Queen', 'Les Beatles|Les Rolling Stones', 'Daft Punk|Indochine', 'BTS|One Direction', 'La Macarena|La Danse des canards',
+    'Petit Papa Noël|Jingle Bells', 'Frère Jacques|Au clair de la lune', 'La Marseillaise|Joyeux anniversaire',
+    'Alexandrie Alexandra|Les Lacs du Connemara', 'Libérée, délivrée|Hakuna Matata', 'Gangnam Style|Despacito', 'YMCA|Les Démons de minuit',
+    'I Will Survive|We Will Rock You'] },
+  { id: 'tele', nom: 'Télé et jeux vidéo', paires: [
+    'Mario|Sonic', 'Pikachu|Pac-Man', 'Minecraft|Fortnite', 'Koh-Lanta|Fort Boyard', 'The Voice|Star Academy',
+    'Top Chef|Le Meilleur Pâtissier', 'Les Simpson|Bob l\'éponge', 'Stranger Things|Mercredi', 'Naruto|Dragon Ball',
+    'Peppa Pig|La Pat\' Patrouille', 'Les Minions|Les Schtroumpfs', 'Questions pour un champion|Qui veut gagner des millions ?',
+    'Plus belle la vie|Un gars, une fille'] },
+  { id: 'actuel', nom: 'La vie d\'aujourd\'hui', paires: [
+    'Selfie|Emoji', 'YouTube|TikTok', 'WhatsApp|Instagram', 'Netflix|Disney+', 'Intelligence artificielle|Moteur de recherche',
+    'Montre connectée|Enceinte connectée', 'Écouteurs sans fil|Casque audio', 'Drone|Voiture télécommandée',
+    'Voiture électrique|Vélo électrique', 'Escape game|Laser game', 'QR code|Code-barres', 'Friteuse sans huile|Robot cuiseur',
+    'Télétravail|Visioconférence'] }
 ];

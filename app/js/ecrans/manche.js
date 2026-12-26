@@ -5,7 +5,7 @@ App.tenu = false;      // carte maintenue
 App.regardee = 0;      // n° de la dernière carte vue
 App.sel = { k: '', l: [] }; // choix en cours (vote ou mot)
 
-App.hautManche = (p, plus) => '<span>Manche ' + p.manche + ' sur ' + p.manches + (plus ? ' · ' + plus : '') + '</span>' + App.boutonMenu();
+App.hautManche = (p, plus) => '<span>Manche ' + p.manche + ' sur ' + p.manches + (plus ? ' · ' + plus : '') + '</span>' + App.boutonInfo() + App.boutonMenu();
 /* Bouton « sans attendre » de l'organisateur : le repère évite qu'un double appui saute deux étapes. */
 App.forcer = (texte, c) => (App.partie.hote ? App.B('manche.forcer', texte, { c: c || 'btn-discret', a: App.moteur.repere(App.partie.S), k: 'forcer' }) : '');
 App.attente = (ids) => '<p class="doux centre petit" data-k="att" role="status">' + App.ui.esc(App.attendus(ids)) + '</p>';

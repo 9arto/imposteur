@@ -1,6 +1,22 @@
 # Suivi
 
-## 26/12/2026 — v0.5.0 (prête sur le Mac, NON PUBLIÉE ; en ligne = 0.4.0)
+## 26/12/2026 — v0.6.0 (publication demandée par Jérémy ; en ligne avant : 0.4.0)
+**Fait** : imposteur « Surprise » (le réglage change à chaque manche) ; petits défis pour rire au résultat ; 130 mots actuels en 5 thèmes (stars, chanteurs, groupes et tubes, télé et jeux vidéo, vie d'aujourd'hui) ; bouton « i » avec les règles choisies pour la partie ; bouton « Votes » au résultat (qui a voté pour qui). Contient aussi la 0.5.0.
+
+**Testé sur ce Mac, avec la fausse base locale**
+- Les 6 suites `tests/*_test.js` : bonnes (442 mots ; votes cachés jusqu'au résultat).
+- Parties filmées, 0 alerte : Chrome petit sombre et Safari petit clair 12 joueurs 2 imposteurs tout en surprise, Safari grand sombre 6 joueurs, Safari petit clair 5 joueurs. Votes affichés comparés à ceux comptés par l'organisateur.
+- Essais de panne A à K : 11 sur 11 dans les deux moteurs.
+
+**Testé sur la vraie base Firebase** (0.1.0) : partie complète à 5 téléphones simulés, 7 tentatives de triche refusées, organisateur absent remplacé.
+
+**Pas testé** : de vrais téléphones (son réel, bouton silencieux, caméra, veille, réseau de la maison).
+
+**À faire**
+1. Essai à 4 vrais téléphones dont un Android, avant le 30/12.
+2. Étapes restantes de `FIREBASE.md` (accord de Jérémy).
+
+## 26/12/2026 — v0.5.0 (jamais publiée seule, incluse dans la 0.6.0)
 **Fait** : troisième réglage pour l'imposteur, « Au hasard » (un mot d'un tout autre thème, sans être prévenu).
 
 **Testé sur ce Mac, avec la fausse base locale**
@@ -15,11 +31,3 @@
 - Toutes les suites `tests/*_test.js` : bonnes.
 - Parties filmées, 0 alerte : Safari petit clair 5, 8 et 9 joueurs, Chrome petit sombre 12 joueurs 2 imposteurs, Safari grand clair 6 joueurs questions. Résultat essayé avec les prénoms les plus longs.
 - Essais de panne A à K : 11 sur 11 dans les deux moteurs.
-
-**Testé sur la vraie base Firebase** (0.1.0) : partie complète à 5 téléphones simulés, 7 tentatives de triche refusées, organisateur absent remplacé.
-
-**Pas testé** : de vrais téléphones (son réel, bouton silencieux, caméra, veille, réseau de la maison).
-
-**À faire**
-1. Essai à 4 vrais téléphones dont un Android, avant le 30/12.
-2. Étapes restantes de `FIREBASE.md` (accord de Jérémy).

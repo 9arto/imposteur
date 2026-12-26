@@ -99,6 +99,12 @@ const ESSAIS = {
     ok(T.every((A) => !A.P.carte.imp), 'mode mot proche : rien ne révèle l\'imposteur');
     for (const x of ['{', 'null', '[]', '"a"', JSON.stringify({ r: 1, v: 'x', t: {}, d: [] }), JSON.stringify({ r: 1, vu: true, v: [[V.P.moi(), '__proto__', 'x']] })]) await V.reseau.ecrire(c + '/coups/' + V.P.moi(), x);
     ['{', '1', '{"phase":"x"}', '{"phase":"vote","joueurs":[null,{"id":"__proto__"},{"id":"a","nom":{}}],"votables":3,"qui":4,"devine":"z"}', '{"phase":"fin","joueurs":[],"debat":"9","titres":{"a":"<b>","__proto__":"limier"}}', '{"phase":"fin","joueurs":[],"titres":7}'].forEach((x) => { try { const q = V.P.lirePub(x); ok(!q || (JSON.stringify(q.titres) === '{}' && q.debat === 0), 'titres ou minuteur abîmés : ' + x); } catch (e) { ok(false, 'pub abîmée : ' + e.message); } });
+    const defi = (d, m) => V.P.lirePub(JSON.stringify({ phase: 'resultat', joueurs: [], defi: d, mode: m }));
+    ok([7, 'x', null, { id: '<b>', n: 1 }, { id: 'abc', n: 99 }, { id: 'abc', n: -1 }, { id: 'abc', n: '1' }].every((d) => defi(d).defi === null) && defi({ id: H.P.moi(), n: 3 }).defi.n === 3 && defi(null, 'surprise').mode === 'surprise' && defi(null, '<b>').mode === 'sait', 'défi et mode vérifiés');
+    const q2 = (x) => V.P.lirePub(JSON.stringify({ phase: 'resultat', joueurs: [], qui: x, qui2: x })), moi = H.P.moi();
+    ok(q2(null).qui2 === null && JSON.stringify(q2(7).qui) === '{}' && q2('x').qui2 === null && JSON.stringify(q2({ [moi]: [moi, '<b>', 4], '<i>': [moi] }).qui2) === JSON.stringify({ [moi]: [moi] }) && q2({ [moi]: 'x' }).qui2[moi].length === 0, 'votes montrés : vérifiés');
+    const reg = (g) => V.P.lirePub(JSON.stringify({ phase: 'cartes', joueurs: [], mode: 'proche', forme: 'mime', reg: g })).reg;
+    ok(reg(undefined) === null && reg(7) === null && JSON.stringify(reg({ mode: '<b>', forme: 'toString', defis: 'oui', th: '<i>' })) === JSON.stringify({ mode: 'proche', forme: 'mime', defis: false, th: 0 }) && reg({ mode: 'surprise', forme: 'surprise', defis: true, th: 4 }).th === 4, 'réglages montrés : vérifiés');
     await jusqua(T, () => T.every((A) => A.P.pub.phase === 'resultat'), 'la partie survit à la triche'); fermer(T);
   }
 };

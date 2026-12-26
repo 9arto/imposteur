@@ -44,6 +44,22 @@ App.FORMES = {
     nom: 'Surprise', note: 'Ça commence par un mot chacun, puis le jeu change de façon de jouer à chaque manche.'
   }
 };
+/* Ce que reçoit l'imposteur. */
+App.IMPOSTEUR = {
+  sait: { nom: 'Il le sait', note: 'Il connaît le thème, pas le mot. Il doit bluffer.' },
+  proche: { nom: 'Mot proche', note: 'Il reçoit un mot voisin, sans savoir que c\'est lui.' },
+  hasard: { nom: 'Au hasard', note: 'Il reçoit un mot sans aucun rapport. À lui de vite comprendre et d\'improviser.' },
+  surprise: { nom: 'Surprise', note: 'Ça change à chaque manche : il le sait, ou il reçoit un mot proche ou au hasard. C\'est annoncé avec les cartes.' }
+};
+/* Petits défis : courts, sans matériel, faisables à tout âge, jamais gênants. Leur nombre est dans App.moteur.DEFIS. */
+App.DEFIS = [
+  'Parle en chantant jusqu\'à la prochaine manche.', 'Parle comme un robot jusqu\'à la prochaine manche.', 'Chuchote jusqu\'à la prochaine manche.', 'Parle comme un pirate jusqu\'à la prochaine manche.',
+  'Finis tes phrases par « mon capitaine » jusqu\'à la prochaine manche.', 'Parle au ralenti jusqu\'à la prochaine manche.', 'Chante le refrain de ton choix.', 'Imite un animal. La table devine lequel.',
+  'Raconte une blague, même mauvaise.', 'Fais ta plus belle grimace.', 'Présente la météo de demain, comme à la télé.', 'Fais un discours, comme si tu avais gagné un prix.',
+  'Fais un compliment à la personne à ta droite.', 'Regarde quelqu\'un dix secondes sans rire.', 'Dis « bonne année » avec joie, puis colère, puis peur.', 'Imite un feu d\'artifice, bruits compris.',
+  'Fais décoller une fusée : compte de 10 à 0.', 'Raconte ta journée en dix secondes.', 'Commente la table comme un match, dix secondes.', 'Fais une annonce, comme dans un train.',
+  'Essaie de vendre ta chaise à la table.', 'Fais la statue pendant dix secondes.', 'Fais rire quelqu\'un sans parler.', 'Fais un vœu pour toute la table, à voix haute.'
+];
 /* Façon de jouer affichée. Au salon, « surprise » se présente comme la première manche : un mot chacun. */
 App.forme = (p) => App.FORMES[p && p.forme !== 'surprise' ? p.forme : 'mots'] || App.FORMES.mots;
 App.auTour = (p, l) => l[(p.r * 5 + p.t) % l.length];

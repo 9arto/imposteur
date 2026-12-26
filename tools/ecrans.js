@@ -1,12 +1,12 @@
 /* Joue une vraie partie dans deux téléphones affichés (organisateur + invité par le lien) et des robots,
    photographie chaque écran et contrôle : débordement, zones à toucher, textes trop petits, contraste, erreurs.
-   Lancer : node tools/ecrans.js [webkit|chromium] [petit] [sombre] [joueurs=5] [nb=2] [proche|hasard] [forme=mots|questions|mime|histoire] [debat=1|2|3] [dossier=...] [reel]
+   Lancer : node tools/ecrans.js [webkit|chromium] [petit] [sombre] [joueurs=5] [nb=2] [proche|hasard|imprevu] [forme=mots|questions|mime|histoire] [debat=1|2|3] [dossier=...] [reel]
    reel = une seule manche contre la VRAIE base Firebase, effacée à la fin ; site = pareil, mais sur le site publié. */
 const path = require('path'), fs = require('fs');
 const { controle, lancer, normale } = require('./controle.js'), serveur = require('./serveur_essai.js'), { telephone, robot, ref } = require('../tests/telephone.js');
 const A = process.argv.slice(2), a = (n) => A.includes(n), val = (n, d) => { const x = A.find((y) => y.startsWith(n + '=')); return x ? x.slice(n.length + 1) : d; };
 const forme = val('forme', ''), moteur = a('chromium') ? 'chromium' : 'webkit', N = +val('joueurs', 5), nb = +val('nb', 1), petit = a('petit'), theme = a('sombre') ? 'dark' : 'light', site = a('site'), reel = ref.reel = a('reel') || site;
-const nom = [moteur, petit ? 'petit' : 'grand', a('sombre') ? 'sombre' : 'clair', N, nb].concat(a('proche') ? 'proche' : a('hasard') ? 'hasard' : [], forme || []).join('-');
+const nom = [moteur, petit ? 'petit' : 'grand', a('sombre') ? 'sombre' : 'clair', N, nb].concat(a('proche') ? 'proche' : a('hasard') ? 'hasard' : a('imprevu') ? 'imprevu' : [], forme || []).join('-');
 const dossier = path.join(val('dossier', path.join(require('os').tmpdir(), 'imposteur-ecrans')), nom);
 const NOMS = ['Jérémy', 'Marie-Christine', 'Papi', 'Mamie Jo', 'Léa', 'Tonton Bernard', 'Zoé', 'Jean-Baptiste', 'Hugo', 'Tata Françoise', 'Inès', 'Maximilien-Paul'];
 const alertes = [], dodo = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -45,16 +45,16 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
     T = Array.from({ length: N - 2 }, () => telephone()); for (let i = 0; i < T.length; i++) await T[i].P.rejoindre(code, NOMS[i + 2]);
     await H.waitForFunction((k) => App.partie.pub.joueurs.length === k, N); await voir(H, 'salon'); await voir(I, 'salon');
     await fenetre(H, 'qr'); await clic(H, 'ui.close'); await fenetre(H, 'partie');
-    if (nb === 2) await clic(H, 'salon.nb', 2); if (a('proche')) await clic(H, 'salon.mode', 'proche'); if (a('hasard')) await clic(H, 'salon.mode', 'hasard'); if (forme) await clic(H, 'salon.forme', forme); if (val('debat')) await clic(H, 'salon.debat', val('debat')); await clic(H, 'salon.manches', 3); await voir(H, 'partie-changee');
-    if (forme || a('proche') || a('hasard') || nb === 2) { await fenetre(I, 'menu'); await fenetre(I, 'regles'); await clic(I, 'aide.revoir'); await aide(I, 'ui.close'); await voir(I, 'salon-regle'); }
+    if (nb === 2) await clic(H, 'salon.nb', 2); if (a('proche')) await clic(H, 'salon.mode', 'proche'); if (a('hasard')) await clic(H, 'salon.mode', 'hasard'); if (a('imprevu')) await clic(H, 'salon.mode', 'surprise'); if (forme) await clic(H, 'salon.forme', forme); if (val('debat')) await clic(H, 'salon.debat', val('debat')); await clic(H, 'salon.manches', 3); await voir(H, 'partie-changee');
+    if (forme || a('proche') || a('hasard') || a('imprevu') || nb === 2) { await fenetre(I, 'choisies'); await clic(I, 'ui.close'); await fenetre(I, 'menu'); await fenetre(I, 'regles'); await clic(I, 'aide.revoir'); await aide(I, 'ui.close'); await voir(I, 'salon-regle'); }
     await fenetre(H, 'themes'); await clic(H, 'ui.ouvrir', 'partie'); await clic(H, 'ui.ouvrir', 'famille');
     for (const m of ['Raclette de Papi', 'Médor', 'Camping des Flots']) { await H.fill('#mot', m); await clic(H, 'famille.ajouter'); } await voir(H, 'famille'); await clic(H, 'ui.close');
     await fenetre(H, 'menu'); await fenetre(H, 'retirer'); await clic(H, 'ui.ouvrir', 'menu'); await fenetre(H, 'quitter'); await clic(H, 'ui.close');
     for (let m = 1; m <= (reel ? 1 : 3); m++) {
-      const photo = m === 1 || !forme || (m === 2 && (a('proche') || a('hasard')));
+      const photo = m === 1 || !forme || a('imprevu') || (m === 2 && (a('proche') || a('hasard')));
       await clic(H, m === 1 ? 'salon.commencer' : 'resultat.suite');
       for (const p of [H, I]) {
-        await ecran(p, '^cartes' + m + '$'); if (photo) await voir(p, 'cartes');
+        await ecran(p, '^cartes' + m + '$'); if (photo) await voir(p, 'cartes'); if (photo) { await fenetre(p, 'choisies'); await clic(p, 'ui.close'); }
         await p.waitForFunction(() => App.partie.carte && !document.querySelector('[data-carte]').disabled); await dodo(400);
         const b = await p.locator('[data-carte]').boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await voir(p, 'carte-tenue-' + m);
         if (!(await p.locator('.face strong').count())) alerte(p.qui + ' : carte vide'); if ((await p.locator('.rappel').count()) !== (m === 1 ? 1 : 0)) alerte(p.qui + ' : rappel attendu seulement à la première manche (' + m + ')'); await p.mouse.up(); await dodo(100);
@@ -69,6 +69,9 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
           if (!vus[k]) { vus[k] = 1; if (photo || /^(devine|resultat)/.test(id)) await voir(p, g + m);
             if (/^resultat/.test(id)) { // le tirage ne donne pas toujours les prénoms les plus longs : on les essaie ici
               const px = await p.evaluate(() => { const h = document.querySelector('.coupable'), b = document.querySelector('.titre .apres'), c = document.querySelector('.corps'); if (!h || !b) return 0; const a = [h.textContent, b.textContent], d = App.partie.pub.imp.length > 1; h.textContent = d ? 'Marie-Christine et Maximilien-Paul' : 'Marie-Christine'; b.textContent = d ? 'Vous avez accusé Jean-Baptiste et Tonton Bernard.' : 'Vous avez accusé Maximilien-Paul.'; const r = c.scrollHeight - c.clientHeight; h.textContent = a[0]; b.textContent = a[1]; return r; });
+              // petit défi : attendu sauf à la dernière manche ou si tout le monde a marqué ; le plus long, avec un prénom long, doit tenir
+              const df = await p.evaluate(() => { const P = App.partie.pub, d = document.querySelector('.defi'), c = document.querySelector('.corps'); if (P.annule) return ''; const du = !P.derniere && Object.values(P.gains).some((x) => !x); if (du !== !!d) return 'défi ' + (d ? 'en trop' : 'absent'); if (!d) return ''; const s = d.querySelector('span'), avant = s.innerHTML; const z = [...document.querySelectorAll('.nombreux .zero')].slice(0, Math.max(0, 10 - document.querySelectorAll('.nombreux li:not(.zero)').length)); z.forEach((x) => x.classList.remove('zero')); s.innerHTML = '<b>Petit défi pour Maximilien-Paul</b>' + App.DEFIS.slice().sort((x, y) => y.length - x.length)[0]; const r = c.scrollHeight - c.clientHeight; s.innerHTML = avant; z.forEach((x) => x.classList.add('zero')); return r > 1 ? 'défi long, défile de ' + r + ' px' : ''; });
+              if (df) alerte(p.qui + ' : ' + df);
               if (px > 1) alerte(p.qui + ' : résultat avec prénoms longs, défile de ' + px + ' px');
             }
             if (/^debat/.test(id) && val('debat') && m === 1) { // minuteur : il tourne, puis arrive à zéro sans lancer le vote
@@ -85,6 +88,12 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
           }
         }
         await dodo(150);
+      }
+      // Votes : une ligne par joueur, conforme à ce que l'organisateur a compté
+      for (const p of m === 1 ? [I, H] : [H]) {
+        await fenetre(p, 'votes'); const attendu = await H.evaluate(() => { const S = App.partie.S, l = (x) => (x && x.length ? App.liste(x.map(App.vraiNom)) : 'pas de vote'); return S.ordre.map((id) => App.vraiNom(id) + '>' + l(S.votes[0][id]) + (S.vote === 1 ? ', puis ' + l(S.votes[1][id]) : '')).join('|'); });
+        const lu = await p.evaluate(() => [...document.querySelectorAll('.bulletins div')].map((x) => x.querySelector('dt').textContent + '>' + x.querySelector('dd').textContent).join('|')); if (lu !== attendu) alerte(p.qui + ' votes : ' + lu + ' au lieu de ' + attendu);
+        await clic(p, 'ui.close');
       }
       if (m === 1) { await fenetre(I, 'scores'); await clic(I, 'ui.close'); }
     }

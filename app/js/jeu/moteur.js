@@ -8,7 +8,9 @@ window.App = window.App || {};
 App.moteur = {
   MIN: 4, MAX: 12, DEUX: 7, FAMILLE_MIN: 6,
   FORMES: ['mots', 'questions', 'mime', 'histoire'], // façons de jouer : même déroulé, seule la consigne change (textes : ecrans/formes.js)
-  REGLAGES: { mode: 'sait', nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise' }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
+  MODES: ['sait', 'proche', 'hasard'], // ce que reçoit l'imposteur : rien, un mot proche, un mot au hasard (textes : App.IMPOSTEUR)
+  DEFIS: 24, // nombre de petits défis (textes : App.DEFIS)
+  REGLAGES: { mode: 'sait', nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise', defis: true }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
 
   /* Hasard : remplacé par une suite connue dans les tests. */
   hasard() {
@@ -23,7 +25,7 @@ App.moteur = {
 
   nouvelle(reglages, famille, joues) {
     return { v: 1, rev: 1, phase: 'salon', manche: 0, r: 0, reglages: this.reglages(reglages), famille: this.famille(famille), joueurs: [],
-      ordre: [], imp: [], mot: '', autre: '', theme: '', forme: '', sac: [], choix: [], vus: [], t: 0, vote: 0, sieges: 0, candidats: [], votes: [{}, {}], elus: [], devine: {}, gains: {}, annule: '', joues: (joues || []).slice(-200) };
+      ordre: [], imp: [], mot: '', autre: '', theme: '', forme: '', sac: [], mode: '', sacMode: [], defi: null, sacDefis: [], choix: [], vus: [], t: 0, vote: 0, sieges: 0, candidats: [], votes: [{}, {}], elus: [], devine: {}, gains: {}, annule: '', joues: (joues || []).slice(-200) };
   },
   /* Réglages venus de la mémoire du téléphone : on ne garde que des valeurs permises. */
   reglages(r) {
@@ -31,8 +33,8 @@ App.moteur = {
     const d = this.REGLAGES, un = (v, permis, sinon) => (permis.indexOf(v) >= 0 ? v : sinon);
     const connus = App.MOTS.map((t) => t.id);
     const th = Array.isArray(r.themes) ? connus.filter((id) => r.themes.indexOf(id) >= 0) : null;
-    return { mode: un(r.mode, ['sait', 'proche', 'hasard'], d.mode), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours), debat: un(r.debat, [0, 1, 2, 3], d.debat),
-      themes: th && th.length < connus.length ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme) };
+    return { mode: un(r.mode, this.MODES.concat('surprise'), d.mode), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours), debat: un(r.debat, [0, 1, 2, 3], d.debat),
+      themes: th && th.length < connus.length ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme), defis: r.defis !== false };
   },
   /* Mots de la famille : 60 au plus, 24 lettres au plus, sans doublon. */
   famille(l) {
@@ -100,6 +102,7 @@ App.moteur = {
     const refaite = S.phase === 'resultat' && !!S.annule;
     if (!refaite) S.manche++;
     if (!refaite || !S.forme) S.forme = this.tirerForme(S);
+    if (!refaite || !S.mode) S.mode = this.tirerMode(S);
     S.r++;
     const ids = this.presents(S).map((j) => j.id), n = ids.length, d = S.r % n;
     S.ordre = ids.slice(d).concat(ids.slice(0, d)); // chacun commence à son tour
@@ -108,7 +111,7 @@ App.moteur = {
     // Donner le premier indice sans connaître le mot est très dur : cela arrive, mais trois fois moins souvent.
     if (S.imp.indexOf(S.ordre[0]) >= 0 && this.hasard() < 2 / 3) S.imp = this.melanger(ids.filter((id) => id !== S.ordre[0])).slice(0, nb);
     this.piocher(S);
-    S.vus = []; S.t = 0; S.vote = 0; S.sieges = nb; S.candidats = []; S.votes = [{}, {}]; S.elus = []; S.devine = {}; S.gains = {}; S.annule = '';
+    S.vus = []; S.t = 0; S.vote = 0; S.sieges = nb; S.candidats = []; S.votes = [{}, {}]; S.elus = []; S.devine = {}; S.gains = {}; S.defi = null; S.annule = '';
     S.phase = 'cartes';
     return true;
   },
@@ -121,6 +124,17 @@ App.moteur = {
     S.sac = l.slice(1);
     return l[0];
   },
+  /* Imposteur surprise : même principe, en commençant par « il le sait ». */
+  tirerMode(S) {
+    if (S.reglages.mode !== 'surprise') return S.reglages.mode;
+    if (!S.mode) { S.sacMode = this.melanger(this.MODES.slice(1)); return 'sait'; }
+    let l = (S.sacMode || []).filter((m) => m !== S.mode);
+    if (!l.length) l = this.melanger(this.MODES.filter((m) => m !== S.mode));
+    S.sacMode = l.slice(1);
+    return l[0];
+  },
+  /* Ce que reçoit l'imposteur dans cette manche. */
+  mode(S) { return S.reglages.mode === 'surprise' ? S.mode || 'sait' : S.reglages.mode; },
   /* Choisit un thème, puis un mot pas encore joué. */
   piocher(S) {
     const themes = App.MOTS.filter((t) => !S.reglages.themes || S.reglages.themes.indexOf(t.id) >= 0).map((t) => ({ nom: t.nom, paires: t.paires.map((p) => p.split('|')) }));
@@ -132,7 +146,7 @@ App.moteur = {
     S.theme = t.nom; S.mot = paire[i];
     S.autre = t.famille ? this.tirer(S.famille.filter((m) => m !== S.mot)) : paire[1 - i];
     S.themeAutre = S.theme;
-    if (S.reglages.mode === 'hasard') { // un mot de l'appli sans rapport : toujours d'un autre thème, même si un seul est choisi
+    if (this.mode(S) === 'hasard') { // un mot de l'appli sans rapport : toujours d'un autre thème, même si un seul est choisi
       const loin = this.tirer(App.MOTS.filter((x) => x.nom !== t.nom)); S.themeAutre = loin.nom; S.autre = this.tirer(this.tirer(loin.paires).split('|'));
     }
     S.joues = S.joues.concat([S.mot]).slice(-200);
@@ -143,7 +157,7 @@ App.moteur = {
   carte(S, id) {
     if (S.ordre.indexOf(id) < 0) return null;
     const imp = S.imp.indexOf(id) >= 0;
-    if (imp && S.reglages.mode === 'sait') return { r: S.r, imp: true, theme: S.theme };
+    if (imp && this.mode(S) === 'sait') return { r: S.r, imp: true, theme: S.theme };
     return { r: S.r, mot: imp ? S.autre : S.mot, theme: imp ? S.themeAutre || S.theme : S.theme };
   },
   /* À qui de donner un indice (les absents sont sautés). */
@@ -204,6 +218,7 @@ App.moteur = {
     Object.keys(S.votes[tour]).forEach((id) => { if (la.indexOf(id) >= 0) S.votes[tour][id].forEach((x) => { n[x] = (n[x] || 0) + 1; }); });
     return n;
   },
+  bulletins(S, tour) { const la = this.dedans(S), r = {}; Object.keys(S.votes[tour]).forEach((id) => { if (la.indexOf(id) >= 0) r[id] = S.votes[tour][id]; }); return r; },
   depouiller(S) {
     const n = this.voix(S, S.vote), l = this.votables(S).filter((id) => n[id]).sort((a, b) => n[b] - n[a]);
     let egaux = [];
@@ -229,6 +244,18 @@ App.moteur = {
     });
     this.retenir(S, pris, devine);
     S.gains = g; S.phase = 'resultat';
+    this.defier(S);
+  },
+  /* Petit défi pour rire : à l'imposteur battu, sinon à une personne qui n'a rien marqué. D'abord à qui en a eu le moins.
+     Jamais après la dernière manche : le classement prend la suite. */
+  defier(S) {
+    S.defi = null;
+    if (!S.reglages.defis || this.derniere(S)) return;
+    const zero = this.dedans(S).filter((id) => !S.gains[id]), battus = zero.filter((id) => S.imp.indexOf(id) >= 0), l = (battus.length ? battus : zero).map((id) => this.joueur(S, id));
+    if (!l.length) return;
+    const moins = Math.min(...l.map((j) => j.defis || 0)), j = this.tirer(l.filter((x) => (x.defis || 0) === moins));
+    if (!S.sacDefis || !S.sacDefis.length) S.sacDefis = this.melanger(Array.from({ length: this.DEFIS }, (_, i) => i)); // chaque défi une fois avant de recommencer
+    j.defis = (j.defis || 0) + 1; S.defi = { id: j.id, n: S.sacDefis.pop() };
   },
 
   /* ---------- Titres de fin : pour rire, sans effet sur les points ---------- */
@@ -264,15 +291,17 @@ App.moteur = {
   /* Retour au salon : mêmes joueurs, points à zéro, mots déjà joués gardés de côté. */
   rejouer(S) {
     if (S.phase !== 'fin') return false;
-    S.joueurs = S.joueurs.filter((j) => j.la); S.joueurs.forEach((j) => { j.pts = 0; delete j.st; });
-    S.phase = 'salon'; S.manche = 0; S.ordre = []; S.imp = []; S.mot = S.autre = S.theme = S.themeAutre = ''; S.choix = []; S.elus = []; S.gains = {}; S.annule = ''; S.votes = [{}, {}]; S.vus = []; S.devine = {}; S.candidats = [];
+    S.joueurs = S.joueurs.filter((j) => j.la); S.joueurs.forEach((j) => { j.pts = 0; delete j.st; delete j.defis; });
+    S.phase = 'salon'; S.manche = 0; S.ordre = []; S.imp = []; S.mot = S.autre = S.theme = S.themeAutre = ''; S.choix = []; S.elus = []; S.gains = {}; S.defi = null; S.annule = ''; S.votes = [{}, {}]; S.vus = []; S.devine = {}; S.candidats = [];
     return true;
   },
 
   /* ---------- Ce que tout le monde peut lire ---------- */
   vue(S) {
-    const p = { v: 1, rev: S.rev, phase: S.phase, r: S.r, manche: S.manche, manches: S.reglages.manches, tours: S.reglages.tours, debat: S.reglages.debat || 0, mode: S.reglages.mode, forme: (S.phase === 'salon' || S.phase === 'fin' ? '' : S.forme) || S.reglages.forme || 'mots', nb: S.phase === 'salon' ? S.reglages.nb : S.imp.length,
+    const p = { v: 1, rev: S.rev, phase: S.phase, r: S.r, manche: S.manche, manches: S.reglages.manches, tours: S.reglages.tours, debat: S.reglages.debat || 0, mode: S.phase === 'salon' || S.phase === 'fin' ? S.reglages.mode : this.mode(S), forme: (S.phase === 'salon' || S.phase === 'fin' ? '' : S.forme) || S.reglages.forme || 'mots', nb: S.phase === 'salon' ? S.reglages.nb : S.imp.length,
       joueurs: S.joueurs.map((j) => ({ id: j.id, nom: j.nom, pts: j.pts, la: j.la })), plein: this.presents(S).length >= this.MAX };
+    // Ce que l'organisateur a choisi, pour la fenêtre « Cette partie » de chaque téléphone (rien de secret ; th = nombre de thèmes, 0 = tous).
+    p.reg = { mode: S.reglages.mode, forme: S.reglages.forme || 'mots', defis: !!S.reglages.defis, th: S.reglages.themes ? S.reglages.themes.length : 0 };
     if (S.phase === 'fin') p.titres = this.titres(S);
     if (S.phase === 'salon' || S.phase === 'fin') return p;
     p.ordre = S.ordre;
@@ -282,10 +311,12 @@ App.moteur = {
     if (S.phase === 'devine') { p.elus = S.elus; p.pris = this.demasques(S); p.choix = S.choix; p.ont = Object.keys(S.devine); }
     if (S.phase === 'resultat') {
       p.annule = S.annule; p.derniere = this.derniere(S); p.imp = S.imp; p.mot = S.mot;
-      if (S.reglages.mode !== 'sait') p.autre = S.autre;
+      if (this.mode(S) !== 'sait') p.autre = S.autre;
+      if (S.defi && !S.annule && this.joueur(S, S.defi.id) && this.joueur(S, S.defi.id).la) p.defi = S.defi;
       p.elus = S.elus; p.pris = this.demasques(S); p.devine = S.devine; p.gains = S.gains; p.voix = this.voix(S, 0);
       p.voix2 = S.vote === 1 ? this.voix(S, 1) : null;
-      p.qui = S.votes[0];
+      // Qui a voté pour qui : seulement au résultat, et sans les personnes parties (comme les voix).
+      p.qui = this.bulletins(S, 0); p.qui2 = S.vote === 1 ? this.bulletins(S, 1) : null;
     }
     return p;
   }

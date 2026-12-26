@@ -31,7 +31,7 @@ App.aide = {
       parler: sait ? f.parler : f.parlerProche,
       ecouter: f.ecouter,
       debat: f.discuter,
-      vote: 'Le vote est secret. Bien voter rapporte 1 point.',
+      vote: 'Vote secret, dévoilé au résultat. Bien voter rapporte 1 point.',
       resultat: 'Bon vote : 1 point. Imposteur battu : 1 de plus.'
     }[etape];
     return '<p class="rappel" data-k="rappel">' + App.icon('lightbulb') + '<span>' + App.fin(t) + '</span></p>';
@@ -46,7 +46,7 @@ App.fenetres.depart = function (arg) {
   const ligne = (mot, avis, c) => '<li class="' + c + '"><b>' + App.fin(mot) + '</b><span>' + avis + '</span></li>';
   const page = [
     ['Un mot secret', '<div class="aide-cartes" aria-hidden="true"><i>Sapin</i><i>Sapin</i><i class="autre">' + (hasard ? 'Girafe' : proche ? 'Guirlande' : '?') + '</i><i>Sapin</i></div>'
-      + '<p>Tout le monde reçoit le même mot, sauf ' + (deux ? 'deux imposteurs' : 'l\'imposteur') + '. ' + (proche ? (hasard ? 'Le mot n\'a alors rien à voir, et personne n\'est prévenu.' : 'Le mot est alors un peu différent, sans que personne ne le sache.') : (deux ? 'Ils doivent' : 'Il doit') + ' faire semblant de le connaître.') + '</p>'],
+      + '<p>Tout le monde reçoit le même mot, sauf ' + (deux ? 'deux imposteurs' : 'l\'imposteur') + '. ' + (proche ? (hasard ? 'Le mot n\'a alors rien à voir, et personne n\'est prévenu.' : 'Le mot est alors un peu différent, sans que personne ne le sache.') : (deux ? 'Ils doivent' : 'Il doit') + ' faire semblant de le connaître.') + '</p>' + (p && p.mode === 'surprise' ? '<p class="doux petit">Ensuite, ça change : un mot différent, parfois, sans prévenir la personne.</p>' : '')],
     [x[0], '<p>' + App.fin(x[1] + ' Pour « Sapin » :') + '</p><ul class="aide-indices">' + ligne(x[2], 'trop clair', '') + ligne(x[3], 'bien', 'bien') + ligne(x[4], 'trop vague', '') + '</ul>' + (p && p.forme === 'surprise' ? '<p class="doux petit">Ensuite, ça change à chaque manche : questions, mime, histoire.</p>' : '')],
     ['Démasquez l\'imposteur', '<ol class="etapes"><li>Discutez : qui a donné ' + f.bizarre + ' ?</li><li>Votez en secret, sur vos téléphones.</li><li>Démasqué, l\'imposteur peut encore marquer des points s\'il retrouve le mot.</li></ol>']
   ][n];
