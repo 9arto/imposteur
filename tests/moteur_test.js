@@ -1,0 +1,138 @@
+// Règles du jeu : mots, secret, votes, points, départs, et 4000 parties au hasard. Lancer : node tests/moteur_test.js
+const path = require('path');
+const App = require(path.join(__dirname, 'load.js'))(['js/jeu/mots.js', 'js/jeu/moteur.js']);
+const M = App.moteur;
+let fails = 0;
+const ok = (c, m) => { if (!c) { fails++; if (fails < 30) console.log('ÉCHEC :', m); } };
+// Hasard reproductible.
+let g = 1; const graine = (n) => { g = n; };
+M.hasard = () => { g = (g + 0x6D2B79F5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+// 1. Les mots.
+const tous = [].concat(...App.MOTS.map((t) => [].concat(...t.paires.map((p) => p.split('|')))));
+ok(tous.length >= 300, 'au moins 300 mots : ' + tous.length);
+ok(new Set(tous.map((m) => m.toLowerCase())).size === tous.length, 'aucun mot en double : ' + tous.filter((m, i) => tous.indexOf(m) !== i));
+ok(App.MOTS.every((t) => t.paires.length === 13 && t.paires.every((p) => p.split('|').length === 2 && p.split('|').every((m) => m && m === m.trim() && m.length <= 32))), 'paires bien formées');
+
+const ids = (n) => Array.from({ length: n }, (_, i) => 'j' + i);
+const liste = (l) => Object.fromEntries(l.map((id) => [id, 'Nom ' + id]));
+function partie(n, reg, fam) { const S = M.nouvelle(reg, fam); M.synchro(S, liste(ids(n))); return S; }
+const force = (S) => M.forcer(S, M.repere(S));
+const versVote = (S) => { M.manche(S); while (S.phase !== 'vote') force(S); };
+const vote = (S, id, l) => { const v = []; v[S.vote] = l; if (S.vote) v[0] = v[0] || []; return M.coup(S, id, { r: S.r, v }); };
+
+// 2. Départ.
+{
+  const S = partie(3); ok(!M.manche(S), 'pas de partie à 3'); M.synchro(S, liste(ids(4))); ok(M.manche(S) && S.phase === 'cartes' && S.manche === 1, 'partie à 4');
+  const P = partie(14); ok(M.presents(P).length === 12 && M.vue(P).plein, '12 joueurs au plus');
+  const D = M.nouvelle(); M.synchro(D, { a: 'Papi', b: 'papi', c: '  ' }); ok(D.joueurs.map((j) => j.nom).join() === 'Papi,papi 2,Joueur', 'prénoms en double : ' + D.joueurs.map((j) => j.nom));
+  ok(!M.manche(partie(5, { themes: [] })), 'aucun thème choisi : on ne commence pas');
+  ok(JSON.stringify(M.reglages({ mode: 'x', nb: 9, manches: 'z', tours: null, themes: ['noel', 'pirate<'] })) === JSON.stringify({ mode: 'sait', nb: 1, manches: 5, tours: 2, themes: ['noel'], famille: true }), 'réglages abîmés réparés');
+  ok(M.reglages({ themes: 5 }).themes === null, 'thèmes abîmés');
+}
+
+// 3. Les cartes : un seul imposteur, et en « mot proche » la carte ne le dit pas.
+for (let s = 1; s < 200; s++) {
+  graine(s); const S = partie(8, { nb: 2, mode: s % 2 ? 'sait' : 'proche' }); M.manche(S);
+  const c = ids(8).map((id) => M.carte(S, id));
+  if (s % 2) ok(c.filter((x) => x.imp && !('mot' in x) && x.theme).length === 2 && c.filter((x) => x.mot === S.mot).length === 6, 'cartes « sait »');
+  else ok(c.every((x) => Object.keys(x).join() === 'r,mot,theme') && c.filter((x) => x.mot === S.autre).length === 2 && S.autre !== S.mot, 'cartes « proche »');
+  ok(S.choix.length === 6 && S.choix.indexOf(S.mot) >= 0 && S.choix.indexOf(S.autre) < 0 && new Set(S.choix).size === 6, '6 propositions');
+}
+ok(partie(6, { nb: 2 }).reglages.nb === 2 && (() => { const S = partie(6, { nb: 2 }); M.manche(S); return S.imp.length === 1; })(), '2 imposteurs seulement à partir de 7');
+
+// 4. Le secret : ce que tout le monde lit ne dépend ni du mot ni de l'imposteur.
+for (let s = 1; s < 300; s++) {
+  graine(s); const S = partie(4 + s % 9, { nb: 1 + s % 2, mode: s % 3 ? 'sait' : 'proche' }); M.manche(S);
+  for (let k = 0; k < 60 && S.phase !== 'devine' && S.phase !== 'resultat'; k++) {
+    const txt = JSON.stringify(M.vue(S));
+    const B = JSON.parse(JSON.stringify(S)); B.mot = 'XXX'; B.autre = 'YYY'; B.theme = 'ZZZ'; B.choix = []; B.imp = S.ordre.filter((id) => S.imp.indexOf(id) < 0).slice(0, S.imp.length);
+    ok(JSON.stringify(M.vue(B)) === txt, 'vue publique sans secret en phase ' + S.phase);
+    ok(!/"(imp|mot|autre|theme|choix|voix|votes|qui)"/.test(txt), 'champ interdit en ' + S.phase);
+    if (S.phase === 'vote') { const id = S.ordre.find((x) => !S.votes[S.vote][x]); if (id) vote(S, id, [M.votables(S).find((x) => x !== id)]); else force(S); } else force(S);
+  }
+}
+
+// 5. Votes et points.
+const fixe = (n, reg, imp) => { graine(7); const S = partie(n, reg); versVote(S); S.imp = imp; return S; };
+{
+  let S = fixe(5, {}, ['j0']);
+  ok(!vote(S, 'j1', ['j1']) && !vote(S, 'j1', ['zz']) && !vote(S, 'j1', ['j0', 'j2']) && !vote(S, 'j1', [{}]) && !vote(S, 'inconnu', ['j0']), 'votes interdits refusés');
+  ok(vote(S, 'j1', ['j0']) && !vote(S, 'j1', ['j2']) && S.votes[0].j1[0] === 'j0', 'un seul vote par personne');
+  vote(S, 'j2', ['j0']); vote(S, 'j3', ['j0']); vote(S, 'j4', ['j1']); ok(S.phase === 'vote', 'attend le dernier vote'); vote(S, 'j0', ['j1']);
+  ok(S.phase === 'devine' && S.elus.join() === 'j0', 'imposteur démasqué');
+  const T = JSON.parse(JSON.stringify(S));
+  ok(!M.coup(S, 'j1', { r: S.r, d: S.mot }) && !M.coup(S, 'j0', { r: S.r, d: 'autre' }), 'seul le démasqué devine, parmi les propositions');
+  M.coup(S, 'j0', { r: S.r, d: S.mot }); ok(S.phase === 'resultat' && S.gains.j0 === 2 && S.gains.j1 === 1 && S.gains.j4 === 0, 'démasqué mais il devine : ' + JSON.stringify(S.gains));
+  M.coup(T, 'j0', { r: T.r, d: T.choix.find((x) => x !== T.mot) }); ok(T.gains.j0 === 0 && T.gains.j1 === 2 && T.gains.j4 === 1, 'démasqué et perdu : ' + JSON.stringify(T.gains));
+  S = fixe(5, {}, ['j0']); ['j0', 'j2', 'j3', 'j4'].forEach((id) => vote(S, id, ['j1'])); vote(S, 'j1', ['j0']);
+  ok(S.phase === 'resultat' && S.gains.j0 === 3 && S.gains.j1 === 1 && S.gains.j2 === 0, 'imposteur non démasqué');
+  // Égalité → second vote entre ex æquo, puis personne.
+  S = fixe(4, {}, ['j0']); vote(S, 'j0', ['j1']); vote(S, 'j1', ['j0']); vote(S, 'j2', ['j0']); vote(S, 'j3', ['j1']);
+  ok(S.phase === 'vote' && S.vote === 1 && M.votables(S).sort().join() === 'j0,j1', 'second vote');
+  ok(!vote(S, 'j2', ['j3']), 'second vote : seulement les ex æquo');
+  const E = JSON.parse(JSON.stringify(S));
+  vote(S, 'j0', ['j1']); vote(S, 'j1', ['j0']); vote(S, 'j2', ['j0']); vote(S, 'j3', ['j1']); ok(S.phase === 'resultat' && !S.elus.length && S.gains.j0 === 3 && S.gains.j2 === 1, 'égalité deux fois : personne');
+  M.partir(E, M.joueur(E, 'j1')); ok(E.phase === 'devine' || E.phase === 'resultat', 'ex æquo parti : le second vote se termine (' + E.phase + ')');
+  // 2 imposteurs.
+  S = fixe(7, { nb: 2 }, ['j0', 'j1']); ['j2', 'j3', 'j4', 'j5', 'j6'].forEach((id) => vote(S, id, ['j0', id === 'j2' ? 'j3' : 'j2'])); vote(S, 'j0', ['j2', 'j3']); vote(S, 'j1', ['j2', 'j3']);
+  ok(S.phase === 'devine' && S.elus.slice().sort().join() === 'j0,j2', 'deux places : ' + S.elus + ' ' + JSON.stringify(M.voix(S, 0)));
+  force(S); ok(S.gains.j0 === 0 && S.gains.j1 === 3 && S.gains.j3 === 1, 'un sur deux démasqué : ' + JSON.stringify(S.gains));
+  // Personne ne vote.
+  S = fixe(5, {}, ['j0']); force(S); ok(S.phase === 'resultat' && !S.elus.length, 'zéro vote : personne');
+}
+
+// 6. Départs, retours, doubles appuis.
+{
+  graine(3); let S = partie(5); M.manche(S); const imp = S.imp[0], autre = S.ordre.filter((x) => x !== imp);
+  const sans = (S2, ...l) => liste(M.presents(S2).map((j) => j.id).filter((x) => l.indexOf(x) < 0));
+  let T = JSON.parse(JSON.stringify(S)); M.synchro(T, sans(T, imp)); ok(T.phase === 'resultat' && T.annule === 'imposteur', 'imposteur parti : manche annulée');
+  ok(M.manche(T) && T.manche === 1 && T.phase === 'cartes', 'manche rejouée, même numéro');
+  T = JSON.parse(JSON.stringify(S)); M.synchro(T, sans(T, autre[0])); ok(T.phase === 'cartes', 'un joueur part : on continue'); M.synchro(T, sans(T, autre[1])); ok(T.phase === 'cartes', 'à 3 on finit la manche'); M.synchro(T, sans(T, autre[2])); ok(T.annule === 'nombre', 'à 2 : annulée');
+  T = JSON.parse(JSON.stringify(S)); S.ordre.forEach((id) => M.coup(T, id, { r: T.r, vu: true })); ok(T.phase === 'indices', 'tous ont vu');
+  const p = M.parleur(T), q = T.ordre[1]; ok(!M.coup(T, q, { r: T.r, t: 0 }) && M.coup(T, p, { r: T.r, t: 0 }) && !M.coup(T, p, { r: T.r, t: 0 }) && M.parleur(T) === q, 'chacun son tour, double appui sans effet');
+  const rep = M.repere(T); ok(M.forcer(T, rep) && !M.forcer(T, rep), 'passer un tour une seule fois');
+  M.synchro(T, Object.assign(sans(T), { nouveau: 'Tata' })); ok(M.carte(T, 'nouveau') === null && M.dedans(T).indexOf('nouveau') < 0, 'arrivé en cours : attend la manche suivante');
+  ok(!M.coup(T, 'j1', null) && !M.coup(T, 'j1', { r: T.r - 1, vu: true }) && !M.coup(T, 'j1', 'x'), 'message abîmé ou ancien ignoré');
+}
+
+// 7. Famille.
+{
+  graine(5); const fam = ['Mamie', 'mamie', ' La 2CV ', 'Le chalet', 'Rex', 'Tonton', 'Le camping', '<b>x</b>', 5, ''];
+  const S = partie(5, { themes: [], mode: 'proche' }, fam); ok(S.famille.length === 7 && M.manche(S) && S.theme === 'La famille' && S.choix.length === 6 && S.mot !== S.autre, 'mots de la famille seuls : ' + S.famille);
+}
+
+// 8. (options : node tests/moteur_test.js <première graine> <nombre>, pour lancer plusieurs parts en même temps)
+// Des parties entières au hasard : elles finissent toujours, rien d'incohérent.
+const joues = {}; let premiers = 0, manches = 0;
+const debut = Number(process.argv[2]) || 1, combien = Number(process.argv[3]) || 150;
+for (let s = debut; s < debut + combien; s++) {
+  graine(s * 7919); const n = 4 + Math.floor(M.hasard() * 9), S = partie(n, { nb: 1 + s % 2, mode: s % 3 ? 'sait' : 'proche', manches: [3, 5, 7][s % 3], tours: 1 + s % 3 });
+  let pas = 0; const present = new Set(ids(n));
+  while (S.phase !== 'fin' && ++pas < 20000) {
+    if (pas > 2500 && S.phase !== 'salon' && S.phase !== 'resultat' && force(S)) continue; // des joueurs trop lents : l'organisateur avance
+    const h = M.hasard(), l = Array.from(present), id = l[Math.floor(M.hasard() * l.length)];
+    if (h < 0.004 && present.size > 4) { present.delete(id); M.synchro(S, liste(Array.from(present))); }
+    else if (h < 0.008) { present.add('n' + pas); M.synchro(S, liste(Array.from(present))); if (!M.joueur(S, 'n' + pas) || !M.joueur(S, 'n' + pas).la) present.delete('n' + pas); }
+    else if (h < 0.02) force(S);
+    else if (S.phase === 'salon' || S.phase === 'resultat') {
+      if (M.derniere(S)) { M.finir(S); break; }
+      if (S.phase === 'resultat' && !S.annule) { const cles = Object.keys(S.gains); ok(cles.length >= 3 && cles.every((k) => S.gains[k] >= 0 && S.gains[k] <= 4), 'gains'); }
+      ok(M.manche(S), 'manche suivante'); manches++; if (S.imp.indexOf(S.ordre[0]) >= 0) premiers++; joues[S.mot] = 1;
+    }
+    else if (S.phase === 'debat') force(S);
+    else if (S.phase === 'vote') { const ok2 = M.votables(S).filter((x) => x !== id); vote(S, id, M.melanger(ok2).slice(0, M.aDesigner(S, id))); }
+    else M.coup(S, id, { r: S.r, vu: true, t: S.t, d: M.tirer(S.choix) });
+    if (S.phase !== 'salon') ok(S.imp.length >= 1 && S.imp.every((x) => S.ordre.indexOf(x) >= 0), 'imposteur dans la manche');
+  }
+  ok(S.phase === 'fin', 'la partie ' + s + ' se termine (' + S.phase + ')');
+  ok(S.joueurs.every((j) => Number.isFinite(j.pts) && j.pts >= 0), 'points');
+  ok(JSON.stringify(M.vue(S)).length < 20000 && JSON.stringify(S).length < 60000, 'taille');
+}
+{ // aucun mot oublié par la pioche : on tire longtemps, sans jouer les manches
+  graine(11); const S = partie(5, {}), sortis = new Set(); for (let i = 0; i < 6000; i++) { M.piocher(S); sortis.add(S.mot); }
+  ok(sortis.size === new Set(tous).size, 'tous les mots sortent un jour : ' + sortis.size + ' sur ' + new Set(tous).size);
+}
+console.log('manches jouées : ' + manches + ', imposteur en premier : ' + Math.round(100 * premiers / manches) + ' %');
+console.log(fails ? fails + ' échec(s)' : 'moteur : tout est bon (' + tous.length + ' mots)');
+process.exitCode = fails ? 1 : 0;

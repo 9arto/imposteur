@@ -1,0 +1,91 @@
+/* Imposteur — SALON : inviter, voir qui est là, régler, commencer. */
+window.App = window.App || {};
+/* Le QR code ne change pas pendant la partie : calculé une fois. */
+App.qrPartie = function () { const l = App.partie.lienPartie(); if (!App._qr || App._qr.l !== l) App._qr = { l, svg: App.qr.svg(l) }; return App._qr.svg; };
+
+App.ecrans.salon = function (p) {
+  const P = App.partie, M = App.moteur, la = p.joueurs.filter((j) => j.la), e = App.ui.esc, manque = M.MIN - la.length;
+  const resume = [p.nb === 2 ? '2 imposteurs' + (la.length < M.DEUX ? ' dès ' + M.DEUX : '') : '1 imposteur', p.mode === 'proche' ? 'mot proche' : '', App.s(p.manches, 'manche')].filter(Boolean).join(' · ');
+  return {
+    id: 'salon', haut: '<span>Partie ' + e(P.code) + '</span>' + App.boutonMenu(),
+    corps: '<button type="button" class="invite" data-act="ui.ouvrir" data-arg="qr" data-k="qr">' + App.qrPartie() + '<span>Scanne pour jouer ou tape le code<b>' + e(P.code) + '</b></span></button>'
+      + '<h1 class="centre">' + App.s(la.length, 'joueur') + '</h1>'
+      + '<ul class="pastilles">' + la.map((j) => '<li data-k="' + e(j.id) + '"' + (P.absent(j.id) ? ' class="absent"' : '') + '>' + e(j.nom) + (j.id === P.moi() && la.length > 1 ? ' (toi)' : '') + '</li>').join('') + '</ul>'
+      + (P.hote ? App.B('ui.ouvrir', '', { c: 'resume', a: 'partie', k: 'reg', html: App.icon('sliders-horizontal') + '<span>' + resume + '</span>' + App.icon('chevron-right') }) : '<p class="doux petit centre">' + resume + '</p>'),
+    pied: App.B('salon.partager', 'Envoyer le lien', { i: 'share-2', k: 'part' })
+      + (P.hote ? App.B('salon.commencer', manque > 0 ? 'Encore ' + App.s(manque, 'joueur') : (M.aDesMots(P.S) ? 'Commencer' : 'Choisis un thème'), { c: 'btn-primary', x: !M.peutCommencer(P.S), k: 'go' })
+        : '<p class="doux centre" data-k="go">' + e(App.vraiNom(P.hoteId())) + ' lancera la partie.</p>')
+  };
+};
+App.actions['salon.commencer'] = () => App.partie.commander((m, S) => m.manche(S));
+App.actions['salon.partager'] = async () => {
+  const url = App.partie.lienPartie();
+  if (navigator.share) { try { await navigator.share({ title: 'Imposteur', text: 'Rejoins ma partie d\'Imposteur', url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(url); App.ui.toast('Lien copié'); } catch (e) { App.ui.toast('Donne le code ' + App.partie.code); }
+};
+
+App.fenetres.qr = () => (App.partie.etat === 'joue' ? App.tete('Rejoindre la partie') + '<div class="grand-qr">' + App.qrPartie() + '</div><p class="grand-code">' + App.ui.esc(App.partie.code) + '</p>' + App.B('salon.partager', 'Envoyer le lien', { i: 'share-2' }) : '');
+
+/* ---------- Réglages de la partie (organisateur, au salon) ---------- */
+App.segments = (act, valeurs, choisi) => '<div class="segmented">' + valeurs.map((v) => App.B(act, v[1], { c: '', a: v[0], p: String(v[0]) === String(choisi) })).join('') + '</div>';
+App.fenetres.partie = function () {
+  const P = App.partie; if (!P.hote || !P.pub || P.pub.phase !== 'salon') return '';
+  const r = P.S.reglages, bloc = (t, corps, note) => '<div class="reglage"><h3>' + t + '</h3>' + corps + (note ? '<p>' + note + '</p>' : '') + '</div>';
+  return App.tete('Réglages de la partie')
+    + bloc('L\'imposteur', App.segments('salon.mode', [['sait', 'Il le sait'], ['proche', 'Mot proche']], r.mode), r.mode === 'sait' ? 'Il connaît le thème, pas le mot. Il doit bluffer.' : 'Il reçoit un mot voisin, sans savoir que c\'est lui.')
+    + bloc('Nombre d\'imposteurs', App.segments('salon.nb', [[1, '1'], [2, '2']], r.nb), r.nb === 2 ? 'À partir de ' + App.moteur.DEUX + ' joueurs. Un seul en dessous.' : '')
+    + bloc('Manches', App.segments('salon.manches', [[3, '3'], [5, '5'], [7, '7']], r.manches))
+    + bloc('Indices par joueur', App.segments('salon.tours', [[1, '1'], [2, '2'], [3, '3']], r.tours))
+    + '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'themes', html: '<span>Thèmes : ' + (r.themes ? r.themes.length + ' sur ' + App.MOTS.length : 'tous') + '</span>' + App.icon('chevron-right') })
+    + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>';
+};
+App.fenetres.themes = function () {
+  const P = App.partie; if (!P.hote || !P.pub || P.pub.phase !== 'salon') return '';
+  const S = P.S, r = S.reglages, on = (id) => !r.themes || r.themes.indexOf(id) >= 0;
+  const puce = (act, id, nom, oui) => App.B(act, nom, { c: 'puce', a: id, p: oui, i: oui ? 'check' : 'plus' });
+  return App.tete('Thèmes', 'partie') + '<div class="puces">' + App.MOTS.map((t) => puce('salon.theme', t.id, t.nom, on(t.id))).join('')
+    + (S.famille.length >= App.moteur.FAMILLE_MIN ? puce('salon.themeFamille', '', 'La famille', r.famille) : '') + '</div>'
+    + (App.moteur.aDesMots(S) ? '' : '<p class="erreur" role="alert">Garde au moins un thème.</p>') + App.B('salon.tous', 'Tout choisir', { x: !r.themes });
+};
+/* Change un réglage de la partie et le retient pour la prochaine fois. */
+App.regler = function (change) {
+  const P = App.partie; if (!P.hote) return;
+  P.commander((m, S) => { if (S.phase !== 'salon') return false; S.reglages = m.reglages(Object.assign({}, S.reglages, change)); return true; });
+  App.db.data.reglages = Object.assign({}, App.db.data.reglages, P.S.reglages); App.db.save();
+};
+App.actions['salon.mode'] = (v) => App.regler({ mode: v });
+App.actions['salon.nb'] = (v) => App.regler({ nb: +v });
+App.actions['salon.manches'] = (v) => App.regler({ manches: +v });
+App.actions['salon.tours'] = (v) => App.regler({ tours: +v });
+App.actions['salon.tous'] = () => App.regler({ themes: null });
+App.actions['salon.themeFamille'] = () => App.regler({ famille: !App.partie.S.reglages.famille });
+App.actions['salon.theme'] = (id) => {
+  const l = App.partie.S.reglages.themes || App.MOTS.map((t) => t.id);
+  App.regler({ themes: l.indexOf(id) >= 0 ? l.filter((x) => x !== id) : l.concat(id) });
+};
+
+/* ---------- Mots de la famille ---------- */
+App.fenetres.famille = function () {
+  const l = App.db.data.famille, n = App.moteur.FAMILLE_MIN - l.length, P = App.partie, salon = P.etat === 'joue';
+  if (salon && !(P.hote && P.pub && P.pub.phase === 'salon')) return '';
+  return App.tete('Mots de la famille', salon ? 'partie' : 'appli')
+    + '<p class="doux petit">Le chien, une recette, un lieu de vacances… Des mots que tout le monde connaît chez toi.</p>'
+    + '<div><label for="mot">Nouveau mot</label><div class="ajout"><input type="text" id="mot" maxlength="24" autocomplete="off" placeholder="Raclette de Papi">' + App.B('famille.ajouter', 'Ajouter', { c: 'btn-secondary' }).replace('<button', '<button data-entree') + '</div></div>'
+    + (l.length ? '<div class="puces">' + l.map((m) => App.B('famille.retirer', m, { c: 'puce', a: m, i: 'x', k: m, l: 'Retirer ' + m })).join('') + '</div>' : '')
+    + '<p class="petit" role="status">' + (n > 0 ? 'Encore ' + App.s(n, 'mot') + ' pour pouvoir les jouer.' : App.s(l.length, 'mot') + ' sur 60. Prêts à jouer.') + '</p>'
+    + '<p class="doux petit">Gardés sur ce téléphone. Ils sont envoyés seulement pendant tes parties.</p>';
+};
+App.changerFamille = function (l) {
+  const avant = App.db.data.famille;
+  App.db.data.famille = App.moteur.famille(l);
+  if (!App.db.save()) { App.db.data.famille = avant; return false; }
+  if (App.partie.hote) App.partie.commander((m, S) => { if (S.phase !== 'salon') return false; S.famille = m.famille(App.db.data.famille); return true; });
+  App.render(); return true;
+};
+App.actions['famille.ajouter'] = () => {
+  const c = document.getElementById('mot'), mot = c.value.replace(/\s+/g, ' ').trim(), n = App.db.data.famille.length;
+  if (!mot) { c.focus(); return; }
+  if (n >= 60) { App.ui.toast('60 mots au plus'); return; }
+  if (App.changerFamille(App.db.data.famille.concat(mot))) { if (App.db.data.famille.length === n) App.ui.toast('Déjà dans la liste'); c.value = ''; c.focus(); }
+};
+App.actions['famille.retirer'] = (m) => App.changerFamille(App.db.data.famille.filter((x) => x !== m));

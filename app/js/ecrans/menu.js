@@ -1,0 +1,52 @@
+/* Imposteur — MENU de la partie, règles, réglages de l'appli, bandeau de connexion. */
+window.App = window.App || {};
+App.boutonMenu = () => App.B('ui.ouvrir', '', { c: 'btn-icon', a: 'menu', i: 'menu', l: 'Menu' });
+
+App.bandeau = function () {
+  const P = App.partie; if (P.etat !== 'joue') return '';
+  if (!P.lien || P.enRetard) return '<div class="bandeau" data-k="bandeau" role="status">' + App.icon('wifi-off') + '<span>Connexion perdue. Ça reviendra tout seul.</span></div>';
+  if (P.hoteAbsent()) return '<div class="bandeau" data-k="bandeau" role="status"><span>' + App.ui.esc(App.vraiNom(P.hoteId())) + ' ne répond plus.</span>' + App.B('menu.reprendre', 'Continuer sans', { c: 'btn-discret' }) + '</div>';
+  return '';
+};
+App.actions['menu.reprendre'] = async (a, el) => {
+  el.disabled = true;
+  try { await App.partie.reprendre(); } catch (e) { App.ui.toast(e.type === 'reseau' ? 'Pas de connexion' : 'Quelqu\'un a déjà pris la suite'); }
+};
+
+App.fenetres.menu = function () {
+  const P = App.partie, p = P.pub; if (P.etat !== 'joue' || !p) return '';
+  const l = (nom, texte, icone, c) => App.B('ui.ouvrir', '', { c: 'ligne' + (c || ''), a: nom, html: App.icon(icone) + '<span>' + texte + '</span>' });
+  return App.tete('Partie ' + P.code) + '<div class="groupe">'
+    + (p.phase === 'salon' ? '' : l('scores', 'Scores', 'trophy') + l('qr', 'Faire entrer quelqu\'un', 'users')) + l('regles', 'Règles du jeu', 'book-open')
+    + (P.hote && p.joueurs.some((j) => j.la && j.id !== P.moi()) ? l('retirer', 'Retirer un joueur', 'x') : '')
+    + (P.hote && p.phase !== 'salon' && p.phase !== 'fin' ? l('terminer', 'Terminer maintenant', 'flag') : '') + l('quitter', 'Quitter la partie', 'log-out', ' danger') + '</div>';
+};
+App.fenetres.scores = () => (App.partie.pub ? App.tete('Scores') + App.scoresHTML(App.partie.pub) : '');
+App.fenetres.quitter = function () {
+  const P = App.partie; if (P.etat !== 'joue') return '';
+  const seul = P.hote && P.pub && P.pub.joueurs.filter((j) => j.la).length < 2;
+  return App.tete('Quitter la partie ?') + '<p class="doux">' + (seul ? 'Elle sera fermée.' : P.hote ? 'Elle continue sans toi : une autre personne prend la suite.' : 'Tu pourras revenir avec le QR code.') + '</p>' + App.B('menu.quitter', 'Quitter', { c: 'btn-primary' }) + App.B('ui.close', 'Rester');
+};
+App.fenetres.terminer = () => (App.partie.hote ? App.tete('Terminer la partie ?') + '<p class="doux">La manche en cours ne comptera pas. Le classement s\'affiche tout de suite.</p>' + App.B('menu.terminer', 'Terminer', { c: 'btn-primary' }) + App.B('ui.close', 'Continuer à jouer') : '');
+App.fenetres.retirer = function (id) {
+  const P = App.partie; if (!P.hote || !P.pub) return '';
+  const e = App.ui.esc, l = P.pub.joueurs.filter((j) => j.la && j.id !== P.moi()), j = id && l.find((x) => x.id === id);
+  if (id && !j) return '';
+  if (j) return App.tete('Retirer ' + j.nom + ' ?') + '<p class="doux">Cette personne pourra revenir avec le QR code.</p>' + App.B('menu.retirer', 'Retirer', { c: 'btn-primary', a: j.id }) + App.B('ui.close', 'Annuler');
+  return App.tete('Retirer un joueur', 'menu') + '<div class="groupe">' + l.map((x) => App.B('menu.choisirRetirer', '', { c: 'ligne', a: x.id, k: x.id, html: '<span>' + e(x.nom) + (P.absent(x.id) ? ' (absent)' : '') + '</span>' + App.icon('chevron-right') })).join('') + '</div>';
+};
+App.actions['menu.choisirRetirer'] = (id) => App.ouvrir('retirer', id);
+App.actions['menu.retirer'] = (id) => { App.fermer(); App.partie.retirer(id); };
+App.actions['menu.terminer'] = () => { App.fermer(); App.partie.commander((m, S) => m.finir(S)); };
+App.actions['menu.quitter'] = () => { App.fermer(); App.aller('accueil', { code: '' }); App.partie.quitter(); };
+
+App.fenetres.regles = () => App.tete('Règles du jeu')
+  + '<ol class="etapes"><li>Chacun découvre sa carte. Tout le monde a le même mot, sauf l\'imposteur.</li><li>À tour de rôle, dis un mot d\'indice à voix haute. Trop clair, tu aides l\'imposteur. Trop vague, tu as l\'air suspect.</li><li>Discutez, puis votez en secret pour démasquer l\'imposteur.</li><li>S\'il est démasqué, il a une dernière chance : retrouver le mot secret.</li></ol>'
+  + '<div class="reglage"><h3>Les points</h3><p>Imposteur jamais démasqué : 3 points. Démasqué, mais il retrouve le mot : 2 points.</p><p>Les autres : 1 point pour avoir désigné un imposteur, et 1 de plus si l\'imposteur perd.</p></div>'
+  + '<p class="doux petit">De 4 à 12 joueurs, dans la même pièce. C\'est encore mieux à partir de 5.</p>';
+
+App.fenetres.appli = () => App.tete('Réglages')
+  + '<div class="reglage"><h3>Apparence</h3>' + App.segments('menu.theme', ['auto', 'light', 'dark'].map((k) => [k, App.theme.LABELS[k]]), App.theme.get()) + '</div>'
+  + '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>'
+  + '<p class="doux petit centre">Version ' + App.VERSION + '</p>';
+App.actions['menu.theme'] = (m) => { App.theme.set(m); App.render(); };

@@ -1,0 +1,7 @@
+# Jamais publié
+original/
+sauvegardes/
+app/_apercu/
+.tokenwise/
+.DS_Store
+*.local.json

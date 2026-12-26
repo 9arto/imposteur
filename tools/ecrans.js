@@ -1,0 +1,92 @@
+/* Joue une vraie partie dans deux téléphones affichés (organisateur + invité par le lien) et des robots,
+   photographie chaque écran et contrôle : débordement, zones à toucher, textes trop petits, contraste, erreurs.
+   Lancer : node tools/ecrans.js [webkit|chromium] [petit] [sombre] [joueurs=5] [nb=2] [proche] [dossier=...] [reel]
+   reel = une seule manche contre la VRAIE base Firebase, effacée à la fin. */
+const path = require('path'), fs = require('fs');
+const { controle, lancer, normale } = require('./controle.js'), serveur = require('./serveur_essai.js'), { telephone, robot, ref } = require('../tests/telephone.js');
+const A = process.argv.slice(2), a = (n) => A.includes(n), val = (n, d) => { const x = A.find((y) => y.startsWith(n + '=')); return x ? x.slice(n.length + 1) : d; };
+const moteur = a('chromium') ? 'chromium' : 'webkit', N = +val('joueurs', 5), nb = +val('nb', 1), petit = a('petit'), theme = a('sombre') ? 'dark' : 'light', reel = ref.reel = a('reel');
+const nom = [moteur, petit ? 'petit' : 'grand', a('sombre') ? 'sombre' : 'clair', N, nb].join('-');
+const dossier = path.join(val('dossier', path.join(require('os').tmpdir(), 'imposteur-ecrans')), nom);
+const NOMS = ['Jérémy', 'Marie-Christine', 'Papi', 'Mamie Jo', 'Léa', 'Tonton Bernard', 'Zoé', 'Jean-Baptiste', 'Hugo', 'Tata Françoise', 'Inès', 'Maximilien-Paul'];
+const alertes = [], dodo = (ms) => new Promise((r) => setTimeout(r, ms));
+const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log('ALERTE', x); } };
+
+
+(async () => {
+  fs.rmSync(dossier, { recursive: true, force: true }); fs.mkdirSync(dossier, { recursive: true });
+  const E = ref.E = await serveur({ sansSW: true, reel }).pret, nav = await lancer(moteur), t0 = Date.now();
+  const page = async (qui) => {
+    const c = await nav.newContext({ viewport: petit ? { width: 375, height: 667 } : { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, colorScheme: theme, locale: 'fr-FR' });
+    const p = await c.newPage(); p.qui = qui; p.setDefaultTimeout(15000);
+    p.on('pageerror', (e) => alerte(qui + ' erreur : ' + e.message)); p.on('console', (m) => { if (m.type() === 'error' && !normale(m)) alerte(qui + ' console : ' + m.text().slice(0, 200) + ' ' + (m.location().url || '')); });
+    return p;
+  };
+  let n = 0;
+  let enPhoto = 0; const voir = async (p, id) => { enPhoto++; await dodo(250); await p.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'), null, { polling: 60 }); const f = String(++n).padStart(2, '0') + '-' + p.qui + '-' + id; await p.screenshot({ path: path.join(dossier, f + '.png') }); (await p.evaluate(controle)).forEach((x) => alerte(f + ' : ' + x)); enPhoto--; };
+  const clic = async (p, act, arg) => { await dodo(400); const q = '[data-act="' + act + '"]' + (arg != null ? '[data-arg="' + arg + '"]' : ''), f = await p.evaluate(() => !!App.fenetre); await p.locator((f ? '#fenetre ' : '#main ') + q).first().click(); };
+  const ecran = (p, re) => p.waitForFunction((r) => new RegExp(r).test(App._ecran), re, { timeout: 25000 });
+  const fenetre = async (p, id, act) => { await clic(p, 'ui.ouvrir', act || id); await voir(p, id); };
+  let T = []; const minuteur = setInterval(() => { if (!enPhoto) T.forEach(robot); }, 200) /* les robots attendent pendant une photo */;
+  try {
+    const H = await page('hote'), I = await page('invite');
+    await H.goto(E.adresse); await voir(H, 'accueil');
+    await fenetre(H, 'regles'); await clic(H, 'ui.close'); await fenetre(H, 'appli'); await clic(H, 'ui.close');
+    await clic(H, 'accueil.creer'); await H.fill('#nom', NOMS[0]); await voir(H, 'prenom'); await clic(H, 'accueil.valider'); await ecran(H, 'salon'); await voir(H, 'salon-seul');
+    const code = await H.evaluate(() => App.partie.code);
+    await I.goto(E.adresse + '#p=' + code); await ecran(I, 'prenom'); await voir(I, 'rejoindre'); await I.fill('#nom', NOMS[1]); await clic(I, 'accueil.valider'); await ecran(I, 'salon');
+    T = Array.from({ length: N - 2 }, () => telephone()); for (let i = 0; i < T.length; i++) await T[i].P.rejoindre(code, NOMS[i + 2]);
+    await H.waitForFunction((k) => App.partie.pub.joueurs.length === k, N); await voir(H, 'salon'); await voir(I, 'salon');
+    await fenetre(H, 'qr'); await clic(H, 'ui.close'); await fenetre(H, 'partie');
+    if (nb === 2) await clic(H, 'salon.nb', 2); if (a('proche')) await clic(H, 'salon.mode', 'proche'); await clic(H, 'salon.manches', 3); await voir(H, 'partie-changee');
+    await fenetre(H, 'themes'); await clic(H, 'ui.ouvrir', 'partie'); await clic(H, 'ui.ouvrir', 'famille');
+    for (const m of ['Raclette de Papi', 'Médor', 'Camping des Flots']) { await H.fill('#mot', m); await clic(H, 'famille.ajouter'); } await voir(H, 'famille'); await clic(H, 'ui.close');
+    await fenetre(H, 'menu'); await fenetre(H, 'retirer'); await clic(H, 'ui.ouvrir', 'menu'); await fenetre(H, 'quitter'); await clic(H, 'ui.close');
+    for (let m = 1; m <= (reel ? 1 : 3); m++) {
+      const photo = m === 1 || (m === 2 && a('proche'));
+      await clic(H, m === 1 ? 'salon.commencer' : 'resultat.suite');
+      for (const p of [H, I]) {
+        await ecran(p, '^cartes' + m + '$'); if (photo) await voir(p, 'cartes');
+        await p.waitForFunction(() => App.partie.carte && !document.querySelector('[data-carte]').disabled); await dodo(400);
+        const b = await p.locator('[data-carte]').boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await voir(p, 'carte-tenue-' + m);
+        if (!(await p.locator('.face strong').count())) alerte(p.qui + ' : carte vide'); await p.mouse.up(); await dodo(100);
+        if (await p.locator('.face strong').count()) alerte(p.qui + ' : le mot reste dans la page'); await clic(p, 'manche.vu'); if (photo && p === H) await voir(p, 'cartes-vue');
+      }
+      const vus = {}; // indices, débat, vote : on suit les deux écrans jusqu'au résultat
+      for (let fini = false; !fini;) {
+        fini = true;
+        for (const p of [H, I]) {
+          const id = await p.evaluate(() => App._ecran + (App.partie.parleur && App.partie.pub.phase === 'indices' && App.partie.parleur() === App.partie.moi() ? 'MOI' : ''));
+          const g = id.replace(/[\d.]+/g, '-'), k = p.qui + g; if (!/^resultat/.test(id)) fini = false;
+          if (!vus[k]) { vus[k] = 1; if (photo || /^(devine|resultat)/.test(id)) await voir(p, g + m); }
+          const la = await p.evaluate(() => App._ecran + (App.partie.pub.phase === 'indices' && App.partie.parleur() === App.partie.moi() ? 'MOI' : '')); if (la !== id) continue;
+          if (/^indices.*MOI/.test(id)) { const d = p.locator('[data-act="manche.dit"]:not(:disabled)'); if (await d.count()) await d.click().catch(() => {}); }
+          else if (/^debat/.test(id) && p === H) await clic(H, 'manche.forcer');
+          else if (/^(vote|devine)/.test(id) && !/(ok|att)$/.test(id)) {
+            await dodo(400); const s = await p.evaluate(() => App.nbChoix), c = p.locator('.choisir'); for (let i = 0; i < s; i++) await c.nth(i).click();
+            if (photo) await voir(p, 'choisi'); await p.locator('.pied .btn-primary').click();
+          }
+        }
+        await dodo(150);
+      }
+      if (m === 1) { await fenetre(I, 'scores'); await clic(I, 'ui.close'); }
+    }
+    if (!reel) { await clic(H, 'resultat.fin'); for (const p of [H, I]) { await ecran(p, '^fin'); await voir(p, 'fin'); } }
+    await fenetre(I, 'menu'); await clic(I, 'ui.ouvrir', 'quitter'); await voir(I, 'quitter'); await clic(I, 'menu.quitter'); await ecran(I, 'accueil'); await voir(I, 'accueil-retour');
+  } catch (e) { alerte('ARRÊT ' + e.stack.split('\n').slice(0, 6).join(' | ')); for (const c of nav.contexts()) for (const p of c.pages()) await p.screenshot({ path: path.join(dossier, 'arret-' + p.qui + '.png') }).catch(() => {}); }
+  if (reel) { // ménage : l'organisateur part en dernier et efface la partie, puis les identités d'essai sont supprimées
+    clearInterval(minuteur); for (const x of T) await x.P.quitter();
+    const partir = async (eff) => { const c = App.partie.code; if (App.partie.etat === 'joue') { if (eff) for (let i = 0; i < 50 && App.partie.pub.joueurs.filter((j) => j.la).length > 1; i++) await new Promise((ok) => setTimeout(ok, 100)); await App.partie.quitter(); } const j = await App.reseau.jeton(), C = App.CONFIG, reste = eff ? await App.reseau.lire('parties/' + c + '/salon') : null; await fetch(C.compte + '/accounts:delete?key=' + C.cle, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: j }) }); return reste; };
+    const P = nav.contexts().flatMap((c) => c.pages()).reverse(); for (const p of P) { const x = await p.evaluate(partir, p.qui === 'hote').catch((e) => e.message); if (x) alerte('partie pas effacée : ' + JSON.stringify(x).slice(0, 200)); }
+    for (const x of T) await fetch(x.CONFIG.compte + '/accounts:delete?key=' + x.CONFIG.cle, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: await x.reseau.jeton() }) });
+  }
+  try { // planches : 6 écrans par image, plus rapides à relire
+    const l = fs.readdirSync(dossier).filter((f) => /png$/.test(f)).sort(), c = await nav.newContext({ viewport: { width: 6 * 330, height: 740 } }), q = await c.newPage();
+    for (let i = 0; i < l.length; i += 6) {
+      await q.setContent('<body style="margin:0;display:flex;gap:6px;background:#888;font:12px sans-serif">' + l.slice(i, i + 6).map((f) => '<div>' + f + '<br><img style="width:324px" src="data:image/png;base64,' + fs.readFileSync(path.join(dossier, f)).toString('base64') + '"></div>').join(''));
+      await q.screenshot({ path: path.join(dossier, 'planche-' + String(i / 6 + 1).padStart(2, '0') + '.png') });
+    }
+  } catch (e) { console.log('planches : ' + e.message); }
+  clearInterval(minuteur); T.forEach((x) => x.P._arreter()); await nav.close(); E.fermer();
+  console.log(nom, ':', n, 'écrans,', alertes.length, 'alerte(s),', Math.round((Date.now() - t0) / 1000), 's ->', dossier); process.exit(alertes.length ? 1 : 0);
+})();

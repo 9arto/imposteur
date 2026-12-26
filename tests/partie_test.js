@@ -1,0 +1,109 @@
+// Plusieurs téléphones simulés reliés au serveur d'essai : parties complètes, pannes, triche. Lancer : node tests/partie_test.js
+const { telephone, robot, ref } = require('./telephone.js'), serveur = require('../tools/serveur_essai.js');
+let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
+const dodo = (ms) => new Promise((r) => setTimeout(r, ms));
+const attendre = async (f, m, ms) => { const t = Date.now(); while (!f()) { if (Date.now() - t > (ms || 15000)) { ok(false, 'trop long : ' + m); return false; } await dodo(15); } return true; };
+
+let E;
+const jusqua = async (T, f, m, ms) => { const r = setInterval(() => T.forEach(robot), 20); const x = await attendre(f, m, ms); clearInterval(r); return x; };
+const table = async (n, reglages) => {
+  const T = Array.from({ length: n }, () => telephone());
+  await T[0].P.creer('Joueur 0', reglages, []);
+  await Promise.all(T.slice(1).map((A, i) => A.P.rejoindre(T[0].P.code, 'Joueur ' + (i + 1))));
+  await attendre(() => T.every((A) => A.P.pub && A.P.pub.joueurs.length === n), 'tout le monde se voit');
+  return T;
+};
+const fermer = (T) => T.forEach((A) => A.P._arreter());
+const manche = (A) => A.P.commander((m, S) => m.manche(S));
+
+const ESSAIS = {
+  async complete() {
+    const T = await table(7, { manches: 3, nb: 2, tours: 1 }), H = T[0];
+    for (let i = 1; i <= 3; i++) {
+      ok(manche(H), 'manche ' + i);
+      await attendre(() => T.every((A) => A.P.carte && A.P.carte.r === i), 'cartes ' + i);
+      const S = H.P.S; ok(T.every((A) => !!A.P.carte.imp === (S.imp.indexOf(A.P.moi()) >= 0) && (A.P.carte.imp || A.P.carte.mot === S.mot)), 'bonnes cartes');
+      ok(T.slice(1).every((A) => JSON.stringify([A.P.salon, A.P.pub]).indexOf('"' + S.mot) < 0), 'mot absent de ce que lisent les autres');
+      await jusqua(T, () => T.every((A) => A.P.pub.phase === 'resultat' && A.P.pub.manche === i), 'résultat ' + i, 25000);
+    }
+    ok(H.P.pub.derniere, 'dernière'); H.P.commander((m, S) => m.finir(S));
+    await attendre(() => T.every((A) => A.P.pub.phase === 'fin'), 'fin');
+    ok(new Set(T.map((A) => JSON.stringify(A.P.pub.joueurs.map((j) => j.pts)))).size === 1, 'mêmes scores partout');
+    ok(H.P.commander((m, S) => m.rejouer(S)), 'rejouer');
+    for (const A of T.slice(1)) await A.P.quitter();
+    await attendre(() => H.P.pub.joueurs.length === 1, 'les autres sont partis');
+    const code = H.P.code; await H.P.quitter(); ok(!E.base || !E.base.parties || !E.base.parties[code], 'partie effacée quand le dernier part'); fermer(T);
+  },
+  async coupures() {
+    const T = await table(5, { manches: 3, tours: 1 }), H = T[0]; manche(H);
+    T[2].tel.couper(true);
+    await jusqua(T, () => H.P.pub.vus.length === 4, 'quatre cartes vues'); await dodo(300);
+    ok(H.P.pub.phase === 'cartes' && !T[2].P.lien, 'on attend le joueur coupé, qui le sait');
+    T[2].tel.couper(false); T[2].P.reveil();
+    H.tel.couper(true); await dodo(200); H.tel.couper(false); // l'organisateur aussi
+    E.couperFlux(); E.expirer(); // et la base coupe tout, avec des identités périmées
+    T.forEach((A) => { A.reseau.moi.fin = Date.now() + 1e9; });
+    await jusqua(T, () => T.every((A) => A.P.pub.phase === 'resultat'), 'la partie se termine malgré tout', 30000);
+    E.panne = true; await dodo(100); manche(H); await dodo(500); ok(H.P.enRetard, 'retard signalé'); E.panne = false;
+    await attendre(() => T.every((A) => A.P.carte && A.P.carte.r === 2), 'manche 2 reçue après la panne'); fermer(T);
+  },
+  async recharger() {
+    let T = await table(5, { manches: 3, tours: 2 }); manche(T[0]);
+    await jusqua(T, () => T.every((A) => A.P.pub.phase === 'indices' && A.P.pub.t > 2), 'indices');
+    for (const i of [1, 0]) { const m = T[i].localStorage._d; T[i].P._arreter(); T[i].P.etat = ''; T[i] = telephone(m); ok(await T[i].P.revenir(), 'retour ' + i); }
+    await attendre(() => T[0].P.hote && T.every((A) => A.P.carte), 'organisateur et cartes retrouvés');
+    await jusqua(T, () => T.every((A) => A.P.pub.phase === 'resultat'), 'suite après rechargement'); fermer(T);
+  },
+  async reprise() {
+    const T = await table(5, { manches: 3, tours: 2 }), H = T[0]; manche(H);
+    await jusqua(T, () => T.every((A) => A.P.pub.phase === 'indices' && A.P.pub.t > 1), 'indices');
+    const mot = H.P.S.mot, points = H.P.pub.t;
+    let refus = false; await T[1].P.reprendre().catch((e) => { refus = e.type === 'refus'; }); ok(refus, 'reprise refusée si l\'organisateur est là');
+    H.tel.couper(true); ok(!T[1].P.hoteAbsent(), 'pas absent tout de suite');
+    await attendre(() => T.slice(1).every((A) => A.P.hoteAbsent()), 'absence vue par tous');
+    E.decalage += 46000; const r = await Promise.allSettled([T[1].P.reprendre(), T[2].P.reprendre()]);
+    ok(r.filter((x) => x.status === 'fulfilled').length === 1, 'deux reprises en même temps : une seule passe');
+    await attendre(() => T.slice(1).filter((A) => A.P.hote).length === 1, 'nouvel organisateur');
+    const N = T.slice(1).find((A) => A.P.hote); ok(N.P.S.mot === mot && N.P.pub.t >= points, 'même manche, même mot');
+    H.tel.couper(false); H.P.reveil();
+    await attendre(() => !H.P.hote && H.P.pub, 'l\'ancien redevient joueur');
+    await jusqua(T, () => T.every((A) => A.P.pub && A.P.pub.phase === 'resultat'), 'fin de manche', 25000);
+    ok(T.filter((A) => A.P.hote).length === 1, 'un seul organisateur'); fermer(T);
+  },
+  async departs() {
+    const T = await table(6, { manches: 3, tours: 1 }), H = T[0];
+    manche(H); await attendre(() => T.every((A) => A.P.carte), 'cartes');
+    const imp = H.P.S.imp[0], innocents = T.slice(1).filter((A) => A.P.moi() !== imp);
+    H.P.retirer(innocents[0].P.moi()); await attendre(() => innocents[0].P.etat === 'retire', 'joueur retiré prévenu');
+    ok(innocents[0].P._lire() === null, 'pas de retour automatique');
+    const avant = H.P.S.mot; await H.P.quitter();
+    await attendre(() => T.slice(1).some((A) => A.P.hote), 'la main est passée'); const N = T.find((A) => A.P.hote);
+    ok(N && N.P.S.mot === avant, 'même mot après passage de main');
+    await jusqua(T, () => T.filter((A) => A.P.etat === 'joue').every((A) => A.P.pub.phase === 'resultat'), 'fin de manche à 4');
+    if (H.P.S === null && imp === H.P.moi()) ok(N.P.pub.annule === 'imposteur', 'annulée si l\'imposteur part');
+    const tard = telephone(); await tard.P.rejoindre(N.P.code, '<b>Tard</b>'); await attendre(() => N.P.pub.joueurs.some((j) => j.id === tard.P.moi()), 'arrivée en cours');
+    let m = ''; await telephone().P.rejoindre('ZZZZZ', 'X').catch((e) => { m = e.type; }); ok(m === 'absente', 'code inconnu');
+    fermer(T.concat(tard));
+  },
+  async complet() {
+    const T = await table(12, {}); let m = ''; const X = telephone();
+    await X.P.rejoindre(T[0].P.code, 'Treize').catch((e) => { m = e.type; }); ok(m === 'complete', 'treizième refusé'); fermer(T.concat(X));
+  },
+  async triche() {
+    const T = await table(4, { mode: 'proche', manches: 3, tours: 1 }), H = T[0], V = T[1]; manche(H); await attendre(() => T.every((A) => A.P.carte), 'cartes');
+    const c = H.P.chemin(), non = async (f, m) => { let r = false; await f().catch((e) => { r = e.type === 'refus'; }); ok(r, m); };
+    await non(() => V.reseau.lire(c + '/secret'), 'lire le secret'); await non(() => V.reseau.lire(c + '/cartes'), 'lire les cartes'); await non(() => V.reseau.lire(c + '/coups'), 'lire les votes');
+    await non(() => V.reseau.lire(c + '/cartes/' + T[2].P.moi()), 'lire la carte d\'un autre'); await non(() => V.reseau.lire('parties'), 'lister les parties');
+    await non(() => V.reseau.ecrire(c + '/salon/pub', '{}'), 'écrire la partie'); await non(() => V.reseau.ecrire(c + '/coups/' + T[2].P.moi(), 'x'), 'jouer pour un autre');
+    ok(T.every((A) => !A.P.carte.imp), 'mode mot proche : rien ne révèle l\'imposteur');
+    for (const x of ['{', 'null', '[]', '"a"', JSON.stringify({ r: 1, v: 'x', t: {}, d: [] }), JSON.stringify({ r: 1, vu: true, v: [[V.P.moi(), '__proto__', 'x']] })]) await V.reseau.ecrire(c + '/coups/' + V.P.moi(), x);
+    ['{', '1', '{"phase":"x"}', '{"phase":"vote","joueurs":[null,{"id":"__proto__"},{"id":"a","nom":{}}],"votables":3,"qui":4,"devine":"z"}'].forEach((x) => { try { V.P.lirePub(x); } catch (e) { ok(false, 'pub abîmée : ' + e.message); } });
+    await jusqua(T, () => T.every((A) => A.P.pub.phase === 'resultat'), 'la partie survit à la triche'); fermer(T);
+  }
+};
+(async () => {
+  E = ref.E = await serveur({}).pret;
+  const noms = process.argv[2] ? [process.argv[2]] : Object.keys(ESSAIS);
+  for (const n of noms) { const t = Date.now(); try { await ESSAIS[n](); } catch (e) { ok(false, n + ' : ' + e.stack); } console.log('·', n, Date.now() - t, 'ms'); E.panne = false; E.decalage = 0; }
+  E.fermer(); console.log(fails ? fails + ' échec(s)' : 'parties en ligne : tout est bon'); process.exit(fails ? 1 : 0);
+})();

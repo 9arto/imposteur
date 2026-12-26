@@ -1,0 +1,23 @@
+# Imposteur
+
+Jeu de société pour les fêtes en famille : 4 à 12 joueurs dans la même pièce, chacun sur son téléphone (iPhone et Android). Chacun reçoit le même mot, sauf l'imposteur ; indices à voix haute, puis vote secret.
+Appli web sans compte ni installation (les invités scannent un QR code), base en ligne Firebase gratuite. But : utilisable le 31/12/2026.
+Suivre le skill `appli-iphone` (règles, vérifications, leçons).
+
+## Règles
+- **Un joueur ne doit jamais pouvoir lire la carte d'un autre** (règles du serveur, testées par `tests/regles_test.js`).
+- Les mots de la famille ajoutés dans l'appli restent hors du code public.
+- **Ne jamais perdre les données des personnes** ; copie datée dans `sauvegardes/` avant modification.
+- Avant « fini » et avant publication : toutes les vérifications de `docs/VERIFS.md`.
+- Publier seulement quand Jérémy écrit « publie ». Changer un réglage de son compte Firebase : lui demander avant.
+
+## Index
+- `app/` : l'appli, version 0.1.0 (`js/jeu/` = règles, mots, réseau, partie ; `js/ecrans/` = écrans).
+- `tests/` : suites `*_test.js`, lancées avant chaque publication.
+- `tools/` : `serveur_essai.js` (faux Firebase local), `ecrans.js` (partie complète filmée), `pannes.js` (essais de panne A à J), `essai_reel.js` (partie d'essai sur la vraie base).
+- `docs/SUIVI.md` : avancement daté, testé / non testé.
+- `docs/DECISIONS.md` : décisions et raisons.
+- `docs/REGLES.md` : règles du jeu et conventions techniques.
+- `docs/FIREBASE.md` : la base en ligne, ce qui est fait et à faire ; `docs/firebase-regles.json` : ses règles.
+- `docs/VERIFS.md` : vérifications avant publication.
+- `docs/QUESTIONS.md` : questions ouvertes.

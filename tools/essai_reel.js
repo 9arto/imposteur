@@ -1,0 +1,42 @@
+/* Partie d'essai sur la VRAIE base Firebase : 5 téléphones simulés, une manche, tentatives de triche, puis tout est effacé.
+   Lancer à la main : node tools/essai_reel.js (jamais à la publication ; Firebase limite à 100 nouveaux téléphones par heure et par adresse). */
+const { telephone, robot, ref } = require('../tests/telephone.js'); ref.reel = true;
+let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log(c ? 'bon  ' : 'ÉCHEC', m); };
+const dodo = (ms) => new Promise((r) => setTimeout(r, ms));
+const attendre = async (f, m, ms) => { const t = Date.now(); while (!f()) { if (Date.now() - t > (ms || 20000)) { ok(false, 'trop long : ' + m); return false; } await dodo(30); } ok(true, m + ' (' + (Date.now() - t) + ' ms)'); return true; };
+(async () => {
+  const T = Array.from({ length: 5 }, () => telephone()), H = T[0], V = T[1]; let code = '';
+  try {
+    await H.P.creer('Essai 0', { manches: 3, tours: 1 }, []); code = H.P.code; ok(!!code, 'partie créée');
+    await Promise.all(T.slice(1).map((A, i) => A.P.rejoindre(code, 'Essai ' + (i + 1))));
+    await attendre(() => T.every((A) => A.P.pub && A.P.pub.joueurs.length === 5), 'les 5 se voient');
+    H.P.commander((m, S) => m.manche(S));
+    await attendre(() => T.every((A) => A.P.carte), 'cartes reçues');
+    const S = H.P.S; ok(T.every((A) => !!A.P.carte.imp === (S.imp.indexOf(A.P.moi()) >= 0) && (A.P.carte.imp || A.P.carte.mot === S.mot)), 'chacun a la bonne carte');
+    console.log('code', code); const c = H.P.chemin(), refus = async (f, m) => { let r = 'accepté'; await f().catch((e) => { r = e.type; }); ok(r === 'refus', 'refusé : ' + m + (r === 'refus' ? '' : ' -> ' + r)); };
+    await Promise.all([
+      refus(() => V.reseau.lire(c + '/cartes/' + T[2].P.moi()), 'lire la carte d\'un autre'), refus(() => V.reseau.lire(c + '/cartes'), 'lire toutes les cartes'),
+      refus(() => V.reseau.lire(c + '/secret'), 'lire le secret'), refus(() => V.reseau.lire(c + '/coups'), 'lire les votes'), refus(() => V.reseau.lire('parties'), 'lister les parties'),
+      refus(() => V.reseau.ecrire(c + '/salon/pub', '{}'), 'écrire la partie'), refus(() => V.reseau.ecrire(c + '/coups/' + T[2].P.moi(), 'x'), 'jouer pour un autre')
+    ]);
+    const r = setInterval(() => T.forEach(robot), 200);
+    await attendre(() => T.every((A) => A.P.pub.phase === 'resultat'), 'manche terminée partout', 60000); clearInterval(r);
+    ok(new Set(T.map((A) => JSON.stringify(A.P.pub.joueurs.map((j) => j.pts)))).size === 1, 'mêmes points partout');
+    const avant = V.reseau.moi.court; await V.reseau.jeton(true); ok(V.reseau.moi.court && V.reseau.moi.uid, 'identité renouvelée' + (V.reseau.moi.court === avant ? ' (même jeton)' : ''));
+    const mot = S.mot;
+    if (process.argv[2] === 'reprise') { // l'organisateur disparaît : un joueur prend la suite après 45 s
+      let r0 = 'acceptée'; await V.P.reprendre().catch((e) => { r0 = e.type; }); ok(r0 === 'refus', 'reprise refusée tant que l\'organisateur est là');
+      H.tel.couper(true); await attendre(() => V.P.hoteAbsent(), 'absence vue', 90000);
+      let fait = false; for (let i = 0; i < 12 && !fait; i++) { await V.P.reprendre().then(() => { fait = true; }, () => dodo(5000)); } ok(fait, 'un joueur prend la suite');
+      H.tel.couper(false); H.P.reveil(); await attendre(() => !H.P.hote && H.P.pub, 'l\'ancien organisateur redevient joueur');
+      await attendre(() => V.P.hote, 'le nouvel organisateur a récupéré la partie'); ok(V.P.S.mot === mot, 'même partie, même mot');
+      ok(V.P.commander((m, S) => m.manche(S)), 'manche 2 lancée'); await attendre(() => T.every((A) => A.P.carte && A.P.carte.r === 2), 'manche 2 distribuée par le nouvel organisateur');
+    }
+  } catch (e) { ok(false, e.stack || JSON.stringify(e)); }
+  // Ménage : partie effacée, puis identités d'essai supprimées.
+  for (const A of T.slice().sort((a, b) => a.P.hote - b.P.hote)) await A.P.quitter().catch(() => ok(false, 'quitter'));
+  if (code) ok((await T[0].reseau.lire('parties/' + code + '/salon').catch((e) => e.type || 'erreur')) === null, 'partie effacée de la base');
+  let n = 0; for (const A of T) { const j = await A.reseau.jeton().catch(() => null); if (!j) continue; const x = await fetch(A.CONFIG.compte + '/accounts:delete?key=' + A.CONFIG.cle, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken: j }) }); if (x.ok) n++; }
+  ok(n === 5, n + ' identités d\'essai supprimées'); T.forEach((A) => A.P._arreter());
+  console.log(fails ? fails + ' échec(s)' : 'vraie base : tout est bon'); process.exit(fails ? 1 : 0);
+})();

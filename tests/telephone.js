@@ -1,0 +1,35 @@
+// Téléphone simulé sans écran, et robot qui y joue. Sert aux essais de parties et aux captures d'écran.
+const load = require('./load.js');
+const ref = { E: null }; // serveur d'essai en cours ; ref.reel = vraie base (tools/essai_reel.js)
+/* EventSource minimal pour Node. tel.coupe = téléphone sans réseau. */
+const lienDe = (tel) => class { constructor(url) { this.l = {}; this.stop = new AbortController(); this.lire(url); tel.es.add(this); }
+  addEventListener(t, f) { (this.l[t] = this.l[t] || []).push(f); } close() { this.fin = true; this.stop.abort(); tel.es.delete(this); }
+  async lire(url) {
+    try {
+      if (tel.coupe) throw new Error('coupé');
+      const r = await fetch(url, { headers: { accept: 'text/event-stream' }, signal: this.stop.signal }); if (r.status !== 200) throw new Error(r.status);
+      const d = new TextDecoder(); let b = '';
+      for await (const c of r.body) { b += d.decode(c, { stream: true }); let i; while ((i = b.indexOf('\n\n')) >= 0) { const m = b.slice(0, i).match(/event: (.*)\ndata: (.*)/); b = b.slice(i + 2); if (m && !this.fin) (this.l[m[1]] || []).forEach((f) => f({ data: m[2] })); } }
+      throw new Error('fini');
+    } catch (e) { if (!this.fin && this.onerror) this.onerror(); }
+  } };
+function telephone(memoire) {
+  const tel = { coupe: false, es: new Set() };
+  const f = (u, o) => (tel.coupe ? Promise.reject(new Error('coupé')) : fetch(u, o));
+  const A = load(['js/config.js', 'js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/reseau.js', 'js/jeu/partie.js'], { fetch: f, EventSource: lienDe(tel), AbortController, setInterval, clearInterval, clearTimeout, URLSearchParams, crypto, location: { origin: 'http://x', pathname: '/' } });
+  if (!ref.reel) { const h = 'http://127.0.0.1:' + ref.E.port; A.CONFIG = { cle: 'e', base: h + '/db', compte: h + '/auth', jeton: h + '/auth' }; }
+  if (memoire) A.localStorage._d = memoire;
+  if (!ref.reel) Object.assign(A.partie.DELAIS, { battement: 300, presence: 400, absent: 1500, hoteAbsent: 1200, reprises: [50, 100, 200, 200] });
+  A.tel = tel; A.P = A.partie; tel.couper = (x) => { tel.coupe = x; if (x) tel.es.forEach((e) => { const g = e.onerror; e.close(); if (g) g(); }); };
+  return A;
+}
+/* Fait jouer un téléphone comme une personne : uniquement ce que son écran permet. */
+function robot(A) {
+  const P = A.P, p = P.pub, moi = P.moi(); if (P.etat !== 'joue' || !p || !P.mien || p.ordre.indexOf(moi) < 0) return;
+  if (p.phase === 'cartes' && P.carte && !P.mien.vu) P.jouer({ vu: true });
+  if (p.phase === 'indices' && P.parleur() === moi && P.mien.t !== p.t) P.jouer({ t: p.t });
+  if (p.phase === 'vote' && p.ont.indexOf(moi) < 0 && !P.mien.v[p.vote]) { const l = p.votables.filter((x) => x !== moi).sort(() => Math.random() - 0.5).slice(0, p.sieges); if (l.length) P.jouer({ v: l, tour: p.vote }); }
+  if (p.phase === 'devine' && p.pris.indexOf(moi) >= 0 && !P.mien.d) P.jouer({ d: p.choix[0] });
+  if (P.hote && p.phase === 'debat') P.commander((m, S) => m.forcer(S, m.repere(S)));
+}
+module.exports = { telephone, robot, ref };

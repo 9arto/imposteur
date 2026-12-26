@@ -1,0 +1,42 @@
+/* Imposteur — RÉSULTAT de la manche et CLASSEMENT. */
+window.App = window.App || {};
+App.ecrans.resultat = function (p) {
+  const P = App.partie, e = App.ui.esc, noms = (l) => e(App.liste(l.map(App.vraiNom))), hote = e(App.vraiNom(P.hoteId()));
+  const la = p.joueurs.filter((j) => j.la).length, manque = App.moteur.MIN - la;
+  const suite = P.hote ? App.B('resultat.suite', manque > 0 ? 'Encore ' + App.s(manque, 'joueur') : (p.annule ? 'Rejouer la manche' : 'Manche suivante'), { c: 'btn-primary', x: manque > 0, k: 'suite' }) : '<p class="doux centre" data-k="suite">' + hote + ' lancera la suite.</p>';
+  if (p.annule) return {
+    id: 'resultat' + p.r + 'x', haut: App.hautManche(p),
+    corps: '<div class="titre"><h1>Manche annulée</h1><p class="doux">' + (p.annule === 'imposteur' ? 'L\'imposteur a quitté la partie.' : 'Il ne reste plus assez de joueurs.') + ' Les points ne changent pas.</p></div>', pied: suite
+  };
+  const n = p.imp.length, tous = p.pris.length === n, juste = p.pris.filter((id) => p.devine[id] === p.mot), innocents = p.elus.filter((id) => p.imp.indexOf(id) < 0);
+  const votes = n === 1 && tous ? (p.voix2 && p.voix2[p.imp[0]]) || p.voix[p.imp[0]] || 0 : 0;
+  const bilan = juste.length ? (n > 1 ? noms(juste) + ' a retrouvé le mot secret.' : 'Démasqué, mais le mot est retrouvé.')
+    : tous ? (n > 1 ? 'Tous les deux démasqués.' : 'Démasqué avec ' + App.s(votes, 'vote') + '.')
+    : p.pris.length ? 'Seulement ' + noms(p.pris) + ' s\'est fait prendre.' : (innocents.length ? 'Vous avez accusé ' + noms(innocents) + '.' : 'Le vote n\'a désigné personne.');
+  const gains = p.ordre.filter((id) => p.gains[id] != null).sort((a, b) => p.gains[b] - p.gains[a]);
+  return {
+    id: 'resultat' + p.r, haut: App.hautManche(p),
+    corps: '<div class="titre"><p class="doux">' + (n > 1 ? 'Les imposteurs étaient' : 'L\'imposteur était') + '</p><h1 class="coupable">' + noms(p.imp) + '</h1><p class="apres">' + bilan + '</p></div>'
+      + '<div class="mot apres"><small>Le mot secret</small><strong>' + e(p.mot) + '</strong>' + (p.autre ? '<small>' + (n > 1 ? 'Les imposteurs avaient' : 'L\'imposteur avait') + ' : ' + e(p.autre) + '</small>' : '') + '</div>'
+      + '<ul class="gains apres" aria-label="Points de la manche">' + gains.map((id) => '<li data-k="' + e(id) + '"' + (p.gains[id] ? '' : ' class="zero"') + '><span>' + e(App.vraiNom(id)) + '</span><b>+' + p.gains[id] + '</b></li>').join('') + '</ul>',
+    pied: App.B('ui.ouvrir', 'Scores', { a: 'scores', i: 'trophy', k: 'sc' }) + (p.derniere ? (P.hote ? App.B('resultat.fin', 'Voir le classement', { c: 'btn-primary', k: 'suite' }) : '<p class="doux centre" data-k="suite">' + hote + ' ouvrira le classement.</p>') : suite)
+  };
+};
+/* Classement : mêmes points = même place. */
+App.classement = function (p) {
+  const l = p.joueurs.filter((j) => j.la || j.pts).slice().sort((a, b) => b.pts - a.pts);
+  return { l: l.map((j) => ({ j, rang: 1 + l.filter((x) => x.pts > j.pts).length })), tete: l.length && l[0].pts ? l.filter((j) => j.pts === l[0].pts) : [] };
+};
+App.scoresHTML = (p) => '<ol class="score">' + App.classement(p).l.map((x) => '<li data-k="' + App.ui.esc(x.j.id) + '"' + (x.rang === 1 && x.j.pts ? ' class="premier"' : '') + '><i>' + x.rang + '</i><span>' + App.ui.esc(x.j.nom) + (x.j.la ? '' : ' (parti)') + '</span><b>' + x.j.pts + '</b></li>').join('') + '</ol>';
+App.ecrans.fin = function (p) {
+  const P = App.partie, t = App.classement(p).tete, e = App.ui.esc;
+  return {
+    id: 'fin', haut: '<span>Fin de la partie</span>' + App.boutonMenu(),
+    corps: (p.joueurs.length > 9 ? '' : '<div class="trophee" aria-hidden="true">' + App.icon('trophy') + '<i></i><i></i><i></i><i></i><i></i><i></i></div>')
+      + '<h1 class="centre">' + (!t.length ? 'Aucun point marqué' : t.length > 3 ? 'Égalité en tête' : t.length > 1 ? 'Égalité : ' + e(App.liste(t.map((j) => j.nom))) : 'Victoire de ' + e(t[0].nom)) + '</h1>' + App.scoresHTML(p),
+    pied: P.hote ? App.B('resultat.rejouer', 'Nouvelle partie', { c: 'btn-primary' }) : '<p class="doux centre">' + e(App.vraiNom(P.hoteId())) + ' peut relancer une partie.</p>'
+  };
+};
+App.actions['resultat.suite'] = () => App.partie.commander((m, S) => m.manche(S));
+App.actions['resultat.fin'] = () => App.partie.commander((m, S) => m.finir(S));
+App.actions['resultat.rejouer'] = () => App.partie.commander((m, S) => m.rejouer(S));
