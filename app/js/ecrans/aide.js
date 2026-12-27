@@ -67,5 +67,7 @@ App.fenetres.tuto = function (k) {
   return App.tete(F.nom) + '<div class="tuto">' + App.badge(k, 'grand') + '<ol class="etapes">' + F.regles.map((t) => '<li>' + App.fin(t) + '</li>').join('') + '</ol></div>' + App.B('ui.close', 'C\'est parti', { c: 'btn-primary' });
 };
 App.actions['aide.page'] = (arg) => App.ouvrir('depart', arg);
+/* Même manche redistribuée : ses rappels restent. */
+App.aide.redonnee = (code, avant, r) => { if (App.db.data.aide.manche === code + '.' + avant) App.aide.noter({ manche: code + '.' + r }); };
 App.actions['aide.passer'] = (a) => { if (a === 'auto' || !App.db.data.aide.manche) App.aide.noter({ manche: 'non' }); App.fermer(); };
 App.actions['aide.revoir'] = () => { App.aide.noter({ vu: true, manche: '', formes: [] }); App.ouvrir('depart', 'revoir.0'); };

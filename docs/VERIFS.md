@@ -9,6 +9,10 @@ Noter le résultat dans `docs/SUIVI.md` : ce qui est testé, ce qui ne l'est pas
 - Nouveau réglage : valeur par défaut = comportement d'avant (comparer l'ancien et le nouveau moteur sur toutes les combinaisons si c'est un calcul).
 - Sauvegarde datée dans `sauvegardes/` avant modification.
 
+**En une commande** : `bash tools/verifs.sh` (sections 2, 3 et 3 bis, environ 4 min). Ne remplace pas 3 ter à 6.
+
+**Mode rapide** (validé par Jérémy le 27/12/2026), quand seuls des mots ou des questions changent : `bash tools/verifs.sh mots` (suites, syntaxe, longueurs ; environ 20 s) remplace les sections 3 à 4. La 6 reste obligatoire. Le script refuse ce mode si autre chose a changé.
+
 ## 2. Tests automatiques
 - Toutes les suites `node tests/<nom>_test.js` passent ; `node --check` sur tous les fichiers JS.
 - Console du navigateur : aucune erreur, en particulier aucun blocage « Content Security Policy » (sauf test volontaire).

@@ -37,3 +37,4 @@
 - 27/12/2026 : réglages d'Imposteur : seuls Façon de jouer, Les mots et Manches sont visibles, le reste sous « Plus d'options » avec un résumé (l'écran faisait deux hauteurs d'iPhone).
 - **27/12/2026 — Paires plus éloignées** (Jérémy : en « mot proche » on devinait trop facilement) : même famille, jamais des quasi-synonymes (Raclette / Barbecue, pas Raclette / Fondue). Un seul niveau, pas de réglage.
 - **27/12/2026 — Pas de thème sur la carte en « mot proche »** (demande de Jérémy) : le mot seul, pour tout le monde.
+- **27/12/2026 — Mode rapide pour les mots et questions** (Jérémy) : pas de parties filmées ni d'essais de panne ; `tests/longueurs_test.js` bloque tout texte plus long que ceux déjà en place.

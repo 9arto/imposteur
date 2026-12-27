@@ -1,5 +1,16 @@
 # Suivi
 
+## 27/12/2026 — 0.14.0 publiée (« publie ») : changer de mot, mots « En famille »
+- Fait : « Changer de mot » (menu ☰ de l'organisateur ; cartes, indices, débat), même manche redistribuée sans points. 26 paires « En famille » remplacées par des références connues à 70 ans ; « Télé et jeux vidéo » devient « À la télé ». Copie d'avant : `sauvegardes/mots-2026-12-27.js`.
+- Testé : suites, 2 parties filmées (12 petit clair, 5 grand sombre) 0 alerte, pannes 12/12 WebKit et Chromium.
+- Non testé : vrais téléphones, vraie base, essais de malveillance (aucun nouvel échange avec la base).
+
+## 27/12/2026 — Firebase
+- Fait : partie d'essai `UMW3B` effacée. Clé limitée à 2 API (pas de limite par site : elle aurait bloqué le jeu ; détail dans `FIREBASE.md`).
+- Testé : `essai_reel.js` après la limite, tout bon (5 téléphones simulés, tous les jeux, ménage).
+- Non testé : depuis un vrai téléphone.
+- À faire avant le 31 : essai sur vrais téléphones.
+
 ## 27/12/2026 — 0.13.1 publiée (« publie ») : paires d'Imposteur refaites
 - Fait : toutes les paires de `app/js/jeu/mots.js` avec plus d'écart ; en « mot proche », plus de thème sur les cartes. Copie d'avant : `sauvegardes/mots_2026-12-27.js`.
 - Testé : suites et `node --check` ; 2 parties filmées en « mot proche » (12 petit clair, 5 grand sombre) : 0 alerte ; pannes 12/12 WebKit et Chromium. Essais de malveillance non refaits (rien n'y touche).
@@ -15,7 +26,6 @@
 - Fait : classement au salon (ce soir ou depuis toujours, tous jeux ou par jeu) ; roue du « au hasard » ; mini tuto à la première partie de chaque jeu ; couleur et icône par jeu ; qui a répondu sur les écrans d'attente ; cible d'onde lisible et curseurs aux initiales ; réglages d'Imposteur repliés (« Plus d'options ») ; sauvegarder et restaurer mots de la famille et palmarès ; élisions ; palmarès vide expliqué.
 - Testé : 9 suites et `node --check` ; pannes 12/12 WebKit et Chromium ; Imposteur filmé à 12 (petit clair) et 5 (grand sombre), soirées à 5, à 2 et dessin : 0 alerte ; données d'un téléphone 0.11.0 gardées ; restauration dans les deux moteurs. Copie d'avant : `sauvegardes/app-2026-12-27-v0.11.0/`.
 - Non testé : vrais téléphones (roue, partage et choix du fichier sur iPhone, sons), vraie base, comparaison avant/après en images.
-- À faire : restreindre la clé Firebase au site et effacer la partie d'essai UMW3B (accord de Jérémy avant).
 - En attente : mise à jour « contenu » (Le Débat, thèmes, mémoire des questions) d'une autre session, à reporter par-dessus.
 
 ## 27/12/2026 — vérification avant publication de la 0.11.0 (les deux ensembles)

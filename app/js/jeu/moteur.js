@@ -142,6 +142,12 @@ App.moteur = {
     S.phase = 'cartes';
     return true;
   },
+  /* Quelqu'un ne connaît pas le mot : même manche redistribuée (autre mot, autre imposteur), sans points. Le repère évite le double appui. */
+  changerMot(S, attendu) {
+    if (['cartes', 'indices', 'debat'].indexOf(S.phase) < 0 || attendu !== this.repere(S) || !this.peutCommencer(S)) return false;
+    this.annuler(S, 'mot');
+    return this.manche(S);
+  },
   /* Mode Surprise : d'abord le plus simple, puis toutes les façons de jouer dans le désordre, jamais deux fois de suite la même. */
   tirerForme(S) {
     if (S.reglages.forme !== 'surprise') return S.reglages.forme || 'mots';

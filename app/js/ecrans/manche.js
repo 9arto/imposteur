@@ -8,6 +8,9 @@ App.sel = { k: '', l: [] }; // choix en cours (vote ou mot)
 App.hautManche = (p, plus) => '<span class="nomjeu">' + App.badge('imposteur', 'mini') + 'Manche ' + p.manche + ' sur ' + p.manches + (plus ? ' · ' + plus : '') + '</span>' + App.boutonInfo() + App.boutonMenu();
 /* Bouton « sans attendre » de l'organisateur : le repère évite qu'un double appui saute deux étapes. */
 App.forcer = (texte, c) => (App.partie.hote ? App.B('manche.forcer', texte, { c: c || 'btn-discret', a: App.table.repere(App.partie.S), k: 'forcer' }) : '');
+App.fenetres.changerMot = () => (App.partie.hote ? App.tete('Changer de mot ?') + '<p class="doux">La manche recommence avec un autre mot. Tout le monde regarde à nouveau sa carte.</p>'
+  + App.B('manche.changerMot', 'Changer de mot', { c: 'btn-primary', a: App.table.repere(App.partie.S) }) + App.B('ui.close', 'Annuler') : '');
+App.actions['manche.changerMot'] = (r) => { App.fermer(); App.partie.commander((m, S) => m.changerMot(S, r)); };
 App.attente = (ids) => '<p class="doux centre petit" data-k="att" role="status">' + App.ui.esc(App.attendus(ids)) + '</p>';
 
 App.carteHTML = function (mini) {

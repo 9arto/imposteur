@@ -209,6 +209,14 @@ const fixe = (n, reg, imp) => { graine(7); const S = partie(n, reg); versVote(S)
   ok(!M.coup(T, 'j1', null) && !M.coup(T, 'j1', { r: T.r - 1, vu: true }) && !M.coup(T, 'j1', 'x'), 'message abîmé ou ancien ignoré');
 }
 
+// Changer de mot : même manche, autre mot, sans points.
+{
+  graine(5); const S = partie(5); M.manche(S); const mot = S.mot, rep = M.repere(S);
+  ok(M.changerMot(S, rep) && S.phase === 'cartes' && S.manche === 1 && S.mot !== mot && !S.annule && !S.vus.length, 'mot changé');
+  ok(!M.changerMot(S, rep), 'double appui sans effet');
+  versVote(S); force(S); ok(!M.changerMot(S, M.repere(S)), 'plus possible après le vote');
+}
+
 // 7. Famille.
 {
   graine(5); const fam = ['Mamie', 'mamie', ' La 2CV ', 'Le chalet', 'Rex', 'Tonton', 'Le camping', '<b>x</b>', 5, ''];

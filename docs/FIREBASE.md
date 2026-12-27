@@ -9,9 +9,12 @@ Projet `game-d249a` (nom affiché « Game »), forfait gratuit Spark, séparé d
 - **27/12/2026, accord de Jérémy** : règles complétées pour le Téléphone dessiné (`toiles` et `dessins`, rien d'autre ne change), relues après rechargement (identiques au fichier). Anciennes règles, si besoin de revenir en arrière : `sauvegardes/firebase-regles_avant-dessin_2026-12-27.json` (cacher d'abord le jeu : retirer `dessin: true` de `app/js/config.js`).
 - Essais sur la vraie base : bons (détail dans `SUIVI.md`).
 
-## Reste à faire (accord de Jérémy nécessaire)
-1. Une fois l'adresse du site connue : limiter la clé à ce site (console Google Cloud).
-2. Effacer la partie d'essai `UMW3B` (joueurs « Essai 0 » à « Essai 4 »), laissée par un essai raté le 26/12. Sans effet sur le jeu.
+## Clé web
+- **27/12/2026, accord de Jérémy** : limitée à 2 API, Identity Toolkit et Token Service (console Google Cloud › Identifiants › Browser key). Vraie partie d'essai réussie ensuite.
+- Retour arrière : recocher les 25 API d'avant et enregistrer : Cloud Datastore, Cloud Firestore, Cloud Logging, Cloud SQL Admin, Cloud Storage for Firebase, FCM Registration, Firebase AI Logic, Firebase App Check, Firebase App Distribution, Firebase App Hosting, Firebase App Testers, Firebase Hosting, Firebase In-App Messaging, Firebase Installations, Firebase Management, Firebase ML, Firebase Phone Number Verification, Firebase Realtime Database Management, Firebase Remote Config, Firebase Remote Config Realtime, Firebase Rules, Firebase SQL Connect, Identity Toolkit, ML Kit, Token Service.
+- **Ne pas la limiter par site en l'état** : `app/index.html` envoie `no-referrer`, Google refuserait toutes les connexions. Il faudrait d'abord ajouter `referrerPolicy: 'origin'` aux appels Google, publier, puis limiter à `https://9arto.github.io/*` (et prévoir `tools/essai_reel.js`).
+
+Partie d'essai `UMW3B` effacée le 27/12/2026 (console, accord de Jérémy).
 
 ## Essayer la vraie base
 - `node tools/essai_reel.js` : 5 téléphones simulés, triche, ménage. Ajouter `reprise` pour l'organisateur absent (environ 1 min).

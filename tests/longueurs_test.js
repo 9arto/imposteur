@@ -1,0 +1,17 @@
+// Longueurs des mots et des questions : au-delà de ce qui existe déjà à l'écran, il faut refaire les parties filmées.
+// Lancer : node tests/longueurs_test.js
+const path = require('path');
+const App = require(path.join(__dirname, 'load.js'))(['js/jeu/mots.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js']);
+// [longueur d'un texte, longueur d'un morceau sans espace ni tiret]
+const MOTS = [28, 15];
+const QUESTIONS = { qui: [76, 14], onde: [34, 13], connais: [71, 14], dessin: [54, 15], ondeAmis: [31, 12], connaisAmis: [37, 11], debatNom: [64, 12], paquets: [86, 14] };
+let fails = 0;
+const textes = (x) => (typeof x === 'string' ? x.split('|') : x && typeof x === 'object' ? Object.values(x).flatMap(textes) : []);
+function voir(nom, liste, max) {
+  if (!max) { fails++; console.log('ÉCHEC : liste sans limite :', nom); return; }
+  liste.forEach((t) => { if (t.length > max[0] || t.split(/[ -]/).some((m) => m.length > max[1])) { fails++; console.log('ÉCHEC : trop long (' + nom + ') :', t); } });
+}
+voir('mots', textes(App.MOTS.map((t) => t.paires)), MOTS);
+Object.entries(App.QUESTIONS).forEach(([k, v]) => voir(k, textes(v), QUESTIONS[k]));
+console.log(fails ? fails + ' échec(s)' : 'longueurs : tout est bon');
+process.exit(fails ? 1 : 0);

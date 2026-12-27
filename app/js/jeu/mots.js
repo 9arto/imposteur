@@ -42,9 +42,9 @@ App.MOTS = [
     'Mexique|Suisse', 'Belgique|Portugal', 'Espagne|Islande', 'Rome|Dubaï', 'Inde|Irlande',
     'Alpes|Côte d\'Azur', 'Lyon|Lille', 'Russie|Maroc'] },
   { id: 'films', pour: 'tous', nom: 'Films et dessins animés', paires: [
-    'Harry Potter|Star Wars', 'Le Roi lion|Ratatouille', 'La Reine des neiges|Toy Story', 'Titanic|Intouchables', 'Astérix|Tintin',
-    'Spider-Man|James Bond', 'Shrek|E.T.', 'Jurassic Park|Les Dents de la mer', 'Mickey|Les Minions', 'Maman, j\'ai raté l\'avion|Le Père Noël est une ordure',
-    'Indiana Jones|Pirates des Caraïbes', 'Aladdin|Pinocchio', 'Les Bronzés|La Grande Vadrouille', 'Le Monde de Nemo|Kung Fu Panda', 'Cendrillon|Mary Poppins'] },
+    'Harry Potter|Star Wars', 'Le Roi lion|Ratatouille', 'La Reine des neiges|Les 101 Dalmatiens', 'Titanic|Intouchables', 'Astérix|Tintin',
+    'Spider-Man|James Bond', 'Shrek|E.T.', 'Jurassic Park|Les Dents de la mer', 'Mickey|Popeye', 'Maman, j\'ai raté l\'avion|Le Père Noël est une ordure',
+    'Indiana Jones|Pirates des Caraïbes', 'Aladdin|Pinocchio', 'Les Bronzés|La Grande Vadrouille', 'Le Monde de Nemo|Bambi', 'Cendrillon|Mary Poppins'] },
   { id: 'metiers', nom: 'Métiers', paires: [
     'Pompier|Facteur', 'Médecin|Vétérinaire', 'Boucher|Fleuriste', 'Coiffeur|Dentiste', 'Professeur|Bibliothécaire',
     'Pilote d\'avion|Chauffeur de taxi', 'Plombier|Peintre en bâtiment', 'Clown|Présentateur télé', 'Jardinier|Pêcheur', 'Avocat|Policier',
@@ -77,19 +77,19 @@ App.MOTS = [
     'Zinédine Zidane|Tony Parker', 'Sophie Marceau|Mimie Mathy', 'Coluche|Annie Cordy'] },
   { id: 'chanteurs', pour: 'tous', nom: 'Chanteurs et chanteuses', paires: [
     'Johnny Hallyday|Charles Aznavour', 'Céline Dion|Édith Piaf', 'Jean-Jacques Goldman|Michel Sardou', 'Dalida|Claude François', 'Jacques Brel|Renaud',
-    'Madonna|Michael Jackson', 'Beyoncé|Adele', 'Taylor Swift|Ed Sheeran', 'Stromae|Francis Cabrel', 'Jul|Vianney',
-    'Aya Nakamura|Louane', 'Soprano|Angèle', 'Mylène Farmer|Lady Gaga'] },
+    'Madonna|Michael Jackson', 'Tina Turner|Elvis Presley', 'Julien Clerc|Florent Pagny', 'Stromae|Francis Cabrel', 'Tino Rossi|Patrick Bruel',
+    'Mireille Mathieu|Kendji Girac', 'Sylvie Vartan|Eddy Mitchell', 'Mylène Farmer|Lady Gaga'] },
   { id: 'tubes', pour: 'tous', nom: 'Groupes et tubes', paires: [
-    'ABBA|Daft Punk', 'Les Beatles|BTS', 'Queen|Indochine', 'La Macarena|La Marseillaise', 'Petit Papa Noël|Joyeux anniversaire',
-    'Frère Jacques|Alexandrie Alexandra', 'La Danse des canards|Les Lacs du Connemara', 'Libérée, délivrée|We Will Rock You', 'Gangnam Style|Au clair de la lune', 'YMCA|Despacito',
-    'I Will Survive|Hakuna Matata', 'Les Rolling Stones|La Compagnie Créole', 'Jingle Bells|One Direction'] },
-  { id: 'tele', pour: 'tous', nom: 'Télé et jeux vidéo', paires: [
-    'Mario|Pikachu', 'Sonic|Bob l\'éponge', 'Minecraft|Tetris', 'Koh-Lanta|The Voice', 'Fort Boyard|Questions pour un champion',
-    'Top Chef|La Roue de la fortune', 'Les Simpson|Peppa Pig', 'Stranger Things|Plus belle la vie', 'Naruto|Les Schtroumpfs', 'La Pat\' Patrouille|Tom et Jerry',
-    'Pac-Man|Fortnite', 'Motus|Dragon Ball', 'Mercredi|Scooby-Doo'] },
+    'ABBA|Les Enfoirés', 'Les Beatles|La Bande à Basile', 'Queen|Indochine', 'La Macarena|La Marseillaise', 'Petit Papa Noël|Joyeux anniversaire',
+    'Frère Jacques|Alexandrie Alexandra', 'La Danse des canards|Les Lacs du Connemara', 'Libérée, délivrée|Sur le pont d\'Avignon', 'Au clair de la lune|La Chenille', 'YMCA|La Bamba',
+    'I Will Survive|Le Petit Bonhomme en mousse', 'Les Rolling Stones|La Compagnie Créole', 'Jingle Bells|La Vie en rose'] },
+  { id: 'tele', pour: 'tous', nom: 'À la télé', paires: [
+    'Columbo|Joséphine, ange gardien', 'Intervilles|Le Juste Prix', 'Des chiffres et des lettres|Les Z\'amours', 'Koh-Lanta|The Voice', 'Fort Boyard|Questions pour un champion',
+    'Top Chef|La Roue de la fortune', 'Les Simpson|Peppa Pig', 'Plus belle la vie|Les Feux de l\'amour', 'Les Schtroumpfs|Babar', 'Tom et Jerry|Barbapapa',
+    'Zorro|Lucky Luke', 'Motus|Thalassa', 'Inspecteur Gadget|Maya l\'abeille'] },
   { id: 'actuel', pour: 'tous', nom: 'La vie d\'aujourd\'hui', paires: [
-    'Selfie|Visioconférence', 'YouTube|WhatsApp', 'TikTok|Podcast', 'Netflix|Radio', 'Intelligence artificielle|GPS',
-    'Montre connectée|Aspirateur robot', 'Écouteurs sans fil|Batterie externe', 'Drone|Trottinette électrique', 'Voiture électrique|Panneaux solaires', 'Escape game|Réalité virtuelle',
+    'Selfie|Visioconférence', 'YouTube|WhatsApp', 'Carte postale|Répondeur', 'Netflix|Radio', 'Intelligence artificielle|GPS',
+    'Montre connectée|Aspirateur robot', 'Écouteurs sans fil|Batterie externe', 'Drone|Trottinette électrique', 'Voiture électrique|Panneaux solaires', 'Carte sans contact|Chèque-vacances',
     'QR code|Mot de passe', 'Friteuse sans huile|Distributeur automatique', 'Télétravail|Caisse automatique', 'Colis|SMS'] },
   { id: 'marques', pour: 'amis', nom: 'Marques', paires: [
     'Apple|Sony', 'Nike|Levi\'s', 'McDonald\'s|Starbucks', 'Coca-Cola|Red Bull', 'Ikea|Decathlon',

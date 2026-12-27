@@ -178,7 +178,7 @@ App.partie = {
   },
   _pubRecue(p) {
     this.pub = p;
-    if (!this.mien || this.mien.r !== p.r) { this.mien = { r: p.r, v: [] }; this._noter(); }
+    if (!this.mien || this.mien.r !== p.r) { if (p.phase === 'cartes' && this.mien && this.mien.manche === p.manche && App.ui) { App.ui.toast('Nouveau mot : regarde ta carte'); if (App.aide) App.aide.redonnee(this.code, this.mien.r, p.r); } this.mien = { r: p.r, manche: p.manche, v: [] }; this._noter(); }
     if (this.carte && this.carte.r !== p.r) this.carte = null;
     if (this.hote) this.carte = this.S.ordre.length ? App.table.carte(this.S, this.moi()) : null;
     else if (!this.carte && this.aUneCarte(p) && p.ordre.indexOf(this.moi()) >= 0) this._chercherCarte(p.r);

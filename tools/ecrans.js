@@ -57,8 +57,15 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
     for (let m = 1; m <= (reel ? 1 : 3); m++) {
       const photo = m === 1 || !forme || a('imprevu') || (m === 2 && (a('proche') || a('hasard')));
       if (m === 1) await H.evaluate(() => { App.actions['jeux.rejouer']('imposteur'); }).then(async () => { if (await H.evaluate(() => !App.db.data.aide.vu || App.fenetre === 'depart')) await aide(H, 'ui.close'); if (await I.evaluate(() => !App.db.data.aide.vu || App.fenetre === 'depart')) await aide(I, 'ui.close'); }); else await clic(H, 'resultat.suite');
+      if (m === 1) { // « Changer de mot » depuis le menu : même manche redistribuée, les deux téléphones reviennent à la carte
+        await ecran(H, '^cartes'); await ecran(I, '^cartes'); const r = await H.evaluate(() => [App.partie.S.r, App.partie.S.mot]);
+        await fenetre(H, 'menu'); await fenetre(H, 'changerMot'); await clic(H, 'manche.changerMot');
+        const s = await H.evaluate(() => [App.partie.S.r, App.partie.S.mot, App.partie.S.manche]);
+        if (s[0] !== r[0] + 1 || s[1] === r[1] || s[2] !== 1) alerte('changer de mot : sans effet');
+        await I.waitForFunction((n) => App.partie.carte && App.partie.carte.r === n, s[0]); await voir(I, 'mot-change');
+      }
       for (const p of [H, I]) {
-        await ecran(p, '^cartes' + m + '$'); if (photo) await voir(p, 'cartes'); if (photo) { await fenetre(p, 'choisies'); await clic(p, 'ui.close'); }
+        await ecran(p, '^cartes' + (m + 1) + '$'); if (photo) await voir(p, 'cartes'); if (photo) { await fenetre(p, 'choisies'); await clic(p, 'ui.close'); } // cartes m+1 : le mot a été changé à la première manche
         await p.waitForFunction(() => App.partie.carte && !document.querySelector('[data-carte]').disabled); await dodo(400);
         const b = await p.locator('[data-carte]').boundingBox(); await p.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await p.mouse.down(); await voir(p, 'carte-tenue-' + m);
         if (!(await p.locator('.face strong').count())) alerte(p.qui + ' : carte vide'); if ((await p.locator('.rappel').count()) !== (m === 1 ? 1 : 0)) alerte(p.qui + ' : rappel attendu seulement à la première manche (' + m + ')'); await p.mouse.up(); await dodo(100);
