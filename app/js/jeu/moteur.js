@@ -12,7 +12,7 @@ App.moteur = {
   CHOIX: 12, // mots proposés à l'imposteur démasqué
   COMPLICE: [6, 9], // joueurs minimum pour un complice : avec 1 imposteur, avec 2
   DEFIS: 24, // nombre de petits défis (textes : App.DEFIS)
-  REGLAGES: { modes: ['sait'], nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise', defis: true, appui: false, complice: false, choisit: 'vote' }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
+  REGLAGES: { modes: ['sait'], nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise', defis: true, appui: false, complice: false, choisit: 'vote', themesQ: ['famille'], prenoms: true }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
 
   /* Hasard : remplacé par une suite connue dans les tests. */
   hasard() {
@@ -46,7 +46,20 @@ App.moteur = {
     const connus = App.MOTS.map((t) => t.id);
     const th = Array.isArray(r.themes) ? connus.filter((id) => r.themes.indexOf(id) >= 0) : null;
     return { modes: this.lireModes(r, d.modes[0]), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours), debat: un(r.debat, [0, 1, 2, 3], d.debat),
-      themes: th && th.join() !== this.themesDe('famille').join() ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme), defis: r.defis !== false, appui: r.appui === true, choisit: un(r.choisit, ['vote', 'moi', 'hasard'], d.choisit), complice: r.complice === true };
+      themes: th && th.join() !== this.themesDe('famille').join() ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme), defis: r.defis !== false, appui: r.appui === true, choisit: un(r.choisit, ['vote', 'moi', 'hasard'], d.choisit), complice: r.complice === true,
+      themesQ: this.themesQ(r.themesQ), prenoms: r.prenoms !== false };
+  },
+  THEMES_Q: ['famille', 'amis', 'couple', 'boulot', 'souvenirs', 'fetes'], // thèmes des questions et des débats
+  themesQ(l) { const r = this.THEMES_Q.filter((t) => Array.isArray(l) && l.indexOf(t) >= 0); return r.length ? r : ['famille']; },
+  /* Questions écrites par la famille : { j: 'qui' ou 'debat', q }. 60 au plus, 140 signes, sans doublon. */
+  maison(l) {
+    const vus = {}, out = [];
+    (Array.isArray(l) ? l : []).forEach((m) => {
+      if (!m || (m.j !== 'qui' && m.j !== 'debat') || typeof m.q !== 'string') return;
+      const q = m.q.replace(/[|\s]+/g, ' ').trim().slice(0, 140), k = m.j + q.toLowerCase();
+      if (q && !vus[k] && out.length < 60) { vus[k] = 1; out.push({ j: m.j, q }); }
+    });
+    return out;
   },
   /* Mots de la famille : 60 au plus, 24 lettres au plus, sans doublon. */
   famille(l) {

@@ -1,5 +1,5 @@
 // Les jeux de Ramdam : choix du jeu, règles, secret, départs, et ce que lisent les autres téléphones.
-const load = require('./load.js'), A = load(['js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/jeux.js', 'js/jeu/table.js'], {}), M = A.moteur || A.App && A.App.moteur;
+const load = require('./load.js'), A = load(['js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/jeux.js', 'js/jeu/table.js'], {}), M = A.moteur || A.App && A.App.moteur;
 const App = A.table ? A : A.App, T = App.table; let ko = 0;
 const ok = (n, v) => { if (!v) { ko++; console.log('ÉCHEC : ' + n); } };
 const partie = (n) => { const S = App.moteur.nouvelle({}, [], []), l = {}; for (let i = 0; i < n; i++) l['j' + i] = 'Joueur' + i; T.synchro(S, l); S._l = l; return S; };
@@ -7,16 +7,16 @@ const tous = (S, f) => T.doit(S).slice().forEach((id) => T.coup(S, id, { r: S.r,
 const suite = (S) => T.forcer(S, T.repere(S)), bon = (id) => typeof id === 'string';
 // Jeux possibles selon le nombre
 ok('à 1 : rien', T.possibles(1).length === 0 && !T.voter(partie(1)));
-ok('à 2', T.possibles(2).join() === 'onde,connais,meme'); ok('à 3', T.possibles(3).join() === 'qui,onde'); ok('à 4', T.possibles(4).join() === 'imposteur,qui,onde'); ok('à 12', T.possibles(12).length === 3);
+ok('à 2', T.possibles(2).join() === 'onde,connais,meme'); ok('à 3', T.possibles(3).join() === 'qui,debat,onde'); ok('à 4', T.possibles(4).join() === 'imposteur,qui,debat,onde'); ok('à 12', T.possibles(12).length === 4);
 // Vote
 { const S = partie(4); ok('voter', T.voter(S) && S.phase === 'choix'); ok('jeu inventé refusé', !T.coup(S, 'j0', { r: S.r, a: 'zzz' }));
   T.coup(S, 'j0', { r: S.r, a: 'qui' }); ok('un seul vote', !T.coup(S, 'j0', { r: S.r, a: 'onde' })); T.coup(S, 'j1', { r: S.r, a: 'qui' }); T.coup(S, 'j2', { r: S.r, a: 'onde' });
-  ok('votes cachés', !/rep/.test(JSON.stringify(T.vue(S)))); T.coup(S, 'j3', { r: S.r, a: 'imposteur' }); ok('le plus demandé', S.jeu === 'qui' && S.phase === 'jeu'); }
+  ok('votes cachés', !/rep/.test(JSON.stringify(T.vue(S)))); T.coup(S, 'j3', { r: S.r, a: 'imposteur' }); ok('le plus demandé', S.jeu === 'qui' && S.phase === 'salon'); }
 { const S = partie(5); T.prendre(S, 'imposteur'); ok('Imposteur choisi : on reste au salon pour régler', S.phase === 'salon' && T.vue(S).jeu === 'imposteur'); ok('puis on commence', T.lancer(S, 'imposteur') && S.phase === 'cartes'); }
-{ const S = partie(5); T.prendre(S, 'qui'); ok('jeu sans réglage : part tout de suite', S.phase === 'jeu'); }
+{ const S = partie(5); T.prendre(S, 'onde'); ok('jeu sans réglage : part tout de suite', S.phase === 'jeu'); }
 { const S = partie(5); T.prendre(S, 'imposteur'); T.salon(S); ok('changer de jeu', T.vue(S).jeu === ''); }
 { const S = partie(5); T.lancer(S, 'imposteur'); ok('Imposteur se lance', S.phase === 'cartes' && T.vue(S).jeu === 'imposteur'); ok('pas de jeu en cours de manche', !T.lancer(S, 'qui') && !T.voter(S)); }
-{ const S = partie(3); T.voter(S); suite(S); ok('sans vote : tirage', S.phase === 'jeu'); }
+{ const S = partie(3); T.voter(S); suite(S); ok('sans vote : tirage', !!S.jeu && S.phase !== 'choix'); }
 { const S = partie(4); let pareil = 0, avant = ''; for (let i = 0; i < 40; i++) { S.phase = 'salon'; T.hasard(S); if (S.jeu === avant) pareil++; avant = S.jeu; } ok('hasard : jamais deux fois de suite', pareil === 0); }
 // Qui de nous
 { const S = partie(3); T.lancer(S, 'qui'); const vues = new Set();
@@ -47,5 +47,14 @@ ok('barème', [5, 6, 12, 13, 20, 21].map((e) => App.JEUX.onde.points(e)).join() 
 // Taille : 12 joueurs aux identifiants longs
 { const S = App.moteur.nouvelle({}, [], []), l = {}; for (let i = 0; i < 12; i++) l['abcdefghijklmnopqrstuvwxyz' + (10 + i)] = 'Prénom très long' + i; T.synchro(S, l); ['qui', 'onde'].forEach((k) => { T.lancer(S, k); tous(S, (id) => (k === 'qui' ? id : 50)); ok('taille ' + k, JSON.stringify(T.vue(S)).length < 12000); S.phase = 'salon'; }); }
 // Questions
+/* Le Débat : vote, débat, second vote ; le camp qui grossit marque. */
+{ const S = partie(4); S.reglages.prenoms = false; T.lancer(S, 'debat'); tous(S, (id) => (id === 'j0' ? 0 : 1)); ok('débat après le vote', S.x.e === 'd' && T.doit(S) === null && T.vue(S).x.camps.j0 === 0);
+  ok('revoter', T.forcer(S, T.repere(S)) && S.x.e === 'r' && !Object.keys(T.vue(S).x.camps).length); tous(S, (id) => (id === 'j1' ? 0 : 1) && (id === 'j0' || id === 'j1' ? 0 : 1));
+  ok('le camp grossi marque', S.x.e === 'b' && S.x.gains.j0 === 1 && S.x.gains.j1 === 1 && S.x.gains.j2 === 0); }
+{ const S = partie(3); T.lancer(S, 'debat'); for (let i = 0; i < 60 && S.phase === 'jeu'; i++) { if (T.doit(S)) tous(S, () => 0); else T.forcer(S, T.repere(S)); } ok('débat : jusqu\'au classement', S.phase === 'fin'); }
+/* Mémoire des questions : jamais deux fois avant d'avoir tout vu, même d'une soirée à l'autre. */
+{ const l = ['a', 'b', 'c', 'd'], S = partie(3), x = [T.piocher(S, 'k', l), T.piocher(S, 'k', l)], S2 = partie(3); S2.faites = JSON.parse(JSON.stringify(S.faites)); x.push(T.piocher(S2, 'k', l), T.piocher(S2, 'k', l)); ok('pas de redite', new Set(x).size === 4); ok('puis on recommence', l.indexOf(T.piocher(S2, 'k', l)) >= 0); }
+{ const S = partie(3); S.reglages.themesQ = ['couple']; S.maison = App.moteur.maison([{ j: 'qui', q: 'fait la sieste ?' }, { j: 'x', q: 'non' }]); const p = T.paquet(S, 'qui'); ok('thème et questions maison', p.indexOf('fait la sieste ?') >= 0 && p.length === App.QUESTIONS.paquets.couple.qui.length + 1); }
+{ const P = App.QUESTIONS.paquets, tout = Object.keys(P).map((k) => P[k]); ok('paquets : doublons', ['qui', 'debat'].every((j) => { const a = [].concat(...tout.map((p) => p[j])); return new Set(a).size === a.length; })); ok('débats : deux camps', [].concat(App.QUESTIONS.debatNom, ...tout.map((p) => p.debat)).every((x) => x.split('|').length === 3)); ok('thèmes connus', Object.keys(P).join() === App.moteur.THEMES_Q.join()); }
 { const Q = App.QUESTIONS, u = (l) => new Set(l).size === l.length; ok('doublons', u(Q.qui) && u(Q.onde) && u(Q.connais)); ok('onde : deux bouts', Q.onde.every((x) => x.split('|').length === 2)); ok('connais : 4 réponses', Q.connais.every((x) => x.split('|').length === 5 && x.includes('{n}') && x.split('|')[0].length < 160)); console.log([Q.qui, Q.onde, Q.connais].map((l) => l.length).join(' / ') + ' questions'); }
 console.log(ko ? ko + ' échec(s)' : 'jeux : tout est bon'); process.exit(ko ? 1 : 0);

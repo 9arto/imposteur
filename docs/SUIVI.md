@@ -1,5 +1,11 @@
 # Suivi
 
+## 27/12/2026 — 0.13.0 publiée (« publie une fois terminée ») : Le Débat et plus de contenu
+- Fait : jeu Le Débat ; 6 thèmes de questions ; questions maison ; questions déjà posées retenues d'une soirée à l'autre ; beaucoup plus de questions, dessins et mots.
+- Testé : 9 suites et `node --check` ; pannes WebKit 12/12, Chromium 11/12 puis A seul réussi deux fois (charge) ; Imposteur filmé à 12 (petit clair) et à 5 (grand sombre), soirées à 5 (clair et sombre), à 2 et dessin : 0 alerte ; ancien profil relu après mise à jour. Copie d'avant : `sauvegardes/app-2026-12-27-v0.12.0/`.
+- Non testé : vrais téléphones, vraie base.
+- À faire : Jérémy relit `sauvegardes/contenu_en_attente/A_RELIRE.md`. Volumes sous les objectifs (qui ~223/250, longueur d'onde ~117/150, tu me connais ~86/120, dessin ~177/250, mots ~864/1000).
+
 ## 27/12/2026 — v0.12.0 publiée (« publie une fois terminé »)
 - Fait : classement au salon (ce soir ou depuis toujours, tous jeux ou par jeu) ; roue du « au hasard » ; mini tuto à la première partie de chaque jeu ; couleur et icône par jeu ; qui a répondu sur les écrans d'attente ; cible d'onde lisible et curseurs aux initiales ; réglages d'Imposteur repliés (« Plus d'options ») ; sauvegarder et restaurer mots de la famille et palmarès ; élisions ; palmarès vide expliqué.
 - Testé : 9 suites et `node --check` ; pannes 12/12 WebKit et Chromium ; Imposteur filmé à 12 (petit clair) et 5 (grand sombre), soirées à 5, à 2 et dessin : 0 alerte ; données d'un téléphone 0.11.0 gardées ; restauration dans les deux moteurs. Copie d'avant : `sauvegardes/app-2026-12-27-v0.11.0/`.

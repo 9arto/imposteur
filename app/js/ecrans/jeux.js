@@ -7,6 +7,8 @@ App.FICHES = {
   imposteur: { nom: 'Imposteur', court: 'Un mot pour tous, sauf un.' },
   qui: { nom: 'Qui de nous ?', court: 'Désigne la bonne personne.', debut: 'Vote comme les autres : 1 point si tu es d\'accord avec le plus grand nombre.',
     regles: ['Une question s\'affiche : « Qui de nous finirait la bûche en cachette ? »', 'Chacun désigne quelqu\'un en secret. On peut se désigner soi-même.', 'La personne la plus désignée est dévoilée. 1 point pour tous ceux qui l\'ont choisie. Si personne n\'a deux voix, aucun point.'], plus: '8 questions, de 3 à 12 joueurs.' },
+  debat: { nom: 'Le Débat', court: 'Choisis ton camp, puis convaincs.', debut: 'Fais changer les autres d\'avis : ton camp marque s\'il grossit.',
+    regles: ['Une question s\'affiche. Chacun choisit son camp en secret.', 'On découvre les camps. Débattez à voix haute : chacun défend le sien.', 'On revote. Si un camp a gagné du monde, chacun de ses membres marque 1 point.'], plus: '6 débats, de 3 à 12 joueurs.' },
   onde: { nom: 'Même longueur d\'onde', court: 'Un indice, un curseur.', debut: 'Plus le curseur est près de la cible, plus ça rapporte : 4, 3 ou 2 points.',
     regles: ['Une personne voit une cible cachée entre deux contraires, par exemple entre « Froid » et « Chaud ».', 'Elle donne un seul indice à voix haute. Pour une cible presque tout à droite : « un volcan ».', 'Les autres placent leur curseur. Tout près de la cible : 4 points, puis 3, puis 2.', 'La personne qui a donné l\'indice marque la moyenne des autres.'], plus: 'De 2 à 12 joueurs. À deux, vous jouez ensemble : 6 manches, 24 points à atteindre.' },
   connais: { nom: 'Tu me connais ?', court: 'Devine ce que l\'autre répond.', debut: 'L\'un répond pour de vrai, l\'autre devine. Puis on échange.',
@@ -32,7 +34,7 @@ App.piedFin = function (p) {
   if (!P.hote) return '<p class="doux centre">' + App.ui.esc(App.vraiNom(P.hoteId())) + ' lance la suite.</p>';
   return App.boutonJeu(p, true) + '<div class="deux" data-k="fin2">' + App.B('jeux.rejouer', 'Rejouer', { a: p.jeu, k: 're' }) + App.B('jeux.salon', 'Salon', { k: 'sal', l: 'Retour au salon' }) + '</div>';
 };
-App.ICONE_JEU = { imposteur: 'venetian-mask', qui: 'users', onde: 'waves', connais: 'heart', meme: 'equal', dessin: 'pencil' };
+App.ICONE_JEU = { imposteur: 'venetian-mask', qui: 'users', debat: 'flag', onde: 'waves', connais: 'heart', meme: 'equal', dessin: 'pencil' };
 App.badge = (k, c) => (App.ICONE_JEU[k] ? '<i class="badge j-' + k + (c ? ' ' + c : '') + '" aria-hidden="true">' + App.icon(App.ICONE_JEU[k]) + '</i>' : '');
 App.ligneJeu = (k) => App.badge(k) + '<span><b>' + App.nomJeu(k) + '</b><small>' + App.FICHES[k].court + '</small></span>';
 App.fenetres.jeux = function () {
@@ -47,7 +49,7 @@ App.actions['jeux.lancer'] = (k) => { App.fermer(); App.partie.commander((m, S) 
 App.actions['jeux.rejouer'] = (k) => { App.fermer(); App.partie.commander((m, S) => App.table.lancer(S, k)); }; // part tout de suite
 App.actions['jeux.salon'] = () => App.partie.commander((m, S) => App.table.libre(S) && App.table.salon(S));
 App.actions['jeux.regles'] = (k) => App.ouvrir('regles', k);
-App.actions['jeux.repondre'] = (r) => { const a = App.sel.l[0]; if (a !== undefined && +r === App.partie.pub.r) App.partie.jouer({ a: App.partie.pub.jeu === 'connais' ? +a : a }); };
+App.actions['jeux.repondre'] = (r) => { const a = App.sel.l[0]; if (a !== undefined && +r === App.partie.pub.r) App.partie.jouer({ a: ['connais', 'debat'].indexOf(App.partie.pub.jeu) >= 0 ? +a : a }); };
 
 /* Ma réponse à cette question est-elle partie ? */
 App.repondu = (p) => p.ont.indexOf(App.partie.moi()) >= 0 || App.partie.mien.a !== undefined;
@@ -122,6 +124,19 @@ App.JEU = {
     if (App.repondu(p)) return { id: id + 'a', corps: q + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre') };
     App.nbChoix = 1; const s = App.selection(id, la);
     return { id, son: 'cartes', c: la.length > 6 ? 'serre' : '', corps: q + App.rappelJeu(p) + App.listeChoix(la, s, App.nomDe), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '') };
+  },
+
+  debat(p, x, id) {
+    const e = App.ui.esc, q = '<h1 class="centre">' + App.fin(x.q) + '</h1>';
+    const camps = (c) => '<div class="paire">' + [0, 1].map((k) => { const l = p.ordre.filter((i) => c[i] === k); return '<div class="mot"><small>' + e(x.o[k] || '') + ' · ' + l.length + '</small><p>' + (l.length ? e(App.liste(l.map(App.vraiNom))) : 'Personne') + '</p></div>'; }).join('') + '</div>';
+    if (x.e === 'd') return { id, son: 'revele', corps: q + camps(x.camps) + '<p class="centre doux">À vous de débattre ! Ensuite, on revote.</p>', pied: App.partie.hote ? App.forcer('Revoter', 'btn-primary') : '<p class="doux centre">' + e(App.vraiNom(App.partie.hoteId())) + ' lance le second vote.</p>' };
+    if (x.e === 'b') {
+      const n = p.ordre.filter((i) => x.camps[i] !== undefined && x.avant[i] !== undefined && x.camps[i] !== x.avant[i]).length;
+      return { id, son: 'resultat', corps: q + camps(x.camps) + '<p class="centre">' + (n ? App.s(n, 'personne') + (n > 1 ? ' ont changé' : ' a changé') + ' de camp.' : 'Personne n\'a bougé. Têtus !') + '</p>' + (x.gains[App.partie.moi()] ? '<p class="centre doux">1 point pour toi.</p>' : ''), pied: App.suivantJeu(p, 'Voir le classement') };
+    }
+    if (App.repondu(p)) return { id: id + 'a', corps: q + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre') };
+    App.nbChoix = 1; const l = ['0', '1'], s = App.selection(id, l);
+    return { id, son: 'cartes', corps: '<div class="titre"><p class="doux">' + (x.e === 'r' ? 'Après le débat, ton camp ?' : 'Choisis ton camp') + '</p>' + q + '</div>' + App.rappelJeu(p) + App.listeChoix(l, s, (i) => x.o[+i]), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '') };
   },
 
   onde(p, x, id) {

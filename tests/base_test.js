@@ -28,6 +28,10 @@ const pl = App.db.palmares();
 ok(pl.length === 2 && pl[0].nom === 'Tom' && pl[0].pts === 6 && pl[0].v === 1 && pl[1].nom === 'lea' && pl[1].pts === 5 && pl[1].n === 2, 'même prénom (accents, majuscules) = même personne : ' + JSON.stringify(pl));
 App.db.data.effaceLe = 2; App.db.data.historique = [];
 ok(!App.db.noter([g(2, [['Tom', 1]])]) && App.db.noter([g(3, [['Tom', 1]])]), 'après effacement, les anciennes parties ne reviennent pas');
+// Questions maison et questions déjà posées : ajoutées sans rien perdre.
+ok(Array.isArray(n.maison) && !n.maison.length && JSON.stringify(n.posees) === '{}', 'ancien téléphone : ni question maison ni question posée');
+const nm = App.db.normalize({ famille: ['Chat'], maison: [{ j: 'qui', q: 'ronfle ?' }, 3], posees: { qui: [1] }, historique: [] });
+ok(nm.maison.length === 1 && nm.posees.qui[0] === 1 && nm.famille[0] === 'Chat', 'questions maison et posées gardées');
 // Données illisibles : mises de côté, pas écrasées.
 App.db.load.call(App.db); // localStorage vide
 ok(App.db.data.famille.length === 0, 'premier lancement');

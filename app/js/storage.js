@@ -5,7 +5,7 @@
 window.App = window.App || {};
 App.db = {
   KEY: 'imposteur_data',
-  SCHEMA: 2,
+  SCHEMA: 3,
   PARTIES: 1000, // parties gardées au palmarès (des années de soirées)
   data: null,
   /* Nettoie / convertit des données lues (anciennes versions, import). Garde tout ce qu'elle ne connaît pas. */
@@ -16,6 +16,8 @@ App.db = {
     d.reglages = d.reglages && typeof d.reglages === 'object' ? d.reglages : {}; // réglages de partie préférés
     d.famille = mots(d.famille);                                      // mots de la famille : restent sur ce téléphone
     d.joues = mots(d.joues).slice(-200);                              // mots déjà joués, pour ne pas les revoir
+    d.maison = (Array.isArray(d.maison) ? d.maison : []).filter((m) => m && typeof m.q === 'string' && (m.j === 'qui' || m.j === 'debat')); // questions écrites ici
+    d.posees = d.posees && typeof d.posees === 'object' && !Array.isArray(d.posees) ? d.posees : {}; // questions déjà posées (traces), pour ne pas les revoir
     d.aide = d.aide && typeof d.aide === 'object' && !Array.isArray(d.aide) ? Object.assign({}, d.aide) : {}; // aide de départ et rappels déjà vus (voir ecrans/aide.js)
     d.aide.vu = d.aide.vu === true; d.aide.manche = typeof d.aide.manche === 'string' ? d.aide.manche : ''; d.aide.formes = mots(d.aide.formes); d.aide.jeux = mots(d.aide.jeux);
     d.sons = d.sons !== false;                                         // sons du jeu : oui, sauf si la personne les a coupés
@@ -64,15 +66,16 @@ App.db = {
   },
   /* Export JSON (sauvegarde). Retirer ici toute clé API ou donnée intime. */
   /* Ce qui ne se refait pas : mots de la famille et palmarès. */
-  sauvegarde() { const d = this.data; return JSON.stringify({ ramdam: 1, nom: d.nom, famille: d.famille, historique: d.historique }, null, 1); },
+  sauvegarde() { const d = this.data; return JSON.stringify({ ramdam: 1, nom: d.nom, famille: d.famille, maison: d.maison, historique: d.historique }, null, 1); },
   /* Restaurer AJOUTE seulement : rien de ce qui est sur le téléphone n'est retiré. null = fichier refusé. */
   restaurer(texte) {
     let f; try { f = JSON.parse(texte); } catch (e) { return null; }
     if (!f || f.ramdam !== 1 || !Array.isArray(f.famille) || !Array.isArray(f.historique)) return null;
-    const d = this.data, avant = { nom: d.nom, famille: d.famille, historique: d.historique };
+    const d = this.data, avant = { nom: d.nom, famille: d.famille, maison: d.maison, historique: d.historique };
     const vues = new Set(d.historique.map((x) => x.le)), neuves = App.partie.lireParties(f.historique).filter((x) => !vues.has(x.le) && vues.add(x.le));
     const famille = App.moteur.famille(d.famille.concat(f.famille)), voulus = new Set(d.famille.concat(f.famille).filter((m) => typeof m === 'string').map((m) => m.replace(/\s+/g, ' ').trim().slice(0, 24).toLowerCase()).filter(Boolean));
     const res = { parties: neuves.length, mots: famille.length - d.famille.length, laisses: voulus.size - famille.length };
+    if (Array.isArray(f.maison)) d.maison = App.moteur.maison(d.maison.concat(f.maison));
     d.famille = famille; d.historique = d.historique.concat(neuves).sort((a, b) => a.le - b.le).slice(-this.PARTIES);
     if (!d.nom && typeof f.nom === 'string') d.nom = f.nom.slice(0, 20);
     if (!this.save()) { Object.assign(d, avant); return null; }

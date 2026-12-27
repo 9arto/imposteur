@@ -1,6 +1,6 @@
 # Ramdam (ancien nom : Imposteur, gardé seulement pour les clés du téléphone `imposteur_…` et les caches)
 
-Jeux de soirée : 2 à 12 joueurs dans la même pièce, chacun sur son téléphone (iPhone et Android). On rejoint une fois, puis on enchaîne les jeux : Imposteur, Qui de nous ?, Même longueur d'onde, Téléphone dessiné, Tu me connais ?, Même mot.
+Jeux de soirée : 2 à 12 joueurs dans la même pièce, chacun sur son téléphone (iPhone et Android). On rejoint une fois, puis on enchaîne les jeux : Imposteur, Qui de nous ?, Le Débat, Même longueur d'onde, Téléphone dessiné, Tu me connais ?, Même mot.
 Appli web sans compte ni installation (les invités scannent un QR code), base en ligne Firebase gratuite. But : utilisable le 31/12/2026.
 Suivre le skill `appli-iphone` (règles, vérifications, leçons).
 
@@ -12,7 +12,7 @@ Suivre le skill `appli-iphone` (règles, vérifications, leçons).
 - Publier seulement quand Jérémy écrit « publie ». Changer un réglage de son compte Firebase : lui demander avant.
 
 ## Index
-- `app/` : l'appli, version 0.12.0 (`js/jeu/` = `moteur.js` règles d'Imposteur, `table.js` choix et déroulé des jeux, `jeux.js` règles des autres jeux, `questions.js`, réseau, partie ; `dessin.js` Téléphone dessiné ; `js/ecrans/` = écrans, `jeux.js` pour les nouveaux jeux, `dessin.js` ; `js/son.js` = sons).
+- `app/` : l'appli, version 0.13.0 (`js/jeu/` = `moteur.js` règles d'Imposteur, `table.js` choix et déroulé des jeux, `jeux.js` règles des autres jeux, `questions.js`, `questions_plus.js`, réseau, partie ; `dessin.js` Téléphone dessiné ; `js/ecrans/` = écrans, `jeux.js` pour les nouveaux jeux, `dessin.js` ; `js/son.js` = sons).
 - `tests/` : suites `*_test.js`, lancées avant chaque publication.
 - `tools/` : `serveur_essai.js` (faux Firebase local), `ecrans.js` (partie d'Imposteur filmée), `soiree.js` (soirée avec les autres jeux, filmée), `pannes.js` (essais de panne A à L), `essai_reel.js` (partie d'essai sur la vraie base).
 - `docs/SUIVI.md` : avancement daté, testé / non testé.

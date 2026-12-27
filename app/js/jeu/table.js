@@ -65,14 +65,22 @@ App.table = {
   etape(S, e) { S.r++; S.x.e = e; S.x.rep = {}; },
   gagner(S, id, n) { const j = App.moteur.joueur(S, id); j.pts += n; j.st = j.st || {}; },
   mancheFinie(S) { App.moteur.dedans(S).forEach((id) => { const j = App.moteur.joueur(S, id); j.st = j.st || {}; j.st.n = (j.st.n || 0) + 1; }); },
-  /* Pioche dans une liste sans répéter ce qui est déjà sorti dans la soirée. */
+  /* Trace courte d'une question : la mémoire reste juste même quand les listes changent. */
+  trace(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = (h * 33 ^ t.charCodeAt(i)) >>> 0; return h.toString(36); },
+  /* Pioche sans répéter ce qui est déjà sorti, d'une soirée à l'autre. Tout est sorti : on recommence cette liste. */
   piocher(S, cle, liste) {
     S.faites = S.faites || {};
-    let l = liste.map((_, i) => i).filter((i) => (S.faites[cle] || []).indexOf(i) < 0);
-    if (!l.length) { S.faites[cle] = []; l = liste.map((_, i) => i); }
-    const i = App.moteur.tirer(l); S.faites[cle] = (S.faites[cle] || []).concat(i);
-    return liste[i];
+    let vues = (S.faites[cle] || []).filter((v) => typeof v === 'string'), l = liste.filter((t) => vues.indexOf(this.trace(t)) < 0);
+    if (!l.length) { const ici = new Set(liste.map((t) => this.trace(t))); vues = vues.filter((v) => !ici.has(v)); l = liste; }
+    const t = App.moteur.tirer(l); S.faites[cle] = vues.concat(this.trace(t)).slice(-600);
+    return t;
   },
+  /* Les questions des thèmes choisis, plus celles écrites par la famille. */
+  paquet(S, jeu) {
+    const P = App.QUESTIONS.paquets, maison = (S.maison || []).filter((m) => m.j === jeu).map((m) => (jeu === 'debat' ? m.q + '|Pour|Contre' : m.q));
+    return [].concat(...(S.reglages.themesQ || ['famille']).map((th) => P[th][jeu]), maison);
+  },
+  amis(S, cle) { const th = S.reglages.themesQ || []; return th.indexOf('amis') >= 0 || th.indexOf('couple') >= 0 ? App.QUESTIONS[cle].concat(App.QUESTIONS[cle + 'Amis']) : App.QUESTIONS[cle]; },
   doit(S) { return S.phase === 'choix' ? App.moteur.dedans(S) : this.jeu(S) ? this.jeu(S).doit(S) : null; },
   suite(S) {
     const d = this.doit(S); if (!d || !d.every((id) => S.x.rep[id] !== undefined)) return;

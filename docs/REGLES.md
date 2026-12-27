@@ -37,6 +37,12 @@
 - « Au hasard » : l'organisateur publie `roue` (n°, jeux possibles, jeu tiré) ; chaque téléphone la fait tourner jusqu'au même jeu. Toucher la roue la passe.
 - Première partie d'un jeu sur un téléphone : ses règles s'ouvrent seules, une fois (Imposteur a son aide en trois pages).
 
+## Contenu, thèmes et questions maison
+- Le Débat (3 à 12, 6 questions) : vote secret, camps montrés, débat, revote ; le camp qui a grossi marque 1 point par membre. 30 % de débats sur quelqu'un de la table si « Débats sur vous ».
+- Thèmes (`reglages.themesQ`) : Famille (départ), Amis, Couple, Boulot, Souvenirs, Fêtes, pour « Qui de nous ? » et Le Débat.
+- Contenu : `js/jeu/questions_plus.js` complète `questions.js`. Vos questions : 60 au plus, 140 caractères (`data.maison`).
+- Pas de redite : traces des questions posées (`data.posees`, 600 par liste), remises à zéro quand une liste est épuisée. SCHEMA 3.
+
 ## Les jeux de Ramdam
 - Un jeu = ses règles dans `app/js/jeu/jeux.js` (`App.JEUX`), ses textes dans `App.FICHES`, son écran dans `App.JEU` (`app/js/ecrans/jeux.js`), ses questions dans `questions.js`, ses essais dans `tests/jeux_test.js`.
 - Ce qui est secret (cible, réponses) reste chez l'organisateur jusqu'au dévoilement et ne passe que par la carte de la personne concernée.

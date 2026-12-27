@@ -70,6 +70,47 @@ App.REGLAGES.imposteur = function () {
     + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>';
 };
 App.plusOptions = false;
+App.THEMES_Q = { famille: 'Famille', amis: 'Amis', couple: 'Couple', boulot: 'Boulot', souvenirs: 'Souvenirs', fetes: 'Fêtes' };
+App.reglagesQuestions = function (suite) {
+  const r = App.partie.S.reglages, l = App.moteur.themesQ(r.themesQ);
+  return '<div class="reglage"><h3>Autour de la table</h3><div class="puces">' + App.moteur.THEMES_Q.map((t) => { const oui = l.indexOf(t) >= 0; return App.B('salon.themeQ', App.THEMES_Q[t], { c: 'puce', a: t, p: oui, i: oui ? 'check' : 'plus' }); }).join('') + '</div><p>Coche ce qui vous ressemble, les questions se mélangent.</p></div>'
+    + (suite || '') + '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'maison', html: '<span>Vos questions : ' + App.db.data.maison.length + '</span>' + App.icon('chevron-right') }) + '</div>';
+};
+App.REGLAGES.qui = () => App.reglagesQuestions();
+App.REGLAGES.debat = () => { const r = App.partie.S.reglages; return App.reglagesQuestions('<div class="reglage"><h3>Débats sur vous</h3>' + App.segments('salon.prenoms', [['oui', 'Oui'], ['non', 'Non']], r.prenoms !== false ? 'oui' : 'non') + '<p>Certains débats portent sur quelqu\'un de la table.</p></div>'); };
+App.actions['salon.themeQ'] = (t) => {
+  const l = App.moteur.themesQ(App.partie.S.reglages.themesQ), reste = l.filter((x) => x !== t);
+  if (!reste.length) return App.ui.toast('Garde au moins un thème');
+  App.regler({ themesQ: reste.length < l.length ? reste : l.concat(t) });
+};
+App.actions['salon.prenoms'] = (v) => App.regler({ prenoms: v === 'oui' });
+
+/* ---------- Vos questions (gardées sur ce téléphone) ---------- */
+App.pourQui = 'qui';
+App.fenetres.maison = function () {
+  const l = App.db.data.maison, e = App.ui.esc, debat = App.pourQui === 'debat';
+  return App.tete('Vos questions')
+    + '<div class="reglage">' + App.segments('maison.pour', [['qui', 'Qui de nous'], ['debat', 'Débat']], App.pourQui) + '</div>'
+    + '<div><label for="question">' + (debat ? 'Une affirmation (pour ou contre)' : 'La suite de « Qui de nous… »') + '</label><div class="ajout"><input type="text" id="question" maxlength="140" autocomplete="off" placeholder="' + (debat ? 'Mamie triche à la belote.' : 'finirait la raclette de Papi ?') + '">' + App.B('maison.ajouter', 'Ajouter', { c: 'btn-secondary' }) + '</div></div>'
+    + (l.length ? '<div class="puces">' + l.map((m, i) => App.B('maison.retirer', (m.j === 'debat' ? 'Débat : ' : '… ') + m.q, { c: 'puce', a: String(i), i: 'x', k: m.j + m.q, l: 'Retirer ' + m.q })).join('') + '</div>' : '')
+    + '<p class="doux petit">Elles restent sur ce téléphone et se mélangent aux autres quand tu organises.</p>';
+};
+App.changerMaison = function (l) {
+  const avant = App.db.data.maison;
+  App.db.data.maison = App.moteur.maison(l);
+  if (!App.db.save()) { App.db.data.maison = avant; return false; }
+  if (App.partie.hote) App.partie.commander((m, S) => { if (S.phase !== 'salon') return false; S.maison = m.maison(App.db.data.maison); return true; });
+  App.render(); return true;
+};
+App.actions['maison.pour'] = (v) => { App.pourQui = v; App.render(); };
+App.actions['maison.ajouter'] = () => {
+  const c = document.getElementById('question'), q = c.value.trim();
+  if (!q) return App.ui.toast('Écris une question');
+  if (App.db.data.maison.length >= 60) return App.ui.toast('60 questions au plus');
+  c.value = ''; // avant le réaffichage, qui garde ce que contient le champ
+  if (!App.changerMaison(App.db.data.maison.concat({ j: App.pourQui, q }))) c.value = q;
+};
+App.actions['maison.retirer'] = (i) => App.changerMaison(App.db.data.maison.filter((_, n) => n !== +i));
 App.actions['salon.plus'] = () => { App.plusOptions = !App.plusOptions; App.render(); };
 App.fenetres.partie = function () {
   const P = App.partie; if (!P.hote || !P.pub || P.pub.phase !== 'salon') return '';

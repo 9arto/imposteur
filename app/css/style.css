@@ -281,7 +281,7 @@ canvas.feuille { width: min(100%, calc(100dvh - 380px)); touch-action: none; -we
 .badge.mini { width: 24px; height: 24px; border-radius: 8px; } .badge.mini .ico { width: 15px; height: 15px; }
 .badge.grand { width: 84px; height: 84px; margin: 0 auto 8px; border-radius: 26px; } .badge.grand .ico { width: 44px; height: 44px; }
 @media (max-height: 700px) { .corps:has(.plus-options) { gap: 6px; } .corps:has(.plus-options) .reglage { gap: 4px; } .plus-options { min-height: 52px; padding: 4px 14px; } }
-.j-imposteur { --jeu: #B3302A; } .j-qui { --jeu: #6D4C9F; } .j-onde { --jeu: #1D6F7A; } .j-connais { --jeu: #A8406B; } .j-meme { --jeu: #8F5E10; } .j-dessin { --jeu: #2F5DA8; }
+.j-imposteur { --jeu: #B3302A; } .j-qui { --jeu: #6D4C9F; } .j-debat { --jeu: #9A5B12; } .j-onde { --jeu: #1D6F7A; } .j-connais { --jeu: #A8406B; } .j-meme { --jeu: #8F5E10; } .j-dessin { --jeu: #2F5DA8; }
 .nomjeu { display: flex; align-items: center; gap: 8px; }
 .jeux .choisir { justify-content: flex-start; gap: 12px; padding-left: 12px; } .jeux .choisir > span { flex: 1; } .jeux .choisir[aria-pressed=true] .badge { box-shadow: 0 0 0 2px #FFFFFF; }
 .entre .badge.grand { animation: reveler var(--d3) var(--ease) backwards; }

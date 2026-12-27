@@ -39,10 +39,11 @@ const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x
     const jouer = async (jeu) => {
       await phase(H, 'jeu', 'q'); if (await H.evaluate(() => App.partie.pub.jeu) !== jeu) alerte('mauvais jeu à la place de ' + jeu); let fini = false; for (const p of D) { await dodo(300); if (await p.evaluate(() => App.fenetre === 'tuto')) { await voir(p, jeu + '-tuto'); await clic(p, 'ui.close'); } }
       for (let t = 1; !fini && t < 15; t++) {
+        if (await H.evaluate(() => App.partie.pub.x.e === 'd')) { if (t < 4) for (const p of D) await voir(p, 'debat-camps'); const r0 = await H.evaluate(() => App.partie.pub.r); await clic(H, 'manche.forcer'); for (const p of D) await phase(p, 'jeu', 'r', r0); }
         const r = await H.evaluate(() => App.partie.pub.r); const ordre = jeu === 'onde' && await H.evaluate(() => !App.partie.pub.doit.includes(App.partie.moi())) ? D : jeu === 'onde' ? [I, H] : D;
         if (t === 1) { await clic(I, 'ui.ouvrir', 'regles'); await voir(I, 'regles-' + jeu); await clic(I, 'ui.close'); }
         for (const p of ordre) await repondre(p, t < 3); await robots();
-        await H.waitForFunction((r) => { const q = App.partie.pub; return q.phase === 'fin' || q.r > r || q.x.e !== 'q'; }, r); await dodo(300);
+        await H.waitForFunction((r) => { const q = App.partie.pub; return q.phase === 'fin' || q.r > r || (q.x.e !== 'q' && q.x.e !== 'r'); }, r); await dodo(300);
         if (await H.evaluate(() => { const q = App.partie.pub; return q.phase === 'jeu' && q.x.e === 'b'; })) { if (t < 3) for (const p of D) await voir(p, jeu + '-bilan'); await clic(H, 'manche.forcer'); await H.waitForFunction((r) => { const q = App.partie.pub; return q.phase === 'fin' || q.r > r || q.x.e === 'fin'; }, r); }
         else if (t === 2) for (const p of D) await voir(p, jeu + '-suite');
         await dodo(300); fini = await H.evaluate(() => { const q = App.partie.pub; return q.phase === 'fin' || q.x.e === 'fin'; });
@@ -94,7 +95,9 @@ const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x
     await H.evaluate(() => { App.partie.commander((m, S) => { App.table.salon(S); return true; }); }); await phase(I, 'salon');
     // 2. « Moi » : l'organisateur choisit dans la liste, puis enchaîne tous les jeux
     await clic(H, 'salon.choisit', 'moi'); await I.waitForFunction(() => App.partie.pub.choisit === 'moi'); await voir(I, 'salon-moi');
-    for (const jeu of (N === 2 ? ['connais', 'meme', 'onde'] : ['qui', 'onde'])) { await clic(H, 'ui.ouvrir', 'jeux'); await voir(H, 'jeux'); await clic(H, 'jeux.lancer', jeu); await jouer(jeu); }
+    for (const jeu of (N === 2 ? ['connais', 'meme', 'onde'] : ['debat', 'qui', 'onde'])) { await clic(H, 'ui.ouvrir', 'jeux'); await voir(H, 'jeux'); await clic(H, 'jeux.lancer', jeu);
+      if (jeu === 'qui' || jeu === 'debat') { await phase(H, 'salon'); await dodo(300); await voir(H, 'reglages-' + jeu); await clic(H, 'salon.themeQ', 'amis'); await dodo(200); await clic(H, 'ui.ouvrir', 'maison'); await voir(H, 'maison-' + jeu); if (jeu === 'qui') { await H.fill('#question', 'finirait la raclette de Papi ?'); await clic(H, 'maison.ajouter'); await dodo(300); await voir(H, 'maison-ajoutee'); } await clic(H, 'ui.close'); await clic(H, 'jeux.rejouer', jeu); }
+      await jouer(jeu); }
     await clic(H, 'jeux.salon'); for (const p of D) await phase(p, 'salon');
     // Palmarès : chacun des deux téléphones a noté les mêmes parties.
     for (const p of D) { await p.evaluate(() => App.actions['classement.voir']('toujours')); await voir(p, 'palmares'); await p.evaluate(() => App.fermer()); }

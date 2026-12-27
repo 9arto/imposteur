@@ -35,10 +35,11 @@ App.partie = {
   },
 
   /* ---------- Créer, rejoindre, revenir ---------- */
-  async creer(nom, reglages, famille, joues, soiree) {
+  async creer(nom, reglages, famille, joues, soiree, posees, maison) {
     await App.reseau.jeton();
     await this._quitterAncienne();
     const S = App.moteur.nouvelle(reglages, famille, joues, this.soireeEnCours(soiree)), moi = this.moi(), H = App.reseau.HEURE;
+    S.faites = JSON.parse(JSON.stringify(posees || {})); S.maison = App.moteur.maison(maison);
     App.table.synchro(S, { [moi]: nom });
     for (let i = 0; ; i++) {
       this.code = Array.from({ length: 5 }, () => App.moteur.tirer(this.LETTRES.split(''))).join('');

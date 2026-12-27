@@ -6,11 +6,11 @@ App.JEUX = {
 
   /* Qui de nous ? On désigne quelqu'un ; 1 point à qui est d'accord avec le plus grand nombre (2 voix au moins). */
   qui: {
-    min: 3, max: 12, QUESTIONS: 8, forme: { tot: 'n', q: 't', voix: 'dico', gains: 'dico', haut: 'ids' },
+    min: 3, max: 12, reglable: true, QUESTIONS: 8, forme: { tot: 'n', q: 't', voix: 'dico', gains: 'dico', haut: 'ids' },
     debut(S) { S.x.tot = this.QUESTIONS; this.suivant(S); },
     suivant(S) {
       if (S.x.n >= S.x.tot) return App.moteur.finir(S);
-      S.x.n++; S.x.q = App.table.piocher(S, 'qui', App.QUESTIONS.qui); App.table.etape(S, 'q');
+      S.x.n++; S.x.q = App.table.piocher(S, 'qui', App.table.paquet(S, 'qui')); App.table.etape(S, 'q');
     },
     doit(S) { return S.x.e === 'q' ? App.moteur.dedans(S) : null; },
     lire(S, a) { return App.moteur.dedans(S).indexOf(a) >= 0 ? a : undefined; },
@@ -25,6 +25,33 @@ App.JEUX = {
     vue(S) { const x = S.x, b = x.e === 'b'; return { tot: x.tot, q: x.q, voix: b ? x.voix : {}, gains: b ? x.gains : {}, haut: b ? x.haut : [] }; }
   },
 
+  /* Le Débat : chacun choisit son camp en secret, on découvre les camps, on en discute, puis on revote.
+     Le camp qui a gagné du monde marque : 1 point pour chacun de ses membres. e = 'q' vote, 'd' débat, 'r' second vote, 'b' bilan. */
+  debat: {
+    min: 3, max: 12, reglable: true, QUESTIONS: 6, forme: { tot: 'n', q: 't', o: 'textes', camps: 'dico', avant: 'dico', gains: 'dico' },
+    debut(S) { S.x.tot = this.QUESTIONS; this.suivant(S); },
+    suivant(S) {
+      const x = S.x;
+      if (x.e === 'd') return App.table.etape(S, 'r');
+      if (x.n >= x.tot) return App.moteur.finir(S);
+      const la = App.moteur.dedans(S), noms = S.reglages.prenoms !== false && la.length && App.moteur.hasard() < 0.3;
+      const p = App.table.piocher(S, noms ? 'debatNom' : 'debat', noms ? App.QUESTIONS.debatNom : App.table.paquet(S, 'debat')).split('|');
+      x.n++; x.q = noms ? p[0].split('{n}').join(App.moteur.joueur(S, App.moteur.tirer(la)).nom) : p[0]; x.o = p.slice(1); x.camps = {}; x.avant = {}; App.table.etape(S, 'q');
+    },
+    doit(S) { return S.x.e === 'q' || S.x.e === 'r' ? App.moteur.dedans(S) : null; },
+    lire(S, a) { return a === 0 || a === 1 ? a : undefined; },
+    clore(S) {
+      const x = S.x, la = App.moteur.dedans(S), camps = {};
+      la.forEach((id) => { const v = x.rep[id] !== undefined ? x.rep[id] : x.avant[id]; if (v === 0 || v === 1) camps[id] = v; }); // sans second vote : on garde son camp
+      x.camps = camps;
+      if (x.e === 'q') { x.avant = camps; x.e = 'd'; return; }
+      const nb = (c, k) => la.filter((id) => c[id] === k).length, gagne = [0, 1].find((k) => nb(camps, k) > nb(x.avant, k));
+      x.gains = {}; la.forEach((id) => { x.gains[id] = gagne !== undefined && camps[id] === gagne ? 1 : 0; App.table.gagner(S, id, x.gains[id]); });
+      App.table.mancheFinie(S); x.e = 'b';
+    },
+    vue(S) { const x = S.x, vu = x.e !== 'q'; return { tot: x.tot, q: x.q, o: x.o, camps: vu && x.e !== 'r' ? x.camps : {}, avant: x.e === 'b' ? x.avant : {}, gains: x.e === 'b' ? x.gains : {} }; }
+  },
+
   /* Même longueur d'onde : une personne voit où est la cible entre deux contraires et donne UN indice à voix haute ; les autres placent le curseur. */
   onde: {
     min: 2, max: 12, forme: { tot: 'n', g: 't', d: 't', guide: 'id', coop: 'b', cible: 'n', places: 'dico', gains: 'dico', total: 'n' },
@@ -37,7 +64,7 @@ App.JEUX = {
       const la = App.moteur.dedans(S), x = S.x;
       do x.n++; while (x.n <= x.tot && la.indexOf(S.ordre[(x.n - 1) % S.ordre.length]) < 0);
       if (x.n > x.tot) { x.n = x.tot; if (x.coop) { x.e = 'fin'; return; } return App.moteur.finir(S); }
-      const p = App.table.piocher(S, 'onde', App.QUESTIONS.onde).split('|');
+      const p = App.table.piocher(S, 'onde', App.table.amis(S, 'onde')).split('|');
       x.guide = S.ordre[(x.n - 1) % S.ordre.length]; x.g = p[0]; x.d = p[1]; x.cible = 4 + Math.floor(App.moteur.hasard() * 93);
       App.table.etape(S, 'q');
     },
@@ -65,7 +92,7 @@ App.JEUX = {
     debut(S) { S.x.tot = this.QUESTIONS; S.x.total = 0; this.suivant(S); },
     suivant(S) {
       const x = S.x; if (x.n >= x.tot) { x.e = 'fin'; return; }
-      const q = App.table.piocher(S, 'connais', App.QUESTIONS.connais).split('|');
+      const q = App.table.piocher(S, 'connais', App.table.amis(S, 'connais')).split('|');
       x.n++; x.q = q[0]; x.o = q.slice(1); x.sujet = S.ordre[(x.n - 1) % 2]; App.table.etape(S, 'q');
     },
     doit(S) { return S.x.e === 'q' ? App.moteur.dedans(S) : null; },
