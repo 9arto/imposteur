@@ -1,11 +1,17 @@
 # Suivi
 
+## 27/12/2026 — v0.10.0 « Téléphone dessiné » (publiée)
+**Fait** : jeu de dessin à la Gartic Phone (3 à 12 joueurs) : phrase, dessin, description, dessin…, puis album dévoilé par l'organisateur. Règles Firebase complétées avec l'accord de Jérémy (`FIREBASE.md`). Sauvegarde : `sauvegardes/avant-0.10.0_2026-12-27.tgz`.
+**Testé sur ce Mac, fausse base** : les 8 suites, aussi avec le jeu caché ; soirées de dessin filmées à 3 et 6 joueurs (Safari petit clair, grand sombre), 5 et 12 (Chrome grand sombre, petit clair) ; soirée des autres jeux à 5 et Imposteur à 6, sans alerte ; essais de panne A à L : 12 sur 12 dans Safari et dans Chrome.
+**Testé sur la vraie base** (`tools/essai_reel.js`, 5 téléphones simulés, tout effacé après) : tous les jeux jusqu'au bout, dessin compris ; triches refusées (dessiner sur la feuille d'un autre, lister les dessins, dessin abîmé ou trop lourd).
+**Pas testé** : dessiner au doigt sur de vrais téléphones (iPhone et Android), à faire avant le 31 ; la partie réelle à 12.
+**Reste** : icône encore au style d'Imposteur ; en janvier : Qui a écrit ça ?, Phrase à trous, Le bluff, Faux artiste, désamorçage à deux.
+
 ## 27/12/2026 — v0.9.0 « Ramdam » (publiée)
 **Fait** : nouveau nom ; base à plusieurs jeux (vote, choix de l'organisateur, hasard ; jeu suivant, rejouer, retour au salon ; scores de la soirée communs) ; quatre jeux de plus : Qui de nous ? (3 à 12), Même longueur d'onde (2 à 12), Tu me connais ? et Même mot (à 2). Les règles d'Imposteur ne changent pas. Rien à changer dans Firebase. Sauvegarde : `sauvegardes/avant-0.9.0_2026-12-27.tgz`.
 **Testé sur ce Mac, fausse base** : les 7 suites ; soirées filmées sans alerte à 12 (Safari petit clair), 5 (Safari clair, Chrome sombre) et 2 joueurs (Safari petit sombre, Chrome clair) ; Imposteur complet à 5 et 8 joueurs sans alerte ; essais de panne 11 sur 11 dans Safari et dans Chrome (sur Imposteur ; les départs en cours des nouveaux jeux sont couverts par `jeux_test.js`).
 **Testé sur la vraie base** (`tools/essai_reel.js`, 5 téléphones simulés, tout effacé après) : une manche d'Imposteur, les quatre nouveaux jeux jusqu'au bout, tentatives de triche refusées.
 **Pas testé** : sur de vrais téléphones ; ni l'intérêt des questions avec de vraies personnes.
-**Reste** : Téléphone dessiné (nouvelles règles Firebase, accord de Jérémy avant ; décision le 30/12) ; icône encore au style d'Imposteur ; en janvier : Qui a écrit ça ?, Phrase à trous, Le bluff, Faux artiste, désamorçage à deux.
 
 ## 27/12/2026 — v0.8.0 (publiée)
 **Fait** : scores de la soirée (idée n° 2). Contient la 0.7.0 et la 0.6.1. Sauvegarde : `sauvegardes/avant-0.8.0_2026-12-26.tgz`.

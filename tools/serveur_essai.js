@@ -62,7 +62,7 @@ module.exports = function serveur(opts) {
         if (!E.ecrire(maj, auth)) return json(401, { error: 'Permission denied' });
         res.writeHead(204); return res.end();
       }
-      if (p === '/js/config.js' && !opts.reel) { res.writeHead(200, { 'Content-Type': TYPES.js, 'Cache-Control': 'no-store' }); return res.end("window.App = window.App || {}; App.CONFIG = { cle: 'essai', base: location.origin + '/db', compte: location.origin + '/auth', jeton: location.origin + '/auth' };"); }
+      if (p === '/js/config.js' && !opts.reel) { res.writeHead(200, { 'Content-Type': TYPES.js, 'Cache-Control': 'no-store' }); return res.end("window.App = window.App || {}; App.CONFIG = { cle: 'essai', base: location.origin + '/db', compte: location.origin + '/auth', jeton: location.origin + '/auth', dessin: " + !process.env.SANS_DESSIN + " };"); }
       const f = path.join(APP, p === '/' ? 'index.html' : path.normalize(p));
       if (!f.startsWith(APP) || (opts.sansSW && p === '/sw.js') || !fs.existsSync(f) || fs.statSync(f).isDirectory()) return json(404, { error: 'absent' });
       res.writeHead(200, { 'Content-Type': TYPES[f.split('.').pop()] || 'application/octet-stream', 'Cache-Control': 'no-store' }); fs.createReadStream(f).pipe(res);

@@ -35,7 +35,7 @@ App.piedFin = function (p) {
 App.ligneJeu = (k) => '<span><b>' + App.nomJeu(k) + '</b><small>' + App.FICHES[k].court + '</small></span>';
 App.fenetres.jeux = function () {
   const P = App.partie; if (P.etat !== 'joue' || !P.hote || !P.S || !App.table.libre(P.S)) return '';
-  const ici = App.table.ici(P.S), non = Object.keys(App.JEUX).filter((k) => ici.indexOf(k) < 0);
+  const ici = App.table.ici(P.S), non = App.table.liste().filter((k) => ici.indexOf(k) < 0);
   return App.tete('À quoi on joue ?') + '<div class="groupe jeux">' + ici.map((k) => App.B('jeux.lancer', '', { c: 'ligne', a: k, k, html: App.ligneJeu(k) + App.icon('chevron-right') })).join('') + '</div>'
     + (non.length ? '<p class="doux petit">Pas possible maintenant : ' + non.map((k) => App.nomJeu(k) + ' (' + (App.table.possibles(P.S.joueurs.filter((j) => j.la).length).indexOf(k) >= 0 ? 'aucun thème choisi' : App.pourCombien(k)) + ')').join(', ') + '.</p>' : '');
 };
@@ -157,5 +157,5 @@ App.fenetres.regles = function (k) {
   if (ici === 'imposteur') return App.reglesImposteur();
   if (App.FICHES[ici]) return App.reglesJeu(ici);
   return App.tete('Les jeux') + '<p class="doux petit">On rejoint une fois, puis on enchaîne les jeux. Les points de tous les jeux s\'ajoutent dans les scores de la soirée, sauf ceux où l\'on joue à deux ensemble.</p>'
-    + '<div class="groupe jeux">' + Object.keys(App.JEUX).map((j) => App.B('jeux.regles', '', { c: 'ligne', a: j, html: '<span><b>' + App.nomJeu(j) + '</b><small>' + App.FICHES[j].court + ' ' + (App.JEUX[j].max === 2 ? 'À deux.' : 'De ' + App.JEUX[j].min + ' à ' + App.JEUX[j].max + ' joueurs.') + '</small></span>' + App.icon('chevron-right') })).join('') + '</div>';
+    + '<div class="groupe jeux">' + App.table.liste().map((j) => App.B('jeux.regles', '', { c: 'ligne', a: j, html: '<span><b>' + App.nomJeu(j) + '</b><small>' + App.FICHES[j].court + ' ' + (App.JEUX[j].max === 2 ? 'À deux.' : 'De ' + App.JEUX[j].min + ' à ' + App.JEUX[j].max + ' joueurs.') + '</small></span>' + App.icon('chevron-right') })).join('') + '</div>';
 };

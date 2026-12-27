@@ -3,15 +3,17 @@
    S.jeu = jeu en cours, S.x = son état. Deux phases en plus : « choix » (vote du jeu) et « jeu » (tous sauf Imposteur).
    Règle simple : un n° S.r = UNE réponse par personne, { r, a: réponse }. Nouvelle question = nouveau n°.
    Un jeu (App.JEUX) fournit : min, max, debut, doit (qui doit répondre, ou null), lire (réponse permise ou undefined), clore (tout le monde a répondu), suivant,
-   vue (public, jamais le secret), forme (types attendus par les autres téléphones), et s'il le faut secret(S, id) et depart. */
+   vue (public, jamais le secret), forme (types attendus par les autres téléphones), et s'il le faut secret(S, id) (tous: true si chacun en reçoit un), lireCarte et depart. */
 window.App = window.App || {};
 App.table = {
   MODES: ['vote', 'moi', 'hasard'], // qui choisit le jeu
   MIN: 2,
 
   jeu(S) { return S.phase === 'jeu' ? App.JEUX[S.jeu] : null; },
+  /* Tous les jeux montrés. Un jeu à l'essai reste caché tant que son réglage n'est pas dans config.js. */
+  liste() { return Object.keys(App.JEUX).filter((k) => !App.JEUX[k].essai || !!App.CONFIG && App.CONFIG[App.JEUX[k].essai] === true); },
   /* Jeux jouables à n joueurs. S : pour vérifier qu'Imposteur a des mots. */
-  possibles(n, S) { return Object.keys(App.JEUX).filter((k) => n >= App.JEUX[k].min && n <= App.JEUX[k].max && (k !== 'imposteur' || !S || App.moteur.aDesMots(S))); },
+  possibles(n, S) { return this.liste().filter((k) => n >= App.JEUX[k].min && n <= App.JEUX[k].max && (k !== 'imposteur' || !S || App.moteur.aDesMots(S))); },
   ici(S) { return this.possibles(App.moteur.presents(S).length, S); },
   /* Entre deux jeux : on peut en choisir un autre. */
   libre(S) { return S.phase === 'salon' || S.phase === 'fin' || (S.phase === 'jeu' && S.x.e === 'fin'); },
@@ -103,7 +105,7 @@ App.table = {
       if (!S.x.l.length) this.salon(S); else this.suite(S);
     } else if (S.phase === 'jeu' && S.x.e !== 'fin') {
       const J = this.jeu(S);
-      if (M.dedans(S).length < J.min) this.finir(S);
+      if (M.dedans(S).length < (J.tient || J.min)) this.finir(S); // tient : nombre qui suffit pour continuer une partie commencée
       else { if (J.depart) J.depart(S); this.suite(S); }
     }
     return true;

@@ -6,5 +6,6 @@ App.CONFIG = {
   cle: 'AIzaSyDTuvKkq9DvIt8GFbH4JE_c2IpPyylymss',
   base: 'https://game-d249a-default-rtdb.europe-west1.firebasedatabase.app',
   compte: 'https://identitytoolkit.googleapis.com/v1',
-  jeton: 'https://securetoken.googleapis.com/v1'
+  jeton: 'https://securetoken.googleapis.com/v1',
+  dessin: true // montre le Téléphone dessiné (ses règles sont posées sur le serveur)
 };

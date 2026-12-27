@@ -38,5 +38,21 @@ App.QUESTIONS = {
     'Pour s\'excuser, {n}…|Le dit clairement|Cuisine quelque chose|Fait comme si de rien n\'était|Attend que l\'autre commence', 'Le compliment préféré de {n} ?|Qu\'est-ce qu\'on rit avec toi|Quelle intelligence !|Tu as bon goût|On peut compter sur toi', '{n} change de vie. Pour faire quoi ?|Ouvrir un restaurant|Vivre à la campagne|Partir à l\'étranger|Rien, tout va bien', 'Le péché mignon de {n} ?|Grignoter|Acheter en ligne|Traîner au lit|Les potins',
     'Un an sans… Le plus dur pour {n} ?|Musique|Sucre|Internet|Voyages', 'Ce que {n} perd le plus souvent ?|Ses clés|Son téléphone|Patience|Jamais rien', 'La soirée idéale à deux pour {n} ?|Un restaurant|Un film sous le plaid|Une sortie improvisée|Un jeu', 'Dans un film d\'horreur, {n}…|Meurt en premier|Survit|Est le coupable|Part dès le début',
     'Il pleut toute la journée. {n}…|Sort quand même|Reste sous la couette|Cuisine|Tourne en rond', 'Le souvenir que {n} préfère garder ?|Des photos|Des billets et tickets|Des objets|Tout dans la tête', '{n} fait les courses. Résultat ?|Pile la liste|Le double de la liste|La liste oubliée|Que des choses à grignoter', 'Ce que {n} ferait en premier avec une machine à voyager dans le temps ?|Voir le futur|Revoir son enfance|Voir les dinosaures|Corriger une bêtise'
+  ],
+
+  /* Téléphone dessiné : phrases toutes prêtes (bouton « Donne-moi une idée », ou à la place d'une phrase manquante). */
+  dessin: [
+    'Un chat qui conduit un tracteur', 'Mamie fait du ski', 'Une girafe dans un ascenseur', 'Un cochon qui prend son bain', 'Le père Noël coincé dans la cheminée', 'Un éléphant sur un vélo',
+    'Une baleine qui mange une pizza', 'Un fantôme qui a peur du noir', 'Un pingouin à la plage', 'Un ours qui se brosse les dents', 'Une vache sur la Lune', 'Un escargot qui fait la course',
+    'Un robot qui passe l\'aspirateur', 'Papi au concert de rock', 'Une licorne chez le dentiste', 'Un dragon qui souffle ses bougies', 'Une souris qui poursuit un chat', 'Un pirate qui a le mal de mer',
+    'Un canard sous la pluie avec un parapluie', 'Un lion chez le coiffeur', 'Un bonhomme de neige qui bronze', 'Un poisson qui apprend à voler', 'Un chien qui promène son maître', 'Une sorcière en panne de balai',
+    'Un vampire qui boit un jus de tomate', 'Un loup déguisé en mouton', 'Une tortue sur un skateboard', 'Un extraterrestre au supermarché', 'Un crocodile qui se fait masser', 'Un roi qui épluche des patates',
+    'Un hérisson qui fait éclater des ballons', 'Une poule qui pond un œuf géant', 'Un singe qui répare une voiture', 'Un mariage sous la mer', 'Un cheval en talons hauts', 'Un gâteau plus grand que la maison',
+    'Un kangourou facteur', 'Un chevalier qui a perdu sa clé', 'Une fourmi qui soulève un camion', 'Un renard qui joue du piano', 'Une mouche dans la soupe', 'Une dispute pour la télécommande',
+    'Un bébé qui conduit un bus', 'Un cactus qui veut un câlin', 'Un éléphant caché derrière un arbre', 'Une chaussette perdue dans l\'espace', 'Un poulpe qui joue de la batterie', 'Un yéti dans un jacuzzi',
+    'Un hamster qui soulève des haltères', 'Un magicien qui rate son tour', 'Une grenouille au restaurant', 'Un dinosaure à l\'école', 'Un réveil qui sonne trop tôt', 'Un voleur qui oublie son sac',
+    'Une fusée en forme de carotte', 'Un surfeur poursuivi par un requin', 'Une statue qui éternue', 'Un chat qui regarde un film d\'horreur', 'Une course de caddies', 'Un hibou qui a sommeil',
+    'Un camping sous l\'orage', 'Un sapin de Noël qui s\'enfuit', 'Un ogre qui fait un régime', 'Un astronaute qui tond la pelouse', 'Une abeille qui déteste les fleurs', 'Un tango entre deux flamants roses',
+    'Un barbecue au pôle Nord', 'Un avion conduit par des moutons', 'Un gorille qui tricote', 'Une moto tirée par des escargots', 'Un bouchon de champagne qui casse la fenêtre', 'Un karaoké qui tourne mal'
   ]
 };

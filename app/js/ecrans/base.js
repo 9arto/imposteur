@@ -41,7 +41,7 @@ App.ecranCourant = function () {
     if (p.phase === 'salon') return E.salon(p);
     if (p.phase === 'fin') return E.fin(p);
     if (p.phase === 'resultat') return E.resultat(p);
-    if (p.ordre.indexOf(P.moi()) < 0) return E.spectateur(p);
+    if (p.ordre.indexOf(P.moi()) < 0 && !(p.jeu === 'dessin' && p.phase === 'jeu' && p.x.e !== 'q')) return E.spectateur(p); // l'album se regarde tous ensemble
     return E[p.phase](p); // « choix » et « jeu » : ecrans/jeux.js
   }
   if (P.etat === 'retire' || P.etat === 'finie' || P.etat === 'ailleurs') return E.arret(P.etat);
@@ -70,6 +70,7 @@ App.render = function () {
   }
   App.aide.proposer();
   App.update.montrer();
+  App.toile.suivre(); App.suivreAlbum();
 };
 
 /* ---------- Fenêtres du bas ---------- */

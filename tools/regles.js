@@ -27,7 +27,7 @@ class Snap {
   isBoolean() { return typeof this.v === 'boolean'; }
 }
 module.exports = function Regles(fichier) {
-  const R = JSON.parse(fs.readFileSync(fichier || path.join(__dirname, '..', 'docs', 'firebase-regles.json'), 'utf8')).rules;
+  const R = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', fichier || 'firebase-regles.json'), 'utf8')).rules;
   const cache = {};
   function vrai(expr, ctx, vars) {
     if (typeof expr === 'boolean') return expr;

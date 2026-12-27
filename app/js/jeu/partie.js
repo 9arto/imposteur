@@ -7,7 +7,7 @@ App.partie = {
   KEY: 'imposteur_partie',
   LETTRES: 'ABCDEFGHJKMNPQRSTUVWXYZ23456789',
   DELAIS: { battement: 15000, presence: 25000, absent: 70000, hoteAbsent: 50000, reprises: [1000, 2000, 4000, 8000] },
-  etat: '', code: '', nom: '', salon: null, pub: null, carte: null, mien: null, hote: false, S: null, lien: true, enRetard: false,
+  etat: '', code: '', nom: '', salon: null, pub: null, carte: null, mien: null, hote: false, S: null, lien: true, enRetard: false, dessins: {},
   onChange() {},
 
   moi() { return App.reseau.uid(); },
@@ -93,7 +93,7 @@ App.partie = {
 
   _demarrer(S) {
     this._arreter(); this._onglet();
-    this.etat = 'joue'; this.salon = null; this.pub = null; this.carte = null; this.lien = true; this.enRetard = false; this._vus = {}; this._rCarte = 0;
+    this.etat = 'joue'; this.salon = null; this.pub = null; this.carte = null; this.lien = true; this.enRetard = false; this._vus = {}; this._rCarte = 0; this.dessins = {}; this._poser = {};
     this._noter();
     if (S) this._devenirHote(S);
     this._flux = App.reseau.flux(this.chemin('salon'), { donnees: (d) => this._salonRecu(d), lien: (ok) => { this.lien = ok; if (ok) this._grace(); this.onChange(); } });
@@ -175,7 +175,7 @@ App.partie = {
     if (!this.hote) this._verifierCoup();
   },
   /* Imposteur, ou un jeu où cette personne reçoit un secret (le guide de « Même longueur d'onde »). */
-  aUneCarte(p) { return p.phase !== 'choix' && (p.phase !== 'jeu' || (!!App.JEUX[p.jeu].secret && p.x.guide === this.moi())); },
+  aUneCarte(p) { return p.phase !== 'choix' && (p.phase !== 'jeu' || (!!App.JEUX[p.jeu].secret && (App.JEUX[p.jeu].tous ? p.x.e === 'q' && p.x.n > 1 : p.x.guide === this.moi()))); },
   async _chercherCarte(r) {
     if (this._rCarte === r) return; this._rCarte = r;
     clearTimeout(this._tCarte);
@@ -183,27 +183,34 @@ App.partie = {
     try { c = JSON.parse(await App.reseau.lire(this.chemin('cartes/' + this.moi()))); } catch (e) { /* on réessaie */ }
     if (this._rCarte === r) this._rCarte = 0;
     if (this.etat !== 'joue' || !this.pub || this.pub.r !== r || this.carte) return;
-    if (c && c.r === r) { this.carte = { r, x: Number.isInteger(c.x) ? c.x : null, imp: c.imp === true, mot: String(c.mot || '').slice(0, 40), theme: String(c.theme || '').slice(0, 40),
+    if (c && c.r === r) { this.carte = { r, x: this.pub.phase === 'jeu' && App.JEUX[this.pub.jeu].lireCarte ? App.JEUX[this.pub.jeu].lireCarte(c.x) : Number.isInteger(c.x) ? c.x : null, imp: c.imp === true, mot: String(c.mot || '').slice(0, 40), theme: String(c.theme || '').slice(0, 40),
       avec: (Array.isArray(c.avec) ? c.avec : []).filter((x) => this.bonId(x)).slice(0, 2) }; this.onChange(); }
     else this._tCarte = setTimeout(() => this._chercherCarte(r), 1000);
   },
 
   /* ---------- Mes coups ---------- */
-  /* c = { vu:true } | { t:n } | { v:[…], tour:n } | { d:'mot' } | { a: réponse } (autres jeux) */
+  /* c = { vu:true } | { t:n } | { v:[…], tour:n } | { d:'mot' } | { a: réponse } (autres jeux) | { a: 1, trace: { k: clé, d: dessin } } */
   jouer(c) {
     const p = this.pub; if (!p || !this.mien || this.mien.r !== p.r) return;
     if (c.v) { this.mien.v[c.tour] = c.v; if (c.sur) this.mien.sur = true; for (let i = 0; i < c.tour; i++) if (!this.mien.v[i]) this.mien.v[i] = []; }
     else Object.assign(this.mien, c);
     this._noter();
     if (App.motion) App.motion.haptic();
+    if (c.trace) this.dessins[c.trace.k] = c.trace.d;
     if (this.hote) this._appliquer(); else this._envoyerCoup(0);
     this.onChange();
   },
+  /* Ce qui part vers l'organisateur : mon coup, sans le dessin (il est rangé à part). */
+  _coup() { return JSON.stringify(Object.assign({}, this.mien, { trace: undefined })); },
   async _envoyerCoup(n) {
     clearTimeout(this._tCoup);
-    const envoi = this._envoi = JSON.stringify(this.mien);
-    try { await App.reseau.ecrire(this.chemin('coups/' + this.moi()), envoi); if (this._envoi === envoi) this._confirme = envoi; }
-    catch (e) { if (this.etat === 'joue' && this._envoi === envoi && !this.hote) this._tCoup = setTimeout(() => this._envoyerCoup(n + 1), this.DELAIS.reprises[Math.min(n, 3)]); }
+    const envoi = this._envoi = this._coup(), t = this.mien.trace;
+    try {
+      if (t) await App.reseau.patch(this.chemin(), { ['coups/' + this.moi()]: envoi, ['dessins/' + t.k]: t.d }); // ensemble ou pas du tout
+      else await App.reseau.ecrire(this.chemin('coups/' + this.moi()), envoi);
+      if (this._envoi === envoi) this._confirme = envoi;
+    }
+    catch (e) { if (this.etat === 'joue' && this._envoi === envoi && !this.hote && this.mien && this._coup() === envoi) this._tCoup = setTimeout(() => this._envoyerCoup(n + 1), this.DELAIS.reprises[Math.min(n, 3)]); }
   },
   /* Après une coupure ou un rechargement : si mon coup n'est pas encore pris en compte, il repart. */
   _verifierCoup() {
@@ -211,7 +218,7 @@ App.partie = {
     const attend = (p.phase === 'cartes' && m.vu && p.vus.indexOf(moi) < 0) || (p.phase === 'indices' && m.t === p.t && this.parleur() === moi)
       || (p.phase === 'vote' && m.v[p.vote] && p.ont.indexOf(moi) < 0) || (p.phase === 'devine' && m.d && p.ont.indexOf(moi) < 0)
       || (m.a !== undefined && p.doit.indexOf(moi) >= 0 && p.ont.indexOf(moi) < 0);
-    if (attend && this._confirme !== JSON.stringify(m) && this._envoi !== JSON.stringify(m)) this._envoyerCoup(0);
+    if (attend && this._confirme !== this._coup() && this._envoi !== this._coup()) this._envoyerCoup(0);
   },
 
   /* ---------- Organisateur ---------- */
@@ -258,7 +265,7 @@ App.partie = {
         let c; try { c = JSON.parse(this._coups[id]); } catch (e) { return; }
         if (App.table.coup(this.S, id, c)) encore = true;
       });
-      if (this.mien && App.table.coup(this.S, this.moi(), this.mien)) encore = true;
+      const m = this.mien; if (m && App.table.coup(this.S, this.moi(), m)) { encore = true; if (m.trace) this._poser[m.trace.k] = m.trace.d; } // mon dessin part avec le prochain envoi
       if (encore) change = true;
     }
     if (change) this._change();
@@ -283,17 +290,34 @@ App.partie = {
     const S = this.S, code = this.code, corps = { 'salon/meta/vu': App.reseau.HEURE };
     if (this._revPublie !== S.rev + code) { corps['salon/pub'] = JSON.stringify(App.table.vue(S)); corps.secret = JSON.stringify(S); }
     if (this._rPublie !== S.r) { corps.cartes = {}; S.ordre.forEach((id) => { corps.cartes[id] = JSON.stringify(App.table.carte(S, id)); }); }
-    const rev = S.rev, r = S.r;
+    if (S.phase === 'jeu' && App.JEUX[S.jeu].toiles && this._rPublie !== S.r) {
+      const l = App.JEUX[S.jeu].toiles(S); corps.toiles = Object.keys(l).length ? l : null;
+      if (S.x.n === 1 && S.x.e === 'q') { corps.dessins = null; this._poser = {}; } // nouvelle partie : les anciens dessins sont effacés
+    }
+    const rev = S.rev, r = S.r, poses = Object.keys(this._poser); poses.forEach((k) => { corps['dessins/' + k] = this._poser[k]; });
     this._sale = false; this._envoiEnCours = true;
     let suite = 0;
     try {
       await App.reseau.patch(this.chemin(), corps);
+      if (this.code === code) poses.forEach((k) => { delete this._poser[k]; });
       if (this.S === S) { this._revPublie = rev + code; this._rPublie = r; this._publie = Date.now(); if (this.enRetard) { this.enRetard = false; this.onChange(); } }
     } catch (e) {
       if (this.S === S) { this._sale = true; suite = this.DELAIS.reprises[Math.min(n, 3)]; if (!this.enRetard && n > 0) { this.enRetard = true; this.onChange(); } if (e.type === 'refus' && this._flux) this._flux.rouvrir(); }
     }
     this._envoiEnCours = false;
     if (suite) this._tPub = setTimeout(() => { if (!this._envoiEnCours) this._envoyer(n + 1); }, suite); else if (this._sale) this._envoyer(0);
+  },
+  /* Un dessin, d'après sa clé : le texte ; undefined = il arrive ; '' = introuvable. */
+  dessin(k) {
+    if (this.dessins[k] === undefined) { this.dessins[k] = null; this._chercherDessin(k, 0); }
+    return this.dessins[k] === null ? undefined : this.dessins[k];
+  },
+  async _chercherDessin(k, n) {
+    const ici = this.dessins; let d = null, reseau = false;
+    try { d = await App.reseau.lire(this.chemin('dessins/' + k)); } catch (e) { reseau = e.type === 'reseau'; }
+    if (this.dessins !== ici || this.etat !== 'joue') return;
+    if (typeof d !== 'string' && (reseau || n < 3)) { setTimeout(() => { if (this.dessins === ici && this.etat === 'joue') this._chercherDessin(k, reseau ? n : n + 1); }, this.DELAIS.reprises[Math.min(n, 3)]); return; }
+    ici[k] = App.trait.lire(d) ? d : ''; this.onChange();
   },
   /* L'organisateur ne répond plus : un joueur prend la suite, la partie continue où elle en était. */
   async reprendre() {

@@ -6,6 +6,7 @@ Projet `game-d249a` (nom affiché « Game »), forfait gratuit Spark, séparé d
 - Realtime Database `game-d249a-default-rtdb`, hébergée en Belgique (europe-west1), créée en mode verrouillé.
 - Règles de `firebase-regles.json` publiées, relues après rechargement (identiques au fichier). Lecture et écriture sans connexion : refusées.
 - Avec l'accord de Jérémy : connexion « Anonyme » activée (un numéro au hasard par téléphone, sans e-mail ni mot de passe) et appli Web « Imposteur » enregistrée (sans Hosting ni Analytics). Clé web recopiée dans `app/js/config.js` : publique par nature, la protection vient des règles.
+- **27/12/2026, accord de Jérémy** : règles complétées pour le Téléphone dessiné (`toiles` et `dessins`, rien d'autre ne change), relues après rechargement (identiques au fichier). Anciennes règles, si besoin de revenir en arrière : `sauvegardes/firebase-regles_avant-dessin_2026-12-27.json` (cacher d'abord le jeu : retirer `dessin: true` de `app/js/config.js`).
 - Essais sur la vraie base : bons (détail dans `SUIVI.md`).
 
 ## Reste à faire (accord de Jérémy nécessaire)

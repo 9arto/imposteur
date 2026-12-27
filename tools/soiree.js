@@ -1,10 +1,11 @@
 /* Joue une soirée Ramdam entière (salon, choix du jeu, chaque jeu, retour au salon) dans deux téléphones affichés + robots,
-   photographie chaque écran et le contrôle. Lancer : node tools/soiree.js [chromium] [petit] [sombre] [joueurs=5]
+   photographie chaque écran et le contrôle. Lancer : node tools/soiree.js [chromium] [petit] [sombre] [joueurs=5] [dessin]
+   dessin : seulement le Téléphone dessiné, dessiné pour de vrai à la souris (et au doigt dans Chromium).
    joueurs=2 : jeux à deux. Le serveur est le faux Firebase local. */
 const path = require('path'), fs = require('fs');
 const { controle, lancer, normale } = require('./controle.js'), serveur = require('./serveur_essai.js'), { telephone, robot, ref } = require('../tests/telephone.js');
 const A = process.argv.slice(2), a = (n) => A.includes(n), N = +(A.find((x) => /^joueurs=/.test(x)) || '=5').split('=')[1], moteur = a('chromium') ? 'chromium' : 'webkit';
-const nom = ['soiree', moteur, a('petit') ? 'petit' : 'grand', a('sombre') ? 'sombre' : 'clair', N].join('-'), dossier = path.join(require('os').tmpdir(), 'imposteur-ecrans', nom);
+const nom = ['soiree', moteur, a('petit') ? 'petit' : 'grand', a('sombre') ? 'sombre' : 'clair', N].concat(a('dessin') ? 'dessin' : []).join('-'), dossier = path.join(require('os').tmpdir(), 'imposteur-ecrans', nom);
 const NOMS = ['Emma', 'Marie-Christine', 'Papi', 'Mamie Jo', 'Léa', 'Tonton Bernard', 'Zoé', 'Jean-Baptiste', 'Hugo', 'Tata Françoise', 'Inès', 'Maximilien-Paul'];
 const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log('ALERTE', x); } }, dodo = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
@@ -14,7 +15,7 @@ const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x
     const c = await nav.newContext({ viewport: a('petit') ? { width: 375, height: 667 } : { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, colorScheme: a('sombre') ? 'dark' : 'light', locale: 'fr-FR' }), p = await c.newPage(); p.qui = qui; p.setDefaultTimeout(12000);
     p.on('pageerror', (e) => alerte(qui + ' erreur : ' + e.message)); p.on('console', (m) => { if (m.type() === 'error' && !normale(m)) alerte(qui + ' console : ' + m.text().slice(0, 200)); }); return p;
   };
-  const voir = async (p, id) => { await dodo(750); await p.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'), null, { polling: 60 }); const f = String(++n).padStart(2, '0') + '-' + p.qui + '-' + id; await p.screenshot({ path: path.join(dossier, f + '.png') }); (await p.evaluate(controle)).forEach((y) => alerte(f + ' : ' + y)); };
+  const voir = async (p, id) => { await dodo(750); await p.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'), null, { polling: 60 }); const f = String(++n).padStart(2, '0') + '-' + p.qui + '-' + id; await p.screenshot({ path: path.join(dossier, f + '.png') }); (await p.evaluate(controle)).filter((y) => !(/album|dessin-fin/.test(id) && /^défile/.test(y))).forEach((y) => alerte(f + ' : ' + y)); }; // l'album défile, c'est voulu
   const clic = async (p, act, arg) => { await dodo(350); const f = await p.evaluate(() => !!App.fenetre); await p.locator((f ? '#fenetre ' : '#main ') + '[data-act="' + act + '"]' + (arg != null ? '[data-arg="' + arg + '"]' : '')).first().click(); };
   const phase = (p, ph, e, r) => p.waitForFunction(([ph, e, r]) => { const x = App.partie.pub; return x && x.phase === ph && (!e || x.x.e === e) && (!r || x.r > r); }, [ph, e || '', r || 0]);
   try {
@@ -48,6 +49,46 @@ const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x
       }
       if (!fini) alerte(jeu + ' ne finit pas'); for (const p of D) await voir(p, jeu + '-fin');
     };
+    // Téléphone dessiné : écrire, dessiner avec tous les outils, décrire, puis l'album
+    const trait = async (p, pts, doigt) => {
+      const b = await p.locator('#toile').boundingBox(), q = pts.map(([x, y]) => ({ x: b.x + x * b.width, y: b.y + y * b.height }));
+      if (doigt) { const c = await p.context().newCDPSession(p); await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [q[0]] }); for (const z of q.slice(1)) await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [z] }); await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); }
+      else { await p.mouse.move(q[0].x, q[0].y); await p.mouse.down(); for (const z of q.slice(1)) await p.mouse.move(z.x, z.y, { steps: 3 }); await p.mouse.up(); }
+    };
+    const rond = (x, y, r) => Array.from({ length: 25 }, (_, i) => [x + r * Math.cos(i / 24 * 6.283), y + r * Math.sin(i / 24 * 6.283)]);
+    const nb = (p) => p.evaluate(() => App.toile.traits.length), attendu = async (p, n, m) => { await dodo(80); const k = await nb(p); if (k !== n) alerte(p.qui + ' ' + m + ' : ' + k + ' trait(s) au lieu de ' + n); };
+    const pixel = (p, x, y) => p.evaluate(([x, y]) => [...document.getElementById('toile').getContext('2d').getImageData(x, y, 1, 1).data].slice(0, 3).join(), [x, y]);
+    const dessinJeu = async () => {
+      await phase(H, 'jeu', 'q'); let dessine = 0;
+      for (let t = 1; t < 9; t++) {
+        const r = await H.evaluate(() => App.partie.pub.r); if (await H.evaluate(() => App.partie.pub.x.e !== 'q')) break;
+        for (const p of D) {
+          if (t > 1) await p.waitForFunction(() => { const P = App.partie; return P.carte && P.carte.x && P.carte.r === P.pub.r && (P.carte.x.k ? document.getElementById('toile') : document.getElementById('phrase')); });
+          const photo = t < 4;
+          if (await p.locator('#toile').count()) {
+            if (photo) await voir(p, 'dessin-feuille'); const doigt = moteur === 'chromium' && p === I, haut = await p.evaluate(() => { const c = document.querySelector('.corps'); return [c.scrollTop, scrollY].join(); });
+            await trait(p, rond(0.5, 0.4, 0.25), doigt); await attendu(p, 1, 'premier trait'); if (await pixel(p, 750, 400) !== '27,27,27') alerte(p.qui + ' le trait ne suit pas le doigt : ' + await pixel(p, 750, 400));
+            await clic(p, 'toile.couleur', 1); await clic(p, 'toile.largeur', 2); await trait(p, [[0.35, 0.5], [0.5, 0.58], [0.65, 0.5]], doigt); await clic(p, 'toile.couleur', 4); await clic(p, 'toile.largeur', 0); await trait(p, [[0.4, 0.33], [0.4, 0.33]], doigt); await trait(p, [[0.6, 0.33], [0.6, 0.33]], doigt); await attendu(p, 4, 'bouche et yeux');
+            await clic(p, 'toile.annuler'); await attendu(p, 3, 'annuler'); await clic(p, 'toile.effacer'); await attendu(p, 0, 'effacer'); if (await pixel(p, 750, 400) !== '255,255,255') alerte('la feuille n\'est pas effacée'); await clic(p, 'toile.annuler'); await attendu(p, 3, 'récupérer');
+            await clic(p, 'toile.couleur', 7); await clic(p, 'toile.largeur', 2); await trait(p, [[0.75, 0.3], [0.75, 0.5]], doigt); if (await pixel(p, 750, 400) !== '255,255,255') alerte('la gomme n\'efface pas');
+            await trait(p, [[0.1, 0.9], [1.2, 0.9]], doigt); await attendu(p, 5, 'trait qui sort de la feuille'); if (haut !== await p.evaluate(() => { const c = document.querySelector('.corps'); return [c.scrollTop, scrollY].join(); })) alerte(p.qui + ' la page bouge pendant le dessin');
+            if (photo) await voir(p, 'dessin-fait'); await clic(p, 'toile.envoyer'); dessine++;
+          } else {
+            if (photo) await voir(p, t === 1 ? 'dessin-ecrire' : 'dessin-decrire'); if (t === 1) { await clic(p, 'dessin.idee'); if (!await p.inputValue('#phrase')) alerte('pas d\'idée donnée'); }
+            if (t === 1 && p === H) await p.fill('#phrase', 'Tata Françoise <b>danse</b> la valse avec un ours polaire & un très grand sapin'); if (t > 1) await p.fill('#phrase', 'Un clown qui a perdu un œil, étape ' + t); await p.press('#phrase', 'Enter');
+          }
+          await p.waitForFunction((r) => { const P = App.partie; return P.pub.r > r || P.mien.a !== undefined; }, r); if (photo) await voir(p, 'dessin-envoye');
+        }
+        await robots(); await H.waitForFunction((r) => App.partie.pub.r > r || App.partie.pub.x.e !== 'q', r); await dodo(300);
+      }
+      if (!dessine) alerte('personne n\'a dessiné'); for (const p of D) await phase(p, 'jeu', 'b');
+      for (let i = 0; i < 90 && await H.evaluate(() => App.partie.pub.x.e === 'b'); i++) {
+        if (i < 7) { for (const p of D) await voir(p, 'album'); const f = await I.evaluate(() => { const c = document.querySelector('.album').closest('.corps'), l = document.querySelector('.album').lastElementChild.getBoundingClientRect(), z = c.getBoundingClientRect(); return l.bottom <= z.bottom + 2; }); if (!f) alerte('album : la suite reste cachée sous l\'écran (' + i + ')'); }
+        const r = await H.evaluate(() => JSON.stringify([App.partie.pub.r, App.partie.pub.x])); await H.locator('#main [data-act="manche.forcer"]').first().click(); await H.waitForFunction((r) => JSON.stringify([App.partie.pub.r, App.partie.pub.x]) !== r, r); if (i >= 7) await dodo(60); else await dodo(400);
+      }
+      for (const p of D) { await phase(p, 'jeu', 'fin'); if (await p.locator('.feuille.vide').count()) { await dodo(2500); if (await p.locator('.feuille.vide').count()) alerte(p.qui + ' dessin manquant'); } await voir(p, 'dessin-fin'); }
+    };
+    if (a('dessin')) { await clic(H, 'salon.choisit', 'moi'); await clic(H, 'ui.ouvrir', 'jeux'); await voir(H, 'jeux'); await clic(H, 'jeux.lancer', 'dessin'); await clic(I, 'ui.ouvrir', 'regles'); await voir(I, 'regles-dessin'); await clic(I, 'ui.close'); await dessinJeu(); await clic(H, 'jeux.salon'); for (const p of D) await phase(p, 'salon'); } else {
     // 1. Par vote : les deux téléphones et les robots votent
     await clic(H, 'jeux.voter'); for (const p of D) await phase(p, 'choix'); for (const p of D) await repondre(p, true); await robots(); await H.waitForFunction(() => App.partie.pub.phase !== 'choix'); await dodo(500);
     await H.evaluate(() => { App.partie.commander((m, S) => { S.phase = 'salon'; return true; }); }); await phase(I, 'salon');
@@ -55,6 +96,7 @@ const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x
     await clic(H, 'salon.choisit', 'moi'); await I.waitForFunction(() => App.partie.pub.choisit === 'moi'); await voir(I, 'salon-moi');
     for (const jeu of (N === 2 ? ['connais', 'meme', 'onde'] : ['qui', 'onde'])) { await clic(H, 'ui.ouvrir', 'jeux'); await voir(H, 'jeux'); await clic(H, 'jeux.lancer', jeu); await jouer(jeu); }
     await clic(H, 'jeux.salon'); for (const p of D) await phase(p, 'salon'); await clic(H, 'salon.choisit', 'hasard'); await clic(H, 'jeux.hasard'); await I.waitForFunction(() => App.partie.pub.phase !== 'salon');
+    }
   } catch (e) { alerte('ARRÊT ' + e.stack.split('\n').slice(0, 6).join(' | ')); for (const c of nav.contexts()) for (const p of c.pages()) await p.screenshot({ path: path.join(dossier, 'zz-arret-' + p.qui + '.png') }).catch(() => {}); }
   const l = fs.readdirSync(dossier).filter((f) => /png$/.test(f)).sort(), q = await (await nav.newContext({ viewport: { width: 6 * 330, height: 740 } })).newPage();
   for (let i = 0; i < l.length; i += 6) { await q.setContent('<body style="margin:0;display:flex;gap:6px;background:#888;font:12px sans-serif">' + l.slice(i, i + 6).map((f) => '<div>' + f + '<br><img style="width:324px" src="data:image/png;base64,' + fs.readFileSync(path.join(dossier, f)).toString('base64') + '"></div>').join('')); await q.screenshot({ path: path.join(dossier, 'planche-' + String(i / 6 + 1).padStart(2, '0') + '.png') }); }

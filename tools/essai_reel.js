@@ -1,6 +1,6 @@
 /* Partie d'essai sur la VRAIE base Firebase : 5 téléphones simulés, une manche d'Imposteur, tentatives de triche, les autres jeux, puis tout est effacé.
    Lancer à la main : node tools/essai_reel.js (jamais à la publication ; Firebase limite à 100 nouveaux téléphones par heure et par adresse). */
-const { telephone, robot, ref } = require('../tests/telephone.js'); ref.reel = true;
+const { telephone, robot, ref, gribouillis } = require('../tests/telephone.js'); ref.reel = true;
 let fails = 0; const ok = (c, m) => { if (!c) fails++; console.log(c ? 'bon  ' : 'ÉCHEC', m); };
 const dodo = (ms) => new Promise((r) => setTimeout(r, ms));
 const attendre = async (f, m, ms) => { const t = Date.now(); while (!f()) { if (Date.now() - t > (ms || 20000)) { ok(false, 'trop long : ' + m); return false; } await dodo(30); } ok(true, m + ' (' + (Date.now() - t) + ' ms)'); return true; };
@@ -25,12 +25,17 @@ const attendre = async (f, m, ms) => { const t = Date.now(); while (!f()) { if (
     const avant = V.reseau.moi.court; await V.reseau.jeton(true); ok(V.reseau.moi.court && V.reseau.moi.uid, 'identité renouvelée' + (V.reseau.moi.court === avant ? ' (même jeton)' : ''));
     const mot = S.mot;
     if (process.argv[2] !== 'reprise') { // les autres jeux de Ramdam, jusqu'au bout ; à deux pour les derniers
-      for (const k of ['qui', 'onde', 'connais', 'meme']) {
+      for (const k of ['dessin', 'qui', 'onde', 'connais', 'meme']) {
         if (k === 'connais') { for (const A of T.slice(2)) await A.P.quitter(); await attendre(() => H.table.ici(H.P.S).indexOf('connais') >= 0, 'plus que deux joueurs'); }
         const la = T.filter((A) => A.P.pub && A.P.code); ok(H.P.commander((m, S) => { H.table.salon(S); return H.table.lancer(S, k); }), 'lancer ' + k + ' à ' + la.length);
         if (k === 'onde') { await attendre(() => { const g = T.find((A) => A.P.moi() === H.P.S.x.guide); return g.P.carte && g.P.carte.x === H.P.S.x.cible; }, 'cible reçue par le guide'); await dodo(1500); ok(la.every((A) => A.P.pub.x.cible === -1), 'cible absente de ce que tout le monde lit'); }
+        if (k === 'dessin') { // droits des dessins, puis partie entière et album lu par tous
+          const e = setInterval(() => la.forEach((A) => { if (A.P.pub.x && A.P.pub.x.n === 1) robot(A); }), 200); await attendre(() => la.every((A) => A.P.pub.x.n === 2 && A.P.carte && A.P.carte.x && A.P.carte.x.k), 'une phrase à dessiner chacun'); clearInterval(e);
+          const W = T[2], kv = V.P.carte.x.k, kw = W.P.carte.x.k, d = gribouillis(V, 1);
+          await Promise.all([refus(() => V.reseau.ecrire(c + '/dessins/' + kw, d), 'dessiner sur la feuille d\'un autre'), refus(() => V.reseau.ecrire(c + '/dessins/' + kv, '<b>'), 'dessin abîmé'), refus(() => V.reseau.ecrire(c + '/dessins/' + kv, 'a'.repeat(16000)), 'dessin trop lourd'), refus(() => V.reseau.lire(c + '/dessins'), 'lister les dessins'), refus(() => V.reseau.lire(c + '/toiles'), 'lire les feuilles'), refus(() => V.reseau.ecrire(c + '/toiles/' + kw, V.P.moi()), 'prendre la feuille d\'un autre')]);
+        }
         const j = setInterval(() => la.forEach(robot), 200), f = setInterval(() => H.P.pub.phase === 'jeu' && H.P.commander((m, S) => H.P.S.x.e === 'b' && H.table.forcer(S, H.table.repere(S))), 400);
-        await attendre(() => la.every((A) => A.P.pub.phase === 'fin' || (A.P.pub.phase === 'jeu' && A.P.pub.x.e === 'fin')), k + ' joué jusqu\'au bout', 60000); clearInterval(j); clearInterval(f);
+        await attendre(() => la.every((A) => A.P.pub.phase === 'fin' || (A.P.pub.phase === 'jeu' && A.P.pub.x.e === 'fin')), k + ' joué jusqu\'au bout', 90000); if (k === 'dessin') { const l = H.P.S.x.fils.flatMap((f) => f.filter((y) => y.d).map((y) => y.d)); ok(l.length === 10, l.length + ' dessins'); await attendre(() => la.every((A) => l.every((y) => A.P.dessin(y))), 'tous les dessins lus par les 5'); } clearInterval(j); clearInterval(f);
       }
     }
     if (process.argv[2] === 'reprise') { // l'organisateur disparaît : un joueur prend la suite après 45 s

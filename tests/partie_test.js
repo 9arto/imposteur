@@ -1,5 +1,5 @@
 // Plusieurs téléphones simulés reliés au serveur d'essai : parties complètes, pannes, triche. Lancer : node tests/partie_test.js
-const { telephone, robot, ref } = require('./telephone.js'), serveur = require('../tools/serveur_essai.js');
+const { telephone, robot, ref, gribouillis } = require('./telephone.js'), serveur = require('../tools/serveur_essai.js');
 let fails = 0; const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 const dodo = (ms) => new Promise((r) => setTimeout(r, ms));
 const attendre = async (f, m, ms) => { const t = Date.now(); while (!f()) { if (Date.now() - t > (ms || 15000)) { ok(false, 'trop long : ' + m); return false; } await dodo(15); } return true; };
@@ -104,6 +104,29 @@ const ESSAIS = {
       ok(H.P.commander((m, S) => H.table.salon(S)), 'retour ' + k); await attendre(() => T.every((A) => A.P.pub.phase === 'salon'), 'tous au salon après ' + k); fermer(T);
     }
   },
+  async dessin() { // Téléphone dessiné : secret pendant le jeu, coupures, départ de l'organisateur, album lu partout
+    const T = await table(5, {}), H = T[0], c = H.P.chemin(); ok(H.P.commander((m, S) => H.table.lancer(S, 'dessin')), 'lancer le dessin');
+    const ecrit = setInterval(() => T.forEach((A) => { if (A.P.pub.x && A.P.pub.x.n === 1) robot(A); }), 20); // les robots n'écrivent que la phrase : personne n'a encore dessiné
+    await attendre(() => T.every((A) => A.P.pub.x && A.P.pub.x.n === 2 && A.P.carte && A.P.carte.x && A.P.carte.x.k), 'une phrase chacun', 20000); clearInterval(ecrit);
+    const V = T[1], W = T[2], k = V.P.carte.x.k, k2 = W.P.carte.x.k, d = gribouillis(V, 1), non = async (f, m) => { let r = false; await f().catch((e) => { r = e.type === 'refus'; }); ok(r, m); };
+    ok(new Set(T.map((A) => A.P.carte.x.t)).size === 5 && T.every((A) => JSON.stringify(A.P.pub).indexOf(A.P.carte.x.t) < 0 && !T.some((B) => JSON.stringify(A.P.pub).indexOf(B.P.carte.x.k) >= 0)), 'phrases et clés absentes de ce que tous lisent');
+    await non(() => V.reseau.lire(c + '/dessins'), 'lister les dessins'); await non(() => V.reseau.lire(c + '/toiles'), 'lire les droits de dessiner'); await non(() => V.reseau.ecrire(c + '/dessins/' + k2, d), 'dessiner sur la feuille d\'un autre'); await non(() => V.reseau.ecrire(c + '/dessins/' + k, '<b>'), 'dessin abîmé');
+    V.tel.couper(true); V.P.jouer({ a: 1, trace: { k, d } }); await dodo(200); ok(!V.P.pub.ont.includes(V.P.moi()), 'dessin en attente du réseau');
+    const mem = V.localStorage._d; V.P._arreter(); V.P.etat = ''; const V2 = T[1] = telephone(mem); ok(await V2.P.revenir(), 'retour après coupure et rechargement'); await attendre(() => H.P.S.x.rep[V2.P.moi()] === 1 || H.P.S.x.n > 2, 'le dessin repart tout seul'); ok(V2.P.dessins && E.base.parties[H.P.code].dessins[k] === d, 'dessin rangé en entier');
+    // Étape fermée par l'organisateur pendant une coupure : le dessin en retard est refusé, sans bloquer la suite
+    W.tel.couper(true); W.P.jouer({ a: 1, trace: { k: k2, d } }); await jusqua([H, V2, T[3], T[4]], () => H.P.pub.ont.length === 4, 'les quatre autres'); H.P.commander((m, S) => H.table.forcer(S, H.table.repere(S)));
+    await attendre(() => V2.P.pub.x.n === 3, 'étape 3'); W.tel.couper(false); W.P.reveil(); await attendre(() => W.P.pub.x.n === 3, 'le retardataire suit'); await dodo(400); ok(!E.base.parties[H.P.code].dessins[k2], 'dessin en retard refusé');
+    ok(await H.P.quitter() !== false, 'l\'organisateur part'); const R = T.slice(1); await attendre(() => R.some((A) => A.P.hote), 'nouvel organisateur'); const N = R.find((A) => A.P.hote);
+    const tard = telephone(); await tard.P.rejoindre(N.P.code, 'Tard');
+    await jusqua(R, () => R.every((A) => A.P.pub.phase === 'jeu' && A.P.pub.x.e === 'b'), 'album', 30000); const vus = new Set();
+    for (let i = 0; i < 60 && N.P.pub.x.e === 'b'; i++) { N.P.pub.x.album.forEach((y) => { if (y[0] === 'd') vus.add(y.slice(2)); }); N.P.commander((m, S) => N.table.forcer(S, N.table.repere(S))); }
+    ok(N.P.pub.x.e === 'fin' && vus.size >= 6, 'album fini : ' + vus.size + ' dessins'); const tous = R.concat(tard); await attendre(() => tous.every((A) => A.P.pub && A.P.pub.x && A.P.pub.x.e === 'fin'), 'fin vue par tous');
+    await attendre(() => tous.every((A) => [...vus].every((y) => A.P.dessin(y))), 'dessins lus par tous, même arrivé en retard'); ok(tard.P.dessin('a'.repeat(20)) === undefined, 'dessin absent : cherché'); await attendre(() => tard.P.dessin('a'.repeat(20)) === '', 'dessin absent : dit');
+    const code = N.P.code, avant = Object.keys(E.base.parties[code].dessins); ok(N.P.commander((m, S) => N.table.lancer(S, 'dessin')), 'rejouer'); await attendre(() => !E.base.parties[code].dessins, 'anciens dessins effacés');
+    await jusqua(tous, () => tous.every((A) => A.P.pub.x.e === 'b'), 'deuxième partie', 30000); ok(Object.keys(E.base.parties[code].dessins).every((y) => avant.indexOf(y) < 0), 'nouvelles clés');
+    fermer(tous);
+  },
+  async dessin12() { const T = await table(12, {}), H = T[0]; H.P.commander((m, S) => H.table.lancer(S, 'dessin')); await jusqua(T, () => T.every((A) => A.P.pub.phase === 'jeu' && A.P.pub.x.e === 'b'), 'album à 12', 40000); ok(H.P.S.x.fils.every((f) => f.length === 6) && Object.keys(E.base.parties[H.P.code].dessins).length === 36, 'à 12 : 12 histoires de 6, 36 dessins'); fermer(T); },
   async complet() {
     const T = await table(12, {}); let m = ''; const X = telephone();
     await X.P.rejoindre(T[0].P.code, 'Treize').catch((e) => { m = e.type; }); ok(m === 'complete', 'treizième refusé'); fermer(T.concat(X));
@@ -129,7 +152,7 @@ const ESSAIS = {
 };
 (async () => {
   E = ref.E = await serveur({}).pret;
-  const noms = process.argv[2] ? [process.argv[2]] : Object.keys(ESSAIS);
+  const noms = process.argv[2] ? [process.argv[2]] : Object.keys(ESSAIS).filter((n) => !process.env.SANS_DESSIN || !/^dessin/.test(n)); // SANS_DESSIN=1 : jeu de dessin caché
   for (const n of noms) { const t = Date.now(); try { await ESSAIS[n](); } catch (e) { ok(false, n + ' : ' + e.stack); } console.log('·', n, Date.now() - t, 'ms'); E.panne = false; E.decalage = 0; }
   E.fermer(); console.log(fails ? fails + ' échec(s)' : 'parties en ligne : tout est bon'); process.exit(fails ? 1 : 0);
 })();

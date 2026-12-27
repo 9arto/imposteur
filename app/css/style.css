@@ -250,3 +250,22 @@ input[type=range]::-moz-range-thumb { width: 36px; height: 36px; border-radius: 
   .score li:nth-last-child(n+11), .score li:nth-last-child(n+11) ~ li { min-height: 27px; font-size: 16px; }
   .corps:has(.pastilles li:nth-child(11)) .invite { padding: 8px 14px; } .corps:has(.pastilles li:nth-child(11)) .invite .qr { width: 88px; }
 }
+
+/* Téléphone dessiné (ecrans/dessin.js) : la feuille reste blanche en thème sombre, pour que tout le monde voie les mêmes couleurs */
+.feuille { display: block; width: min(100%, 52dvh); aspect-ratio: 1; margin: 0 auto; background: #FFFFFF; border: 1px solid var(--line); border-radius: 16px; }
+.feuille.petite { width: min(60%, 34dvh); }
+.feuille path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.feuille.vide { display: flex; align-items: center; justify-content: center; padding: 20px; color: #56635C; text-align: center; }
+canvas.feuille { width: min(100%, calc(100dvh - 380px)); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
+.corps.dessiner { gap: 10px; }
+.consigne { display: flex; align-items: center; justify-content: space-between; gap: 14px; } .consigne h1 { font-size: 21px; line-height: 1.2; text-align: left; min-width: 0; overflow-wrap: anywhere; }
+#chrono { flex: none; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+.outils { display: grid; gap: 6px; } .outils > div { display: flex; justify-content: center; gap: 4px; }
+.outil { flex: 1; max-width: 52px; min-width: 0; height: 44px; padding: 0; display: flex; align-items: center; justify-content: center; border: 3px solid transparent; border-radius: 14px; background: #FFFFFF; color: #1B1B1B; }
+.outil svg { width: 34px; height: 34px; } .outil .ico { width: 22px; height: 22px; }
+.outil[aria-pressed="true"] { border-color: var(--rouge); }
+.album { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
+.album small { display: block; margin: 0 0 6px; color: var(--text-2); font-size: 15px; font-weight: 600; text-align: center; }
+.bulle { margin: 0; padding: 14px 18px; border-radius: var(--radius); background: var(--vert); color: var(--vert-ink); font-size: 20px; font-weight: 650; line-height: 1.25; text-align: center; overflow-wrap: anywhere; }
+.album li + li { animation: album .35s var(--ease) both; }
+@keyframes album { from { opacity: 0; transform: translateY(16px); } }

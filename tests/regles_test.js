@@ -1,5 +1,5 @@
 // Règles de la base : qui peut lire et écrire quoi. Lancer : node tests/regles_test.js
-const R = require('../tools/regles.js')();
+const R = require('../tools/regles.js')(process.argv[2]);
 let fails = 0;
 const ok = (c, m) => { if (!c) { fails++; console.log('ÉCHEC :', m); } };
 const T = { '.sv': 'timestamp' }, P = 'parties/ABCDE/', u = (id) => (id ? { uid: id } : null);

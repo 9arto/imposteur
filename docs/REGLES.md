@@ -31,5 +31,6 @@
 - Qui de nous ? : 8 questions, 1 point si on désigne la personne la plus citée ; si personne n'est cité deux fois, aucun point.
 - Même longueur d'onde : 4, 3 ou 2 points selon la distance ; le guide marque la moyenne. À deux : 6 manches, score commun sur 24.
 - Tu me connais ? : 10 questions, rôles échangés. Même mot : 12 essais ; accents, majuscules et pluriels ne comptent pas.
+- Téléphone dessiné (`js/jeu/dessin.js`, `js/ecrans/dessin.js`) : phrase, dessin, description, dessin… Une phrase manquante est remplacée par une phrase toute prête, un dessin manquant est sauté. On continue à 2 si des joueurs partent. Un dessin fait au plus 16 000 signes ; brouillon gardé sur le téléphone (`imposteur_brouillon`).
 - Les jeux coopératifs à deux ne comptent pas dans les scores de la soirée.
 - Les questions restent jouables devant des enfants et sans méchanceté.

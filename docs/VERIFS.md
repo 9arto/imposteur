@@ -20,7 +20,7 @@ Noter le résultat dans `docs/SUIVI.md` : ce qui est testé, ce qui ne l'est pas
 Relire les planches à l'œil : « 0 alerte » ne dit pas que l'écran est le bon.
 
 ## 3 bis. Pannes propres à ce jeu
-`node tools/pannes.js <webkit|chromium>` (essais A à K ; un seul : `seul=C`). À faire dans les deux moteurs, l'un après l'autre et sans autre essai en même temps : un Mac chargé donne de faux soucis (délais dépassés).
+`node tools/pannes.js <webkit|chromium>` (essais A à L ; un seul : `seul=C`). À faire dans les deux moteurs, l'un après l'autre et sans autre essai en même temps : un Mac chargé donne de faux soucis (délais dépassés).
 
 ## 3 ter. Essais de panne et de malveillance (obligatoire depuis le 25/12/2026)
 **Pourquoi** : dans Kinetiks, les versions sortaient avec « tests bons, audit à 0 », et une séance pouvait pourtant être perdue. Tous nos contrôles regardaient l'appli quand tout va bien. Ceux-ci la cassent exprès. Un essai non fait = le dire dans le rapport, jamais « audit complet ».
