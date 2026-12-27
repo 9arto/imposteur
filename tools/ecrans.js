@@ -15,7 +15,7 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
 
 (async () => {
   fs.rmSync(dossier, { recursive: true, force: true }); fs.mkdirSync(dossier, { recursive: true });
-  const E = ref.E = await serveur({ sansSW: true, reel }).pret, nav = await lancer(moteur), adresse = site ? 'https://9arto.github.io/imposteur/' : E.adresse, t0 = Date.now();
+  const E = ref.E = await serveur({ sansSW: true, reel }).pret, nav = await lancer(moteur), adresse = site ? 'https://9arto.github.io/ramdam/' : E.adresse, t0 = Date.now();
   const page = async (qui) => {
     const c = await nav.newContext({ viewport: petit ? { width: 375, height: 667 } : { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true, colorScheme: theme, locale: 'fr-FR' });
     const p = await c.newPage(); p.qui = qui; p.setDefaultTimeout(15000);

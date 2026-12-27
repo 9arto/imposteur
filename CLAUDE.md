@@ -1,4 +1,4 @@
-# Ramdam (ancien nom : Imposteur, gardé pour le dossier, l'adresse et les clés du téléphone)
+# Ramdam (ancien nom : Imposteur, gardé seulement pour les clés du téléphone `imposteur_…` et les caches)
 
 Jeux de soirée : 2 à 12 joueurs dans la même pièce, chacun sur son téléphone (iPhone et Android). On rejoint une fois, puis on enchaîne les jeux : Imposteur, Qui de nous ?, Même longueur d'onde, Téléphone dessiné, Tu me connais ?, Même mot.
 Appli web sans compte ni installation (les invités scannent un QR code), base en ligne Firebase gratuite. But : utilisable le 31/12/2026.
