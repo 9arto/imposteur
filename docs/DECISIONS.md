@@ -1,5 +1,6 @@
 # Décisions
 
+- **27/12/2026 — Palmarès gardé sur chaque téléphone**, pas en ligne : pas de prénoms conservés sur un serveur, pas de règles à changer. Contrepartie : un téléphone ne connaît que les soirées où il a joué (plus les 12 dernières parties de la soirée en cours). Personnes reconnues par le prénom (accents et majuscules ignorés), classement par victoires car les points n'ont pas la même valeur d'un jeu à l'autre. Jeux coopératifs non comptés.
 - **27/12/2026 — Téléphone dessiné** (choix de Claude, à confirmer par Jérémy) : 3 à 12 joueurs, 6 étapes au plus (à 12, au-delà c'est trop long), pas de points, 90 s pour dessiner, pas de minuteur pour écrire. L'organisateur dévoile l'album pour que tout le monde regarde en même temps.
 - **27/12/2026 — Dessins rangés à part** (`dessins/clé secrète`), pas dans la partie : la partie reste légère, et seul celui qui reçoit la clé peut lire ou dessiner. A demandé de nouvelles règles Firebase (posées le 27/12).
 - **27/12/2026 — Jeu de dessin montré** (Jérémy : « publie et règle Firebase »), après essai réussi sur la vraie base. S'il pose problème avant le 31 : retirer `dessin: true` de `app/js/config.js` et republier, il disparaît sans toucher au reste.

@@ -1,6 +1,17 @@
 # Suivi
 
+## 27/12/2026 — vérification avant publication de la 0.11.0 (les deux ensembles)
+- 8 suites et `node --check` OK ; pannes 12/12 Chromium et WebKit ; Imposteur filmé à 12 (petit clair) et à 5 (grand sombre, WebKit), seules alertes « défile » sur les réglages ; soirée filmée petit sombre : 0 alerte.
+- Non testé : vrais téléphones, vraie base.
+
+## 27/12/2026 — v0.11.0 publiée : palmarès et historique
+- Fait : chaque téléphone garde les parties terminées (bouton « Palmarès » : accueil, menu, scores de la soirée), même d'une soirée à l'autre ; effaçable. Données : schéma 2, champs `historique` et `effaceLe`. Aucune règle Firebase à changer.
+- Testé : 8 suites, soirée filmée ×2 (0 alerte), pannes 12/12 (à lancer seules : faux échecs si d'autres contrôles tournent en même temps), Imposteur filmé petit clair (2 alertes « défile » sur l'écran de réglages).
+- Non testé : vrais iPhone, vraie base, autres variantes d'`ecrans.js`.
+- Copie d'avant : `sauvegardes/2026-12-27_avant-historique/`.
+
 ## 27/12/2026 — v0.11.0 publiée : réglages après le choix du jeu
+- À faire : des réglages pour chaque jeu (demande de Jérémy) : proposer les options jeu par jeu avant de coder.
 - Fait : plus de réglages au salon ; choisir Imposteur (vote, liste ou hasard) ouvre ses réglages chez l'organisateur, puis « Commencer ». « Rejouer » repart sans repasser par là.
 - Testé : 8 suites, pannes A à L, partie filmée (petit, sombre, 5 joueurs : 2 alertes « défile », attendues) et soirée filmée (grand, clair : 0 alerte).
 - Non testé : vrais téléphones, partie à 12, écran de réglages en clair.

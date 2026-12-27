@@ -16,6 +16,7 @@
 ## Technique
 - Base : `/parties/CODE/` avec `salon` (visible de tous), `cartes/uid` (lisible par ce joueur seul), `coups/uid` (joueur et créateur), `secret` (créateur seul). Code de 5 caractères, lien `#p=CODE`.
 - Données du téléphone : `imposteur_data`, `imposteur_partie`, `imposteur_onglet`. Changer la forme = augmenter `App.db.SCHEMA` + conversion + test.
+- Palmarès : `moteur.cumuler` ajoute chaque partie à `soiree.h` (12 au plus, la partie publique est limitée à 20 000 signes) ; chaque téléphone les recopie dans `historique` (`App.db.noter`, clé = heure de fin).
 - Boutons `data-act` + `App.actions[...]` ; pas de `style=""` ni de script dans la page (CSP). Texte des joueurs toujours par `App.ui.esc()`.
 - Nouveau fichier de l'appli : l'ajouter à `FILES` de `app/sw.js`. Version identique dans `sw.js` et `App.VERSION`.
 - Jamais de rechargement automatique pendant une partie.
