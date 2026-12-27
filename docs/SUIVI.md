@@ -1,5 +1,9 @@
 # Suivi
 
+## 27/12/2026 — Ramdam partout
+- Fait : dépôt `9arto/ramdam`, adresse `https://9arto.github.io/ramdam/` (répond, v0.10.0, hors-ligne actif dans Chromium ; l'ancienne donne 404), dossier `Documents/CLAUDE/Ramdam`, branche de travail fusionnée et retirée.
+- À faire : choisir la nouvelle icône (A à C refusées ; D à G proposées, `app/_apercu/`). Sur les iPhone : supprimer l'ancienne icône et réinstaller depuis la nouvelle adresse.
+
 ## 27/12/2026 — v0.10.0 « Téléphone dessiné » (publiée)
 **Fait** : jeu de dessin à la Gartic Phone (3 à 12 joueurs) : phrase, dessin, description, dessin…, puis album dévoilé par l'organisateur. Règles Firebase complétées avec l'accord de Jérémy (`FIREBASE.md`). Sauvegarde : `sauvegardes/avant-0.10.0_2026-12-27.tgz`.
 **Testé sur ce Mac, fausse base** : les 8 suites, aussi avec le jeu caché ; soirées de dessin filmées à 3 et 6 joueurs (Safari petit clair, grand sombre), 5 et 12 (Chrome grand sombre, petit clair) ; soirée des autres jeux à 5 et Imposteur à 6, sans alerte ; essais de panne A à L : 12 sur 12 dans Safari et dans Chrome.
