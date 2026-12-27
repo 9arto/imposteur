@@ -1,5 +1,10 @@
 # Suivi
 
+## 27/12/2026 — v0.11.0 publiée : réglages après le choix du jeu
+- Fait : plus de réglages au salon ; choisir Imposteur (vote, liste ou hasard) ouvre ses réglages chez l'organisateur, puis « Commencer ». « Rejouer » repart sans repasser par là.
+- Testé : 8 suites, pannes A à L, partie filmée (petit, sombre, 5 joueurs : 2 alertes « défile », attendues) et soirée filmée (grand, clair : 0 alerte).
+- Non testé : vrais téléphones, partie à 12, écran de réglages en clair.
+
 ## 27/12/2026 — v0.10.1 : icône mégaphone (D2, choisie par Jérémy)
 - Testé : 8 suites et `node --check` OK ; icône relue en 512 px.
 - Non testé : audit d'écrans et pannes (aucun écran modifié) ; icône sur un vrai téléphone.

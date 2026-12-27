@@ -8,17 +8,29 @@ App.ecrans.salon = function (p) {
   const P = App.partie, la = p.joueurs.filter((j) => j.la), e = App.ui.esc;
   if (App._ecran === 'salon' && la.length > App.salonVu) App.son.jouer('joueur');
   App.salonVu = la.length;
+  if (p.jeu) return App.preparation(p);
   return {
     id: 'salon', haut: '<span>Partie ' + e(P.code) + '</span>' + App.boutonInfo() + App.boutonMenu(),
     corps: '<button type="button" class="invite" data-act="ui.ouvrir" data-arg="qr" data-k="qr">' + App.qrPartie() + '<span>Scanne pour jouer ou tape le code<b>' + e(P.code) + '</b></span></button>'
       + '<h1 class="centre compte" data-k="n' + la.length + '">' + App.s(la.length, 'joueur') + '</h1>'
       + '<ul class="pastilles">' + la.map((j) => '<li data-k="' + e(j.id) + '"' + (P.absent(j.id) ? ' class="absent"' : '') + '>' + e(j.nom) + (j.id === P.moi() && la.length > 1 ? ' (toi)' : '') + '</li>').join('') + '</ul>'
       + (P.hote ? '<div class="reglage choisit" data-k="qui"><h3>Qui choisit le jeu ?</h3>' + App.segments('salon.choisit', [['vote', 'On vote'], ['moi', 'Moi'], ['hasard', 'Le hasard']], p.choisit) + '</div>'
-        + App.B('ui.ouvrir', '', { c: 'resume', a: 'partie', k: 'reg', html: App.icon('sliders-horizontal') + '<span>Réglages d\'Imposteur</span>' + App.icon('chevron-right') })
         : '<p class="doux petit centre">' + { vote: 'Vous choisirez le jeu ensemble, par vote.', moi: e(App.vraiNom(P.hoteId())) + ' choisira le jeu.', hasard: 'Le jeu sera tiré au hasard.' }[p.choisit] + '</p>'),
     pied: App.B('salon.partager', 'Envoyer le lien', { i: 'share-2', k: 'part' })
       + (P.hote ? App.boutonJeu(p)
         : '<p class="doux centre" data-k="go">' + e(App.vraiNom(P.hoteId())) + ' lance le premier jeu.</p>')
+  };
+};
+/* Un jeu est choisi et il a des réglages : l'organisateur les voit ici, puis commence. */
+App.preparation = function (p) {
+  const P = App.partie, k = p.jeu, f = App.FICHES[k], n = p.joueurs.filter((j) => j.la).length, J = App.JEUX[k];
+  return {
+    id: 'prepare-' + k, haut: '<span>' + f.nom + '</span>' + App.boutonInfo() + App.boutonMenu(),
+    corps: P.hote ? '<h1 class="centre">Réglages</h1>' + App.REGLAGES[k]()
+      : '<div class="titre"><h1>' + f.nom + '</h1><p class="doux">' + App.ui.esc(App.vraiNom(P.hoteId())) + ' règle la partie, puis elle commence.</p></div>',
+    pied: P.hote ? (n < J.min ? App.B('jeux.rejouer', 'Encore ' + App.s(J.min - n, 'joueur'), { a: k, c: 'btn-primary', x: true, k: 'go' })
+        : App.B('jeux.rejouer', 'Commencer', { a: k, c: 'btn-primary', k: 'go' }))
+      + App.B('jeux.salon', 'Changer de jeu', { k: 'autre' }) : ''
   };
 };
 App.actions['salon.choisit'] = (v) => App.regler({ choisit: v });
@@ -34,11 +46,10 @@ App.fenetres.qr = () => (App.partie.etat === 'joue' ? App.tete('Rejoindre la par
 App.segments = (act, valeurs, choisi) => '<div class="segmented">' + valeurs.map((v) => App.B(act, v[1], { c: '', a: v[0], p: String(v[0]) === String(choisi) })).join('') + '</div>';
 /* Quels mots : la note sous le choix ('' = thèmes cochés à la main). */
 App.GROUPES = { famille: 'Connus de 7 à 90 ans.', amis: 'Marques, séries, réseaux, soirées… Pour la trentaine.', tous: 'Les deux mélangés.', '': 'Tes thèmes, choisis un par un.' };
-App.fenetres.partie = function () {
-  const P = App.partie; if (!P.hote || !P.pub || P.pub.phase !== 'salon') return '';
-  const r = P.S.reglages, modes = App.moteur.lireModes(r), forme = r.forme || 'mots', puces = (act, l, noms, choisi) => '<div class="puces">' + l.map((x) => App.B(act, noms[x].nom, { c: 'puce', a: x, p: x === choisi, i: x === choisi ? 'check' : '' })).join('') + '</div>', bloc = (t, corps, note) => '<div class="reglage"><h3>' + t + '</h3>' + corps + (note ? '<p>' + note + '</p>' : '') + '</div>';
-  return App.tete('Réglages d\'Imposteur')
-    + bloc('Façon de jouer', puces('salon.forme', ['surprise'].concat(App.moteur.FORMES), App.FORMES, forme), App.FORMES[forme].note)
+App.REGLAGES = {}; // un jeu reglable (App.JEUX) fournit ici ses blocs de réglages
+App.REGLAGES.imposteur = function () {
+  const P = App.partie, r = P.S.reglages, modes = App.moteur.lireModes(r), forme = r.forme || 'mots', puces = (act, l, noms, choisi) => '<div class="puces">' + l.map((x) => App.B(act, noms[x].nom, { c: 'puce', a: x, p: x === choisi, i: x === choisi ? 'check' : '' })).join('') + '</div>', bloc = (t, corps, note) => '<div class="reglage"><h3>' + t + '</h3>' + corps + (note ? '<p>' + note + '</p>' : '') + '</div>';
+  return bloc('Façon de jouer', puces('salon.forme', ['surprise'].concat(App.moteur.FORMES), App.FORMES, forme), App.FORMES[forme].note)
     + bloc('L\'imposteur', '<div class="puces">' + App.moteur.MODES.map((x) => { const oui = modes.indexOf(x) >= 0; return App.B('salon.mode', App.IMPOSTEUR[x].nom, { c: 'puce', a: x, p: oui, i: oui ? 'check' : 'plus' }); }).join('') + '</div>',
       modes.length > 1 ? 'Ça change à chaque manche. Le mode est annoncé avec les cartes.' : App.IMPOSTEUR[modes[0]].note + ' Tu peux choisir plusieurs modes.')
     + bloc('Les mots', App.segments('salon.groupe', [['famille', 'En famille'], ['amis', 'Entre amis'], ['tous', 'Tous']], App.moteur.groupe(r.themes)), App.GROUPES[App.moteur.groupe(r.themes)])
@@ -51,6 +62,10 @@ App.fenetres.partie = function () {
     + bloc('Complice', App.segments('salon.complice', [['oui', 'Oui'], ['non', 'Non']], r.complice ? 'oui' : 'non'), r.complice ? 'Il a le mot, sait qui est l\'imposteur et l\'aide en cachette. À partir de ' + App.moteur.COMPLICE[r.nb - 1] + ' joueurs.' : '')
     + '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'themes', html: '<span>Thèmes : ' + (r.themes || App.moteur.themesDe('famille')).length + ' sur ' + App.MOTS.length + '</span>' + App.icon('chevron-right') })
     + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>';
+};
+App.fenetres.partie = function () {
+  const P = App.partie; if (!P.hote || !P.pub || P.pub.phase !== 'salon') return '';
+  return App.tete('Réglages d\'Imposteur') + App.REGLAGES.imposteur();
 };
 App.fenetres.themes = function () {
   const P = App.partie; if (!P.hote || !P.pub || P.pub.phase !== 'salon') return '';

@@ -186,6 +186,12 @@ const fixe = (n, reg, imp) => { graine(7); const S = partie(n, reg); versVote(S)
   M.rejouer(S); finie([0, 0, 0, 0, 0]); ok(S.soiree.j.reduce((t, x) => t + x.v, 0) === 3, 'aucun point : pas de victoire');
   for (let i = 0; i < 60; i++) S.soiree.j.push({ id: 'x' + i, nom: 'x', pts: 9, v: 0 }); S.soiree.j = S.soiree.j.slice(0, 40); M.rejouer(S); M.synchro(S, Object.assign({ neuf: 'Neuf' }, l)); finie([1, 1, 1, 1, 1, 1]);
   ok(S.soiree.j.length === 40 && de('neuf') && de('j0'), 'quarante noms au plus, les présents gardés');
+  ok(S.soiree.h.length === 4 && S.soiree.h[3].g === 'imposteur' && S.soiree.h[3].j.length === 6, 'soirée : chaque partie est notée à part');
+  for (let i = 0; i < 20; i++) { M.rejouer(S); finie([1, 1, 1, 1, 1, 1]); }
+  ok(S.soiree.h.length === M.RECENTES && M.vue(S).soiree.h.length === M.RECENTES, 'dernières parties seulement');
+  // Pire cas : 12 joueurs, 40 noms, prénoms longs. La base refuse une partie publique de 20 000 signes.
+  const nom = 'Bartholomé-Jérém', gros = { n: 99, j: S.soiree.j.map((x) => Object.assign({}, x, { id: 'a'.repeat(28), nom })), h: S.soiree.h.map((x) => ({ le: x.le, g: 'imposteur', j: Array(12).fill([nom, 100]) })) };
+  ok(JSON.stringify(gros).length < 9000, 'soirée : place prise ' + JSON.stringify(gros).length);
   const pts = S.joueurs.map((j) => j.pts).join(); ok(M.oublierSoiree(S) && !M.oublierSoiree(S) && !M.vue(S).soiree && S.joueurs.map((j) => j.pts).join() === pts, 'remise à zéro sans toucher la partie');
 }
 

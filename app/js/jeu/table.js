@@ -31,7 +31,13 @@ App.table = {
   },
   hasard(S) {
     const l = this.ici(S), autres = l.filter((k) => k !== S.dernier);
-    return this.libre(S) && l.length > 0 && this.lancer(S, App.moteur.tirer(autres.length ? autres : l));
+    return this.libre(S) && l.length > 0 && this.prendre(S, App.moteur.tirer(autres.length ? autres : l));
+  },
+  /* Un jeu vient d'être choisi. S'il a des réglages (reglable), on reste au salon avec ce jeu : l'organisateur règle puis commence. */
+  prendre(S, k) {
+    if ((!this.libre(S) && S.phase !== 'choix') || this.ici(S).indexOf(k) < 0) return false;
+    if (!App.JEUX[k].reglable) return this.lancer(S, k);
+    this.salon(S); S.jeu = S.dernier = k; return true;
   },
   lancer(S, k) {
     if ((!this.libre(S) && S.phase !== 'choix') || this.ici(S).indexOf(k) < 0) return false;
@@ -47,7 +53,7 @@ App.table = {
     const n = {}, la = App.moteur.dedans(S), l = this.ici(S);
     la.forEach((id) => { const k = S.x.rep[id]; if (l.indexOf(k) >= 0) n[k] = (n[k] || 0) + 1; });
     const haut = Math.max(0, ...l.map((k) => n[k] || 0));
-    if (!l.length) this.salon(S); else this.lancer(S, App.moteur.tirer(l.filter((k) => (n[k] || 0) === haut)));
+    if (!l.length) this.salon(S); else this.prendre(S, App.moteur.tirer(l.filter((k) => (n[k] || 0) === haut)));
   },
 
   /* ---------- Pendant un jeu ---------- */

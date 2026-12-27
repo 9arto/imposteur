@@ -5,7 +5,8 @@
 window.App = window.App || {};
 App.db = {
   KEY: 'imposteur_data',
-  SCHEMA: 1,
+  SCHEMA: 2,
+  PARTIES: 1000, // parties gardées au palmarès (des années de soirées)
   data: null,
   /* Nettoie / convertit des données lues (anciennes versions, import). Garde tout ce qu'elle ne connaît pas. */
   normalize(raw) {
@@ -19,6 +20,7 @@ App.db = {
     d.aide.vu = d.aide.vu === true; d.aide.manche = typeof d.aide.manche === 'string' ? d.aide.manche : ''; d.aide.formes = mots(d.aide.formes);
     d.sons = d.sons !== false;                                         // sons du jeu : oui, sauf si la personne les a coupés
     d.soiree = d.soiree && typeof d.soiree === 'object' && !Array.isArray(d.soiree) ? d.soiree : null; // scores de la soirée (organisateur), vérifiés par partie.js
+    d.historique = (Array.isArray(d.historique) ? d.historique : []).filter((x) => x && typeof x.le === 'number' && Array.isArray(x.j)); // palmarès : parties terminées
     d.schemaVersion = App.db.SCHEMA;
     return d;
   },
@@ -32,6 +34,26 @@ App.db = {
     // Demande au navigateur de ne pas effacer les données (Safari peut le faire sinon).
     if (typeof navigator !== 'undefined' && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
     return this.data;
+  },
+  /* Ajoute au palmarès les parties pas encore notées (déjà vérifiées par partie.lireParties). true si ça a changé. */
+  noter(parties) {
+    const vues = new Set(this.data.historique.map((x) => x.le)), neuves = parties.filter((x) => !vues.has(x.le) && !(x.le <= this.data.effaceLe));
+    if (!neuves.length) return false;
+    this.data.historique = this.data.historique.concat(JSON.parse(JSON.stringify(neuves))).sort((a, b) => a.le - b.le).slice(-this.PARTIES);
+    return true;
+  },
+  /* Une ligne par prénom (majuscules et accents ignorés) : { nom (le plus récent), pts, v victoires, n parties }. */
+  palmares() {
+    const t = new Map();
+    this.data.historique.forEach((p) => {
+      const haut = Math.max(...p.j.map((y) => y[1]));
+      p.j.forEach(([nom, pts]) => {
+        const k = nom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), x = t.get(k) || { nom, pts: 0, v: 0, n: 0 };
+        x.nom = nom; x.pts += pts; x.n++; if (haut > 0 && pts === haut) x.v++;
+        t.set(k, x);
+      });
+    });
+    return Array.from(t.values()).sort((a, b) => b.v - a.v || b.pts - a.pts);
   },
   /* true = vraiment enregistré. L'écran ne confirme (« Enregistré ») que si c'est true. */
   save() {

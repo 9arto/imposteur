@@ -1,6 +1,6 @@
 /* Imposteur — démarrage. */
 window.App = window.App || {};
-App.VERSION = '0.10.1'; // à augmenter en même temps que VERSION dans sw.js
+App.VERSION = '0.11.0'; // à augmenter en même temps que VERSION dans sw.js
 
 /* À chaque nouvelle de la partie : adresse de la page, écran allumé, mots joués et scores de la soirée retenus, affichage. */
 App.partie.onChange = function () {
@@ -8,6 +8,8 @@ App.partie.onChange = function () {
   if (P.etat !== 'entre' && location.hash !== h) history.replaceState(null, '', location.pathname + h);
   if (P.hote && P.S.joues.length && App.db.data.joues.join('|') !== P.S.joues.join('|')) { App.db.data.joues = P.S.joues.slice(); App.db.save(); }
   if (P.hote && P.S.soiree && JSON.stringify(App.db.data.soiree) !== JSON.stringify(P.S.soiree)) { App.db.data.soiree = JSON.parse(JSON.stringify(P.S.soiree)); App.db.save(); }
+  const faites = P.etat === 'joue' && P.pub && P.pub.soiree && P.pub.soiree.h;
+  if (faites && faites.length && App.db.noter(faites)) App.db.save();
   App.veille();
   App.render();
 };

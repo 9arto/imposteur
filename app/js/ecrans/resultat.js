@@ -48,10 +48,30 @@ App.fenetres.soiree = function () {
   const e = App.ui.esc, l = p.soiree.j.slice().sort((a, b) => b.pts - a.pts || b.v - a.v);
   return App.tete('Scores de la soirée') + '<p class="doux petit">' + App.s(p.soiree.n, 'partie') + (p.soiree.n > 1 ? ' terminées.' : ' terminée.') + (p.phase === 'salon' || p.phase === 'fin' ? '' : ' Celle en cours s\'ajoutera à la fin.') + '</p>'
     + '<ol class="score">' + l.map((x) => { const rang = 1 + l.filter((y) => y.pts > x.pts).length; return '<li data-k="' + e(x.id) + '"' + (rang === 1 && x.pts > 0 ? ' class="premier"' : '') + '><i>' + rang + '</i><span>' + e(x.nom) + '</span>' + (x.v ? '<em>' + App.s(x.v, 'victoire') + '</em>' : '') + '<b>' + App.points(x.pts) + '</b></li>'; }).join('') + '</ol>'
+    + (App.db.data.historique.length ? App.B('ui.ouvrir', 'Palmarès et historique', { a: 'palmares', i: 'book-open' }) : '')
     + (P.hote ? App.B('ui.ouvrir', 'Remettre à zéro', { a: 'soireeZero' }) : '');
 };
-App.fenetres.soireeZero = () => (App.partie.hote && App.partie.pub && App.partie.pub.soiree ? App.tete('Remettre à zéro ?', 'soiree') + '<p class="doux">Les scores de la soirée seront effacés pour tout le monde. La partie en cours n\'est pas touchée.</p>' + App.B('resultat.soireeZero', 'Effacer les scores', { c: 'btn-primary' }) + App.B('ui.close', 'Annuler') : '');
+App.fenetres.soireeZero = () => (App.partie.hote && App.partie.pub && App.partie.pub.soiree ? App.tete('Remettre à zéro ?', 'soiree') + '<p class="doux">Les scores de la soirée seront effacés pour tout le monde. La partie en cours et le palmarès ne sont pas touchés.</p>' + App.B('resultat.soireeZero', 'Effacer les scores', { c: 'btn-primary' }) + App.B('ui.close', 'Annuler') : '');
 App.actions['resultat.soireeZero'] = () => { App.fermer(); App.db.data.soiree = null; App.db.save(); App.partie.commander((m, S) => m.oublierSoiree(S)); };
+/* Palmarès : tout ce que CE téléphone a vu se jouer, d'une soirée à l'autre. */
+App.HISTORIQUE_MONTRE = 30;
+App.fenetres.palmares = function () {
+  const e = App.ui.esc, h = App.db.data.historique;
+  if (!h.length) return App.tete('Palmarès') + '<p class="doux">Aucune partie terminée pour le moment.</p>';
+  const l = App.db.palmares(), jour = (le) => new Date(le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  let avant = '';
+  return App.tete('Palmarès') + '<p class="doux petit">' + App.s(h.length, 'partie') + ' sur ce téléphone, classement par victoires. Même prénom = même personne.</p>'
+    + '<ol class="score">' + l.map((x, i) => { const rang = 1 + l.filter((y) => y.v > x.v || (y.v === x.v && y.pts > x.pts)).length; return '<li data-k="p' + i + '"' + (rang === 1 && x.v > 0 ? ' class="premier"' : '') + '><i>' + rang + '</i><span>' + e(x.nom) + '</span><em>' + App.s(x.v, 'victoire') + ' sur ' + x.n + '</em><b>' + App.points(x.pts) + '</b></li>'; }).join('') + '</ol>'
+    + '<div class="reglage"><h3>Dernières parties</h3><dl class="parties">' + h.slice(-App.HISTORIQUE_MONTRE).reverse().map((p) => {
+      const d = jour(p.le), titre = d === avant ? '' : '<p class="doux petit">' + d + '</p>'; avant = d;
+      return titre + '<div><dt>' + (App.nomJeu(p.g) || 'Partie') + '</dt><dd>' + p.j.slice().sort((a, b) => b[1] - a[1]).map((y) => e(y[0]) + ' ' + y[1]).join(' · ') + '</dd></div>';
+    }).join('') + '</dl></div>'
+    + App.B('ui.ouvrir', 'Effacer le palmarès', { c: 'btn-discret', a: 'palmaresZero' });
+};
+App.fenetres.palmaresZero = () => App.tete('Effacer le palmarès ?', 'palmares') + '<p class="doux">Toutes les parties notées sur ce téléphone seront perdues. C\'est définitif.</p>' + App.B('resultat.palmaresZero', 'Effacer', { c: 'btn-primary' }) + App.B('ui.ouvrir', 'Annuler', { a: 'palmares' });
+/* effaceLe : les parties d'avant ne reviennent pas, même si la soirée en cours les connaît encore. */
+App.actions['resultat.palmaresZero'] = () => { App.fermer(); App.db.data.effaceLe = Date.now(); App.db.data.historique = []; App.db.save(); App.render(); };
+
 App.ecrans.fin = function (p) {
   const P = App.partie, t = App.classement(p).tete, e = App.ui.esc;
   return {

@@ -91,11 +91,15 @@ const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x
     if (a('dessin')) { await clic(H, 'salon.choisit', 'moi'); await clic(H, 'ui.ouvrir', 'jeux'); await voir(H, 'jeux'); await clic(H, 'jeux.lancer', 'dessin'); await clic(I, 'ui.ouvrir', 'regles'); await voir(I, 'regles-dessin'); await clic(I, 'ui.close'); await dessinJeu(); await clic(H, 'jeux.salon'); for (const p of D) await phase(p, 'salon'); } else {
     // 1. Par vote : les deux téléphones et les robots votent
     await clic(H, 'jeux.voter'); for (const p of D) await phase(p, 'choix'); for (const p of D) await repondre(p, true); await robots(); await H.waitForFunction(() => App.partie.pub.phase !== 'choix'); await dodo(500);
-    await H.evaluate(() => { App.partie.commander((m, S) => { S.phase = 'salon'; return true; }); }); await phase(I, 'salon');
+    await H.evaluate(() => { App.partie.commander((m, S) => { App.table.salon(S); return true; }); }); await phase(I, 'salon');
     // 2. « Moi » : l'organisateur choisit dans la liste, puis enchaîne tous les jeux
     await clic(H, 'salon.choisit', 'moi'); await I.waitForFunction(() => App.partie.pub.choisit === 'moi'); await voir(I, 'salon-moi');
     for (const jeu of (N === 2 ? ['connais', 'meme', 'onde'] : ['qui', 'onde'])) { await clic(H, 'ui.ouvrir', 'jeux'); await voir(H, 'jeux'); await clic(H, 'jeux.lancer', jeu); await jouer(jeu); }
-    await clic(H, 'jeux.salon'); for (const p of D) await phase(p, 'salon'); await clic(H, 'salon.choisit', 'hasard'); await clic(H, 'jeux.hasard'); await I.waitForFunction(() => App.partie.pub.phase !== 'salon');
+    await clic(H, 'jeux.salon'); for (const p of D) await phase(p, 'salon');
+    // Palmarès : chacun des deux téléphones a noté les mêmes parties.
+    for (const p of D) { await p.evaluate(() => App.ouvrir('palmares')); await voir(p, 'palmares'); await p.evaluate(() => App.fermer()); }
+    const notes = await Promise.all(D.map((p) => p.evaluate(() => JSON.stringify(App.db.data.historique)))); if (notes[0] !== notes[1] || notes[0] === '[]') alerte('palmarès différent ou vide : ' + notes.join(' / '));
+    await clic(H, 'salon.choisit', 'hasard'); await clic(H, 'jeux.hasard'); await I.waitForFunction(() => App.partie.pub.phase !== 'salon' || App.partie.pub.jeu);
     }
   } catch (e) { alerte('ARRÊT ' + e.stack.split('\n').slice(0, 6).join(' | ')); for (const c of nav.contexts()) for (const p of c.pages()) await p.screenshot({ path: path.join(dossier, 'zz-arret-' + p.qui + '.png') }).catch(() => {}); }
   const l = fs.readdirSync(dossier).filter((f) => /png$/.test(f)).sort(), q = await (await nav.newContext({ viewport: { width: 6 * 330, height: 740 } })).newPage();

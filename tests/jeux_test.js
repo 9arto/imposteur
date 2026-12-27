@@ -12,6 +12,9 @@ ok('à 2', T.possibles(2).join() === 'onde,connais,meme'); ok('à 3', T.possible
 { const S = partie(4); ok('voter', T.voter(S) && S.phase === 'choix'); ok('jeu inventé refusé', !T.coup(S, 'j0', { r: S.r, a: 'zzz' }));
   T.coup(S, 'j0', { r: S.r, a: 'qui' }); ok('un seul vote', !T.coup(S, 'j0', { r: S.r, a: 'onde' })); T.coup(S, 'j1', { r: S.r, a: 'qui' }); T.coup(S, 'j2', { r: S.r, a: 'onde' });
   ok('votes cachés', !/rep/.test(JSON.stringify(T.vue(S)))); T.coup(S, 'j3', { r: S.r, a: 'imposteur' }); ok('le plus demandé', S.jeu === 'qui' && S.phase === 'jeu'); }
+{ const S = partie(5); T.prendre(S, 'imposteur'); ok('Imposteur choisi : on reste au salon pour régler', S.phase === 'salon' && T.vue(S).jeu === 'imposteur'); ok('puis on commence', T.lancer(S, 'imposteur') && S.phase === 'cartes'); }
+{ const S = partie(5); T.prendre(S, 'qui'); ok('jeu sans réglage : part tout de suite', S.phase === 'jeu'); }
+{ const S = partie(5); T.prendre(S, 'imposteur'); T.salon(S); ok('changer de jeu', T.vue(S).jeu === ''); }
 { const S = partie(5); T.lancer(S, 'imposteur'); ok('Imposteur se lance', S.phase === 'cartes' && T.vue(S).jeu === 'imposteur'); ok('pas de jeu en cours de manche', !T.lancer(S, 'qui') && !T.voter(S)); }
 { const S = partie(3); T.voter(S); suite(S); ok('sans vote : tirage', S.phase === 'jeu'); }
 { const S = partie(4); let pareil = 0, avant = ''; for (let i = 0; i < 40; i++) { S.phase = 'salon'; T.hasard(S); if (S.jeu === avant) pareil++; avant = S.jeu; } ok('hasard : jamais deux fois de suite', pareil === 0); }

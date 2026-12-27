@@ -154,6 +154,7 @@ input.code::placeholder { letter-spacing: normal; text-transform: none; }
 .ligne { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px 0; border: 0; border-bottom: 1px solid var(--line); background: none; font-size: 17px; font-weight: 600; text-align: left; line-height: 1.2; } .ligne:last-child { border-bottom: 0; }
 .ligne span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .ligne .ico { color: var(--text-2); } .ligne.danger, .ligne.danger .ico { color: var(--rouge-txt); }
 .choisies { margin: 0; } .choisies div { display: flex; justify-content: space-between; gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.3; } .choisies dt { color: var(--text-2); flex: none; } .choisies dd { margin: 0; font-weight: 700; text-align: right; }
+.parties { margin: 0; } .parties p { margin: 12px 0 2px; } .parties div { padding: 8px 0; border-bottom: 1px solid var(--line); } .parties dt { font-weight: 700; font-size: 16px; } .parties dd { margin: 2px 0 0; font-size: 15px; line-height: 1.4; overflow-wrap: anywhere; }
 .choisies.bulletins div { padding: 6px 0; } .choisies.bulletins dd { font-weight: 400; } .choisies.bulletins dd b { color: var(--rouge-txt); }
 .reglage { display: flex; flex-direction: column; gap: 6px; } .reglage p { color: var(--text-2); font-size: 15px; }
 .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; background: var(--surface-2); border-radius: 999px; padding: 4px; }

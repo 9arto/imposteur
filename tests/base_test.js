@@ -18,6 +18,16 @@ ok(Array.isArray(na.formes) && App.db.normalize({ aide: { formes: ['mime', 3] } 
 ok(na.vu === true && na.manche === 'ABCDE.1' && na.futur === 2, 'aide déjà vue : retenue');
 ok(['x', null, [1], 3].every((x) => App.db.normalize({ aide: x }).aide.vu === false), 'aide abîmée : remise à zéro');
 ok(n.sons === true && App.db.normalize({ sons: false }).sons === false && App.db.normalize({ sons: 'x' }).sons === true, 'sons : oui par défaut, coupés si demandé');
+// Palmarès : ajouté sans rien perdre, sans doublon, regroupé par prénom.
+ok(Array.isArray(n.historique) && !n.historique.length, 'ancien téléphone : palmarès vide');
+App.db.data = App.db.normalize(null);
+const g = (le, j) => ({ le, g: 'qui', j });
+ok(App.db.noter([g(1, [['Léa', 3], ['Tom', 1]])]) && !App.db.noter([g(1, [['Léa', 3]])]), 'une partie notée une seule fois');
+App.db.noter([g(2, [['lea', 2], ['Tom', 5]])]);
+const pl = App.db.palmares();
+ok(pl.length === 2 && pl[0].nom === 'Tom' && pl[0].pts === 6 && pl[0].v === 1 && pl[1].nom === 'lea' && pl[1].pts === 5 && pl[1].n === 2, 'même prénom (accents, majuscules) = même personne : ' + JSON.stringify(pl));
+App.db.data.effaceLe = 2; App.db.data.historique = [];
+ok(!App.db.noter([g(2, [['Tom', 1]])]) && App.db.noter([g(3, [['Tom', 1]])]), 'après effacement, les anciennes parties ne reviennent pas');
 // Données illisibles : mises de côté, pas écrasées.
 App.db.load.call(App.db); // localStorage vide
 ok(App.db.data.famille.length === 0, 'premier lancement');

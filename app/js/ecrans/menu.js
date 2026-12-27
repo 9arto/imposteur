@@ -34,7 +34,7 @@ App.fenetres.menu = function () {
   const P = App.partie, p = P.pub; if (P.etat !== 'joue' || !p) return '';
   const l = (nom, texte, icone, c) => App.B('ui.ouvrir', '', { c: 'ligne' + (c || ''), a: nom, html: App.icon(icone) + '<span>' + texte + '</span>' });
   return App.tete('Partie ' + P.code) + '<div class="groupe">'
-    + (p.phase === 'salon' || p.phase === 'choix' || (p.phase === 'jeu' && (App.JEUX[p.jeu].aDeux || p.x.coop)) ? (p.soiree ? l('soiree', 'Scores de la soirée', 'trophy') : '') : l('scores', 'Scores', 'trophy')) + (p.phase === 'salon' ? '' : l('qr', 'Faire entrer quelqu\'un', 'users')) + l('regles', 'Règles', 'book-open') + l('appli', 'Réglages', 'sliders-horizontal')
+    + (p.phase === 'salon' || p.phase === 'choix' || (p.phase === 'jeu' && (App.JEUX[p.jeu].aDeux || p.x.coop)) ? (p.soiree ? l('soiree', 'Scores de la soirée', 'trophy') : '') : l('scores', 'Scores', 'trophy')) + (p.phase === 'salon' && !p.jeu ? '' : l('qr', 'Faire entrer quelqu\'un', 'users')) + (App.db.data.historique.length ? l('palmares', 'Palmarès', 'trophy') : '') + l('regles', 'Règles', 'book-open') + l('appli', 'Réglages', 'sliders-horizontal')
     + (P.hote && p.joueurs.some((j) => j.la && j.id !== P.moi()) ? l('retirer', 'Retirer un joueur', 'x') : '')
     + (P.hote && p.phase !== 'salon' && p.phase !== 'fin' && !(p.phase === 'jeu' && p.x.e === 'fin') ? l('terminer', 'Terminer maintenant', 'flag') : '') + l('quitter', 'Quitter la partie', 'log-out', ' danger') + '</div>';
 };

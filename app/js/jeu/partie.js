@@ -135,7 +135,14 @@ App.partie = {
     const n = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0), vus = {};
     const j = s.j.filter((x) => x && this.bonId(x.id) && !vus['j' + x.id] && (vus['j' + x.id] = 1)).slice(0, App.moteur.SOIREE)
       .map((x) => ({ id: x.id, nom: this.bonNom(x.nom) || 'Joueur', pts: n(x.pts), v: Math.max(0, n(x.v)) }));
-    return n(s.n) > 0 && j.length ? { n: n(s.n), le: n(s.le), j } : null;
+    return n(s.n) > 0 && j.length ? { n: n(s.n), le: n(s.le), j, h: this.lireParties(s.h) } : null;
+  },
+  /* Parties terminées, une par une : { le, g, j: [[nom, points]] }. */
+  lireParties(h) {
+    return (Array.isArray(h) ? h : []).slice(-1000).filter((x) => x && typeof x.le === 'number' && x.le > 0 && isFinite(x.le) && Array.isArray(x.j)).map((x) => ({
+      le: Math.round(x.le), g: typeof x.g === 'string' && /^[a-z]{1,20}$/.test(x.g) ? x.g : 'imposteur',
+      j: x.j.slice(0, 40).filter(Array.isArray).map((y) => [this.bonNom(y[0]) || 'Joueur', typeof y[1] === 'number' && isFinite(y[1]) ? Math.round(y[1]) : 0])
+    })).filter((x) => x.j.length);
   },
   /* Nouveau code, même soirée : on continue si la dernière partie date de moins de 8 heures. */
   soireeEnCours(s) { s = this.lireSoiree(s); const age = s ? Date.now() - s.le : -1; return age >= 0 && age < 28800000 ? s : null; },

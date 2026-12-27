@@ -30,7 +30,7 @@ App.boutonJeu = function (p, suite) {
 App.piedFin = function (p) {
   const P = App.partie;
   if (!P.hote) return '<p class="doux centre">' + App.ui.esc(App.vraiNom(P.hoteId())) + ' lance la suite.</p>';
-  return App.boutonJeu(p, true) + '<div class="deux" data-k="fin2">' + App.B('jeux.lancer', 'Rejouer', { a: p.jeu, k: 're' }) + App.B('jeux.salon', 'Salon', { k: 'sal', l: 'Retour au salon' }) + '</div>';
+  return App.boutonJeu(p, true) + '<div class="deux" data-k="fin2">' + App.B('jeux.rejouer', 'Rejouer', { a: p.jeu, k: 're' }) + App.B('jeux.salon', 'Salon', { k: 'sal', l: 'Retour au salon' }) + '</div>';
 };
 App.ligneJeu = (k) => '<span><b>' + App.nomJeu(k) + '</b><small>' + App.FICHES[k].court + '</small></span>';
 App.fenetres.jeux = function () {
@@ -41,7 +41,8 @@ App.fenetres.jeux = function () {
 };
 App.actions['jeux.voter'] = () => App.partie.commander((m, S) => App.table.voter(S));
 App.actions['jeux.hasard'] = () => App.partie.commander((m, S) => App.table.hasard(S));
-App.actions['jeux.lancer'] = (k) => { App.fermer(); App.partie.commander((m, S) => App.table.lancer(S, k)); };
+App.actions['jeux.lancer'] = (k) => { App.fermer(); App.partie.commander((m, S) => App.table.prendre(S, k)); }; // choisi dans la liste
+App.actions['jeux.rejouer'] = (k) => { App.fermer(); App.partie.commander((m, S) => App.table.lancer(S, k)); }; // part tout de suite
 App.actions['jeux.salon'] = () => App.partie.commander((m, S) => App.table.libre(S) && App.table.salon(S));
 App.actions['jeux.regles'] = (k) => App.ouvrir('regles', k);
 App.actions['jeux.repondre'] = (r) => { const a = App.sel.l[0]; if (a !== undefined && +r === App.partie.pub.r) App.partie.jouer({ a: App.partie.pub.jeu === 'connais' ? +a : a }); };

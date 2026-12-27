@@ -330,7 +330,10 @@ App.moteur = {
       }
       x.nom = j.nom; x.pts += j.pts; if (haut > 0 && j.pts === haut) x.v++;
     });
+    // Les dernières parties, une par une : chaque téléphone les recopie dans son palmarès (le = clé unique).
+    s.h = (s.h || []).concat({ le: s.le, g: S.jeu || 'imposteur', j: l.map((j) => [j.nom, j.pts]) }).slice(-this.RECENTES);
   },
+  RECENTES: 12, // la partie publique est limitée à 20 000 signes par la base
   oublierSoiree(S) { if (!S.soiree) return false; S.soiree = null; return true; },
   /* Retour au salon : mêmes joueurs, points à zéro ; mots déjà joués et scores de la soirée gardés. */
   rejouer(S) {
@@ -348,7 +351,7 @@ App.moteur = {
     // Ce que l'organisateur a choisi, pour la fenêtre « Cette partie » de chaque téléphone (rien de secret ; th = nombre de thèmes, 0 = tous).
     p.reg = { modes: this.lireModes(S.reglages), forme: S.reglages.forme || 'mots', defis: !!S.reglages.defis, th: S.reglages.themes ? S.reglages.themes.length : 0,
       pour: this.groupe(S.reglages.themes), appui: !!S.reglages.appui, complice: !!S.reglages.complice };
-    if (S.soiree) p.soiree = { n: S.soiree.n, j: S.soiree.j };
+    if (S.soiree) p.soiree = { n: S.soiree.n, j: S.soiree.j, h: S.soiree.h || [] };
     if (S.phase === 'fin') p.titres = this.titres(S);
     if (S.phase === 'salon' || S.phase === 'fin') return p;
     p.ordre = S.ordre; p.compl = !!S.complice; // il y en a un : tout le monde le sait, personne ne sait qui

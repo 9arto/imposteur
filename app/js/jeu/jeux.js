@@ -2,7 +2,7 @@
    e = étape : 'q' on répond, 'b' le résultat de la question, 'fin' l'écran de fin des jeux à deux (score commun, hors classement de la soirée). */
 window.App = window.App || {};
 App.JEUX = {
-  imposteur: { min: 4, max: 12 }, // ses règles sont dans moteur.js
+  imposteur: { min: 4, max: 12, reglable: true }, // ses règles sont dans moteur.js
 
   /* Qui de nous ? On désigne quelqu'un ; 1 point à qui est d'accord avec le plus grand nombre (2 voix au moins). */
   qui: {
