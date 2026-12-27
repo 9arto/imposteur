@@ -31,7 +31,11 @@ App.table = {
   },
   hasard(S) {
     const l = this.ici(S), autres = l.filter((k) => k !== S.dernier);
-    return this.libre(S) && l.length > 0 && this.prendre(S, App.moteur.tirer(autres.length ? autres : l));
+    if (!this.libre(S) || !l.length) return false;
+    const k = App.moteur.tirer(autres.length ? autres : l);
+    if (!this.prendre(S, k)) return false;
+    S.roue = { n: (S.roue ? S.roue.n : 0) + 1, l, k }; // chaque téléphone fait tourner sa roue jusqu'à k
+    return true;
   },
   /* Un jeu vient d'être choisi. S'il a des réglages (reglable), on reste au salon avec ce jeu : l'organisateur règle puis commence. */
   prendre(S, k) {
@@ -126,7 +130,7 @@ App.table = {
   },
   vue(S) {
     const p = App.moteur.vue(S), J = this.jeu(S);
-    p.jeu = S.jeu || (S.phase === 'salon' || S.phase === 'choix' ? '' : 'imposteur'); p.choisit = this.MODES.indexOf(S.reglages.choisit) >= 0 ? S.reglages.choisit : 'vote';
+    p.jeu = S.jeu || (S.phase === 'salon' || S.phase === 'choix' ? '' : 'imposteur'); if (S.roue) p.roue = S.roue; p.choisit = this.MODES.indexOf(S.reglages.choisit) >= 0 ? S.reglages.choisit : 'vote';
     if (S.phase === 'fin' && p.jeu !== 'imposteur') p.titres = {};
     if (S.phase !== 'choix' && !J) return p;
     p.x = J ? Object.assign({ e: S.x.e, n: S.x.n }, J.vue(S)) : { e: 'v', l: S.x.l };

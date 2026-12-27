@@ -26,6 +26,17 @@
 - Votes : `qui` et `qui2` publiés par `vue(S)` en phase `resultat` seulement, jamais avant (testé). Réglages choisis : `reg`, à toutes les phases.
 - Titres : attribués par `titres(S)` dans `moteur.js`, publiés en phase `fin` seulement ; textes dans `App.TITRES` (`resultat.js`), valables au féminin comme au masculin.
 
+## Sauvegarde et apparence
+- Restaurer un fichier ajoute seulement, ne retire jamais ; un fichier refusé ne change rien (`tests/sauvegarde_test.js`).
+- Chaque jeu a sa couleur et son icône (`App.ICONE_JEU`, `.j-<jeu>`) : en ajouter une pour tout nouveau jeu.
+
+## Classement
+- Une seule fenêtre : « Ce soir » (partagé par la table) et « Depuis toujours » (palmarès de ce téléphone), tous jeux ou jeu par jeu. « Ce soir » jeu par jeu : les 12 dernières parties (limite de la base).
+
+## Roue et mini tuto
+- « Au hasard » : l'organisateur publie `roue` (n°, jeux possibles, jeu tiré) ; chaque téléphone la fait tourner jusqu'au même jeu. Toucher la roue la passe.
+- Première partie d'un jeu sur un téléphone : ses règles s'ouvrent seules, une fois (Imposteur a son aide en trois pages).
+
 ## Les jeux de Ramdam
 - Un jeu = ses règles dans `app/js/jeu/jeux.js` (`App.JEUX`), ses textes dans `App.FICHES`, son écran dans `App.JEU` (`app/js/ecrans/jeux.js`), ses questions dans `questions.js`, ses essais dans `tests/jeux_test.js`.
 - Ce qui est secret (cible, réponses) reste chez l'organisateur jusqu'au dévoilement et ne passe que par la carte de la personne concernée.

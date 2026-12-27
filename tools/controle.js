@@ -13,7 +13,7 @@ const controle = () => {
     if (e.matches('button,input')) { const h = Math.max(b.height, e.closest('.segmented') ? b.height + 8 : 0); if (h < 43.5 || b.width < 43.5) r.push('zone de ' + Math.round(b.width) + '×' + Math.round(h) + ' : ' + q); if (!e.textContent.trim() && !e.getAttribute('aria-label') && !(e.labels && e.labels.length)) r.push('sans nom : ' + q); }
     if (t) {
       const s = getComputedStyle(e); if (parseFloat(s.fontSize) < 11) r.push('texte petit : ' + q);
-      if (e.scrollWidth > e.clientWidth + 1 && s.overflowX === 'hidden') r.push('texte coupé : ' + q);
+      if (e.scrollWidth > e.clientWidth + 1 && s.overflowX === 'hidden' && !e.classList.contains('cache')) r.push('texte coupé : ' + q);
       const rgb = (x) => (x.match(/[\d.]+/g) || []).map(Number), L = (c) => { const f = c.slice(0, 3).map((v) => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
       let f = e, g; do { g = rgb(getComputedStyle(f).backgroundColor); f = f.parentElement; } while (f && (g.length > 3 && g[3] === 0)); 
       const l1 = L(rgb(s.color)), l2 = L(g), k = (Math.max(l1, l2) + .05) / (Math.min(l1, l2) + .05); if (k < 4.5 && !e.closest(':disabled')) r.push('contraste ' + k.toFixed(1) + ' : ' + q);

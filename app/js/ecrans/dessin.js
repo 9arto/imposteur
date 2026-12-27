@@ -126,7 +126,7 @@ App.JEU.dessin = function (p, x, id) {
     };
   }
   const c = x.n > 1 && P.carte && P.carte.x, forcer = App.forcer('Continuer sans attendre');
-  if (App.repondu(p)) return { id: id + 'a', corps: '<div class="titre"><h1>' + (!P.lien ? 'Ça partira au retour du réseau' : c && c.k ? 'Dessin envoyé' : 'C\'est envoyé') + '</h1></div>' + (c && c.k && P.mien.trace ? App.feuille(c.k, 'Ton dessin', 'petite') : '') + App.attente(App.resteA(p)), pied: forcer };
+  if (App.repondu(p)) return { id: id + 'a', corps: '<div class="titre"><h1>' + (!P.lien ? 'Ça partira au retour du réseau' : c && c.k ? 'Dessin envoyé' : 'C\'est envoyé') + '</h1></div>' + (c && c.k && P.mien.trace ? App.feuille(c.k, 'Ton dessin', 'petite') : '') + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: forcer };
   if (x.n > 1 && !c) return { id: id + 'c', corps: '<p class="doux centre" role="status">Ça arrive…</p>', pied: forcer };
   if (c && c.k) {
     App.toile.ouvrir(c.k);

@@ -17,7 +17,7 @@ App.ecrans.accueil = function () {
       + (x ? '<p class="erreur centre" role="alert">' + App.ui.esc(x) + '</p>' : ''),
     pied: (m ? App.B('accueil.revenir', 'Revenir dans la partie ' + m.code, { c: 'btn-primary', k: 'rev' }) : '')
       + App.B('accueil.creer', 'Créer une partie', { c: m ? 'btn-secondary' : 'btn-primary', k: 'creer' }) + App.B('accueil.rejoindre', 'Rejoindre une partie', { k: 'rej' })
-      + (App.db.data.historique.length ? App.B('ui.ouvrir', 'Palmarès', { a: 'palmares', i: 'trophy', k: 'palm' }) : '')
+      + (App.db.data.historique.length ? App.B('classement.voir', 'Classement', { a: 'toujours', i: 'trophy', k: 'palm' }) : '')
       + '<div class="deux" data-k="bas">' + App.B('ui.ouvrir', 'Règles', { c: 'btn-discret', a: 'regles', i: 'book-open' }) + App.B('ui.ouvrir', 'Réglages', { c: 'btn-discret', a: 'appli', i: 'sliders-horizontal' }) + '</div>'
   };
 };

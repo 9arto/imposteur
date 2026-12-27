@@ -17,7 +17,11 @@ App.aide = {
   },
   /* Après l'affichage : l'aide d'Imposteur s'ouvre toute seule, une fois, à la première carte (la manche attend que chacun ait vu la sienne). */
   proposer() {
-    if (App.db.data.aide.vu || App.fenetre || !this.attend()) return;
+    if (App.fenetre || App.roue.active) return; // la roue d'abord
+    const P = App.partie, q = P.etat === 'joue' && P.pub;
+    // Première partie d'un jeu sur ce téléphone : ses règles, une fois (Imposteur a sa propre aide, plus bas).
+    if (q && q.phase === 'jeu' && App.db.data.aide.jeux.indexOf(q.jeu) < 0) { this.noter({ jeux: App.db.data.aide.jeux.concat(q.jeu) }); App.ouvrir('tuto', q.jeu); return; }
+    if (App.db.data.aide.vu || !this.attend()) return;
     this.noter({ vu: true }); App.ouvrir('depart', 'auto.0');
   },
   attend() { const P = App.partie, p = P.pub; return P.etat === 'joue' && !!p && (p.phase === 'cartes' || (['indices', 'debat', 'vote', 'devine'].indexOf(p.phase) >= 0 && p.ordre.indexOf(P.moi()) < 0)); },
@@ -55,6 +59,12 @@ App.fenetres.depart = function (arg) {
     + '<div class="points" role="img" aria-label="Page ' + (n + 1) + ' sur 3">' + [0, 1, 2].map((i) => '<i' + (i === n ? ' class="ici"' : '') + '></i>').join('') + '</div>'
     + (n < 2 ? App.B('aide.page', 'Suivant', { c: 'btn-primary', a: m[0] + '.' + (n + 1) }) + App.B('aide.passer', 'Je connais déjà', { c: 'btn-discret', a: m[0] })
       : App.B('ui.close', 'C\'est parti', { c: 'btn-primary' }) + App.B('ui.ouvrir', 'Toutes les règles', { c: 'btn-discret', a: 'regles' }));
+};
+/* Mini tuto d'un jeu : se ferme tout seul si la table passe à autre chose. */
+App.fenetres.tuto = function (k) {
+  const P = App.partie, p = P.etat === 'joue' && P.pub, F = App.FICHES[k];
+  if (!F || !p || p.phase !== 'jeu' || p.jeu !== k) return '';
+  return App.tete(F.nom) + '<div class="tuto">' + App.badge(k, 'grand') + '<ol class="etapes">' + F.regles.map((t) => '<li>' + App.fin(t) + '</li>').join('') + '</ol></div>' + App.B('ui.close', 'C\'est parti', { c: 'btn-primary' });
 };
 App.actions['aide.page'] = (arg) => App.ouvrir('depart', arg);
 App.actions['aide.passer'] = (a) => { if (a === 'auto' || !App.db.data.aide.manche) App.aide.noter({ manche: 'non' }); App.fermer(); };

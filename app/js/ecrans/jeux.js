@@ -32,7 +32,9 @@ App.piedFin = function (p) {
   if (!P.hote) return '<p class="doux centre">' + App.ui.esc(App.vraiNom(P.hoteId())) + ' lance la suite.</p>';
   return App.boutonJeu(p, true) + '<div class="deux" data-k="fin2">' + App.B('jeux.rejouer', 'Rejouer', { a: p.jeu, k: 're' }) + App.B('jeux.salon', 'Salon', { k: 'sal', l: 'Retour au salon' }) + '</div>';
 };
-App.ligneJeu = (k) => '<span><b>' + App.nomJeu(k) + '</b><small>' + App.FICHES[k].court + '</small></span>';
+App.ICONE_JEU = { imposteur: 'venetian-mask', qui: 'users', onde: 'waves', connais: 'heart', meme: 'equal', dessin: 'pencil' };
+App.badge = (k, c) => (App.ICONE_JEU[k] ? '<i class="badge j-' + k + (c ? ' ' + c : '') + '" aria-hidden="true">' + App.icon(App.ICONE_JEU[k]) + '</i>' : '');
+App.ligneJeu = (k) => App.badge(k) + '<span><b>' + App.nomJeu(k) + '</b><small>' + App.FICHES[k].court + '</small></span>';
 App.fenetres.jeux = function () {
   const P = App.partie; if (P.etat !== 'joue' || !P.hote || !P.S || !App.table.libre(P.S)) return '';
   const ici = App.table.ici(P.S), non = App.table.liste().filter((k) => ici.indexOf(k) < 0);
@@ -53,7 +55,7 @@ App.resteA = (p) => p.doit.filter((id) => p.ont.indexOf(id) < 0 && !(id === App.
 App.ecrans.choix = function (p) {
   const haut = '<span>Prochain jeu</span>' + App.boutonInfo() + App.boutonMenu(), id = 'choix' + p.r;
   if (App.repondu(p)) return {
-    id: id + 'a', haut, corps: '<div class="titre"><h1>C\'est noté</h1><p class="doux">En cas d\'égalité, le hasard décide.</p></div>' + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre')
+    id: id + 'a', haut, corps: '<div class="titre"><h1>C\'est noté</h1><p class="doux">En cas d\'égalité, le hasard décide.</p></div>' + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre')
   };
   App.nbChoix = 1; const s = App.selection(id, p.x.l);
   return {
@@ -63,20 +65,40 @@ App.ecrans.choix = function (p) {
 };
 
 /* ---------- Pendant un jeu ---------- */
-App.hautJeu = (p) => '<span>' + App.nomJeu(p.jeu) + (p.x.tot && p.x.e !== 'fin' ? ' · ' + p.x.n + '/' + p.x.tot : '') + '</span>' + App.boutonInfo() + App.boutonMenu();
+App.hautJeu = (p) => '<span class="nomjeu">' + App.badge(p.jeu, 'mini') + App.nomJeu(p.jeu) + (p.x.tot && p.x.e !== 'fin' ? ' · ' + p.x.n + '/' + p.x.tot : '') + '</span>' + App.boutonInfo() + App.boutonMenu();
 App.rappelJeu = (p) => (p.x.n === 1 ? '<p class="rappel" data-k="rappel">' + App.icon('lightbulb') + '<span>' + App.fin(App.FICHES[p.jeu].debut) + '</span></p>' : '');
 App.suivantJeu = (p, dernier) => (App.partie.hote ? App.forcer(p.x.n >= p.x.tot ? dernier : 'Suivant', 'btn-primary') : '<p class="doux centre">' + App.ui.esc(App.vraiNom(App.partie.hoteId())) + ' passe à la suite.</p>');
 App.ecrans.jeu = (p) => Object.assign({ haut: App.hautJeu(p) }, App.JEU[p.jeu](p, p.x, 'jeu' + p.r + p.x.e));
-App.gainsJeu = (p, g) => { const l = p.ordre.filter((id) => g[id] != null).sort((a, b) => g[b] - g[a]); return '<ul class="gains' + (l.length > 8 ? ' nombreux' : '') + '" aria-label="Points">' + l.map((id) => '<li data-k="' + App.ui.esc(id) + '"' + (g[id] ? '' : ' class="zero"') + '><span>' + App.ui.esc(App.nomDe(id)) + '</span><b>' + App.points(g[id], true) + '</b></li>').join('') + '</ul>'; };
+App.gainsJeu = (p, g, ini) => { const l = p.ordre.filter((id) => g[id] != null).sort((a, b) => g[b] - g[a]); return '<ul class="gains' + (l.length > 8 ? ' nombreux' : '') + '" aria-label="Points">' + l.map((id) => '<li data-k="' + App.ui.esc(id) + '"' + (g[id] ? '' : ' class="zero"') + '><span>' + (ini && ini[id] ? '<i class="ini">' + App.ui.esc(ini[id]) + '</i>' : '') + App.ui.esc(App.nomDe(id)) + '</span><b>' + App.points(g[id], true) + '</b></li>').join('') + '</ul>'; };
 /* « de Emma » → « d'Emma », « que Emma » → « qu'Emma ». Le nom n'est pas encore protégé : passer le résultat dans esc(). */
 App.avecNom = (q, nom) => { const v = /^[aeiouy]/i.test(nom.normalize('NFD')); return q.replace(/\b([dD]|[qQ]u)e \{n\}/g, (_, d) => (v ? d + '\'' : d + 'e ') + nom).split('{n}').join(nom); };
 
-/* La barre entre deux contraires. cible < 0 : cachée. */
+/* Deux lettres par personne, jamais deux fois les mêmes à la même table : « Marie-Christine » → MC, « Papi » → Pa. */
+App.initiales = function (joueurs) {
+  const vues = {}, r = {};
+  joueurs.forEach((j) => {
+    const m = j.nom.split(/[\s\-']+/).filter(Boolean), l = Array.from(j.nom.trim());
+    let t = m.length > 1 ? Array.from(m[0])[0].toUpperCase() + Array.from(m[1])[0].toUpperCase() : (l[0] || '?').toUpperCase() + (l[1] || '').toLowerCase();
+    for (let n = 2; vues[t]; n++) t = (l[0] || '?').toUpperCase() + n;
+    vues[t] = 1; r[j.id] = t;
+  });
+  return r;
+};
+/* La barre entre deux contraires. cible < 0 : cachée. Les curseurs sont empilés quand ils se touchent. */
 App.barre = function (x, cible, places, moi) {
-  const X = (v) => 10 + 3 * v, zone = (e, c) => { const a = Math.max(0, cible - e), b = Math.min(100, cible + e); return '<rect class="' + c + '" x="' + X(a) + '" y="16" width="' + 3 * (b - a) + '" height="36"/>'; }, e = App.ui.esc;
-  return '<div class="onde"><svg viewBox="0 0 320 68" role="img" aria-label="' + (cible < 0 ? 'Cible cachée' : 'Cible à ' + cible + ' sur 100') + '"><rect class="fond" x="10" y="16" width="300" height="36" rx="8"/>'
+  const X = (v) => 10 + 3 * v, e = App.ui.esc, ini = places ? App.initiales(App.partie.pub.joueurs) : {}, rangs = [];
+  const jetons = Object.keys(places || {}).sort((a, b) => places[a] - places[b]).map((id) => {
+    const px = X(places[id]), cx = Math.max(13, Math.min(307, px)); let r = 0; while (r < rangs.length && cx - rangs[r] < 27) r++;
+    rangs[r] = cx; return { id, px, cx, r };
+  });
+  const haut = jetons.length ? 8 + 27 * rangs.length : 16, cy = (j) => haut - 17 - 27 * j.r;
+  const zone = (d, c) => { const a = Math.max(0, cible - d), b = Math.min(100, cible + d); return '<rect class="' + c + '" x="' + X(a) + '" y="' + haut + '" width="' + 3 * (b - a) + '" height="36"/>'; };
+  const qui = (j) => (j.id === moi ? 'moi' : 'autre');
+  return '<div class="onde"><svg viewBox="0 0 320 ' + (haut + 44) + '" role="img" aria-label="' + (cible < 0 ? 'Cible cachée' : 'Cible à ' + cible + ' sur 100') + '"><rect class="fond" x="10" y="' + haut + '" width="300" height="36" rx="8"/>'
     + (cible < 0 ? '' : zone(20, 'z2') + zone(12, 'z3') + zone(5, 'z4'))
-    + Object.keys(places || {}).map((id) => '<path class="' + (id === moi ? 'moi' : 'autre') + '" d="M' + X(places[id]) + ' 8V60"/>').join('') + '</svg><div class="bouts"><span>' + e(x.g) + '</span><span>' + e(x.d) + '</span></div></div>';
+    + jetons.map((j) => '<path class="' + qui(j) + '" d="M' + j.cx + ' ' + cy(j) + 'L' + j.px + ' ' + haut + 'V' + (haut + 42) + '"/>').join('')
+    + jetons.map((j) => '<g class="jeton ' + qui(j) + '"><circle cx="' + j.cx + '" cy="' + cy(j) + '" r="12.5"/><text x="' + j.cx + '" y="' + (cy(j) + 4.5) + '">' + e(ini[j.id] || '?') + '</text></g>').join('')
+    + '</svg><div class="bouts"><span>' + e(x.g) + '</span><span>' + e(x.d) + '</span></div></div>';
 };
 App.voirCible = 0; // n° de la question dont la cible est affichée
 App.actions['jeux.cible'] = (r) => { App.voirCible = App.voirCible === +r ? 0 : +r; App.render(); };
@@ -97,17 +119,17 @@ App.JEU = {
         + '<ul class="pastilles">' + Object.keys(x.voix).sort((a, b) => x.voix[b] - x.voix[a]).map((i) => '<li>' + e(App.vraiNom(i)) + ' : ' + x.voix[i] + ' voix' + '</li>').join('') + '</ul>'
         + '<p class="centre doux">' + (x.gains[App.partie.moi()] ? 'Bien vu : 1 point pour toi.' : x.haut.length ? 'Pas de point pour toi cette fois.' : 'Personne n\'a deux voix : aucun point.') + '</p>', pied: App.suivantJeu(p, 'Voir le classement')
     };
-    if (App.repondu(p)) return { id: id + 'a', corps: q + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre') };
+    if (App.repondu(p)) return { id: id + 'a', corps: q + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre') };
     App.nbChoix = 1; const s = App.selection(id, la);
     return { id, son: 'cartes', c: la.length > 6 ? 'serre' : '', corps: q + App.rappelJeu(p) + App.listeChoix(la, s, App.nomDe), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '') };
   },
 
   onde(p, x, id) {
-    const P = App.partie, moi = P.moi(), guide = App.ui.esc(App.vraiNom(x.guide));
+    const P = App.partie, moi = P.moi(), e = App.ui.esc;
     if (x.e === 'fin') return { id, son: 'fin', corps: '<div class="titre"><p class="doux">Votre score</p><h1 class="grand-score">' + x.total + ' sur ' + 4 * x.tot + '</h1><p>' + (x.total >= 3 * x.tot ? 'Vous pensez pareil. C\'en est inquiétant.' : x.total >= 1.8 * x.tot ? 'Belle entente, avec un peu de friture.' : 'Deux planètes différentes, mais ça a du charme.') + '</p></div>', pied: App.piedFin(p) };
     if (x.e === 'b') return {
-      id, son: 'revele', corps: '<div class="titre"><p class="doux">' + (x.guide === moi ? 'Ton indice' : 'L\'indice de ' + guide) + '</p><h1>' + (x.coop ? App.points(Object.keys(x.gains).reduce((n, i) => n + x.gains[i], 0), true) + (Object.keys(x.gains).some((i) => x.gains[i]) ? ' points' : ' point') : 'La cible était là') + '</h1></div>'
-        + App.barre(x, x.cible, x.places, moi) + (x.coop ? '<p class="centre doux">Total : ' + x.total + ' sur ' + 4 * x.tot + '</p>' : App.gainsJeu(p, x.gains)), pied: App.suivantJeu(p, x.coop ? 'Voir le score' : 'Voir le classement')
+      id, son: 'revele', corps: '<div class="titre"><p class="doux">' + (x.guide === moi ? 'Ton indice' : e(App.avecNom('L\'indice de {n}', App.vraiNom(x.guide)))) + '</p><h1>' + (x.coop ? App.points(Object.keys(x.gains).reduce((n, i) => n + x.gains[i], 0), true) + (Object.keys(x.gains).some((i) => x.gains[i]) ? ' points' : ' point') : 'La cible était là') + '</h1></div>'
+        + App.barre(x, x.cible, x.places, moi) + (x.coop ? '<p class="centre doux">Total : ' + x.total + ' sur ' + 4 * x.tot + '</p>' : App.gainsJeu(p, x.gains, App.initiales(p.joueurs))), pied: App.suivantJeu(p, x.coop ? 'Voir le score' : 'Voir le classement')
     };
     if (x.guide === moi) {
       const c = P.carte && P.carte.x != null ? P.carte.x : -1, vu = App.voirCible === p.r && c >= 0;
@@ -116,9 +138,9 @@ App.JEU = {
         pied: App.B('jeux.cible', vu ? 'Cacher la cible' : 'Voir la cible', { c: vu ? 'btn-secondary' : 'btn-primary', a: p.r, i: 'eye', x: c < 0, k: 'cible' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '')
       };
     }
-    if (App.repondu(p)) return { id: id + 'a', corps: '<div class="titre"><h1>Curseur placé</h1></div>' + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre') };
+    if (App.repondu(p)) return { id: id + 'a', corps: '<div class="titre"><h1>Curseur placé</h1></div>' + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre') };
     return {
-      id, corps: '<div class="titre"><h1>Écoute l\'indice de ' + guide + '</h1><p class="doux">Puis place le curseur là où il va, entre les deux.</p></div>'
+      id, corps: '<div class="titre"><h1>' + App.ui.esc(App.avecNom('Écoute l\'indice de {n}', App.vraiNom(x.guide))) + '</h1><p class="doux">Puis place le curseur là où il va, entre les deux.</p></div>'
         + '<div class="onde" data-k="o' + p.r + '"><input type="range" id="curseur" min="0" max="100" step="1" value="50" aria-label="' + App.ui.esc('De ' + x.g + ' à ' + x.d) + '"><div class="bouts"><span>' + App.ui.esc(x.g) + '</span><span>' + App.ui.esc(x.d) + '</span></div></div>' + App.rappelJeu(p),
       pied: App.B('jeux.placer', 'Valider', { c: 'btn-primary', a: p.r, k: 'ok' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '')
     };
@@ -131,7 +153,7 @@ App.JEU = {
       id, son: juste ? 'resultat' : 'revele', corps: q + '<div class="mot"><small>La réponse de ' + e(nom) + '</small><strong>' + e(x.o[x.vrai] || '') + '</strong></div><p class="centre">' + (juste ? 'Bien deviné !' : (x.sujet === moi ? e(App.vraiNom(p.ordre.find((i) => i !== moi))) + ' avait dit : ' : 'Raté, tu avais dit : ') + e(x.o[x.dit] || '')) + '</p><p class="doux centre petit">' + x.total + ' sur ' + x.n + ' pour l\'instant</p>', pied: App.suivantJeu(p, 'Voir le score')
     };
     const sur = '<p class="doux centre">' + (x.sujet === moi ? 'Réponds pour de vrai' : 'Que va répondre ' + e(nom) + ' ?') + '</p>';
-    if (App.repondu(p)) return { id: id + 'a', corps: q + App.attente(App.resteA(p)) };
+    if (App.repondu(p)) return { id: id + 'a', corps: q + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)) };
     App.nbChoix = 1; const l = x.o.map((_, i) => String(i)), s = App.selection(id, l);
     return { id, son: 'cartes', corps: '<div class="titre">' + sur + q + '</div>' + App.rappelJeu(p) + App.listeChoix(l, s, (i) => x.o[+i]), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) };
   },
@@ -143,7 +165,7 @@ App.JEU = {
       id, son: x.trouve ? 'resultat' : 'fin', corps: '<div class="titre"><p class="doux">' + (x.trouve ? 'Même mot !' : 'Plus d\'essais') + '</p><h1' + (x.trouve ? ' class="grand-score"' : '') + '>' + (x.trouve ? e(d[0]) : 'Vous y étiez presque') + '</h1><p>' + (x.trouve ? (x.mots.length === 1 ? 'Du premier coup. Là, c\'est de la magie.' : 'En ' + x.mots.length + ' essais.') : '') + '</p></div>' + (x.trouve ? '' : paire)
         + (avant.length ? '<ol class="chemin">' + avant.map((l) => '<li>' + e(l.join(' + ')) + '</li>').join('') + '</ol>' : ''), pied: App.piedFin(p)
     };
-    if (App.repondu(p)) return { id: id + 'a', corps: '<div class="titre"><h1>Mot envoyé</h1></div>' + App.attente(App.resteA(p)) };
+    if (App.repondu(p)) return { id: id + 'a', corps: '<div class="titre"><h1>Mot envoyé</h1></div>' + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)) };
     return {
       id, son: d ? 'revele' : 'cartes', c: 'en-haut', corps: (d ? paire + '<div><label for="motJeu">Le mot qui relie ces deux-là</label>' : '<h1 class="centre">Écris un mot</h1><div><label for="motJeu">N\'importe lequel, sans le dire</label>')
         + '<input type="text" id="motJeu" data-k="m' + p.r + '" maxlength="24" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Ton mot"></div>' + App.B('jeux.ecrire', 'Envoyer', { c: 'btn-primary', a: p.r, k: 'ok' }) + suite + App.rappelJeu(p) // en haut : visible au-dessus du clavier
@@ -158,5 +180,5 @@ App.fenetres.regles = function (k) {
   if (ici === 'imposteur') return App.reglesImposteur();
   if (App.FICHES[ici]) return App.reglesJeu(ici);
   return App.tete('Les jeux') + '<p class="doux petit">On rejoint une fois, puis on enchaîne les jeux. Les points de tous les jeux s\'ajoutent dans les scores de la soirée, sauf ceux où l\'on joue à deux ensemble.</p>'
-    + '<div class="groupe jeux">' + App.table.liste().map((j) => App.B('jeux.regles', '', { c: 'ligne', a: j, html: '<span><b>' + App.nomJeu(j) + '</b><small>' + App.FICHES[j].court + ' ' + (App.JEUX[j].max === 2 ? 'À deux.' : 'De ' + App.JEUX[j].min + ' à ' + App.JEUX[j].max + ' joueurs.') + '</small></span>' + App.icon('chevron-right') })).join('') + '</div>';
+    + '<div class="groupe jeux">' + App.table.liste().map((j) => App.B('jeux.regles', '', { c: 'ligne', a: j, html: App.badge(j) + '<span><b>' + App.nomJeu(j) + '</b><small>' + App.FICHES[j].court + ' ' + (App.JEUX[j].max === 2 ? 'À deux.' : 'De ' + App.JEUX[j].min + ' à ' + App.JEUX[j].max + ' joueurs.') + '</small></span>' + App.icon('chevron-right') })).join('') + '</div>';
 };

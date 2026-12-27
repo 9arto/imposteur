@@ -42,33 +42,48 @@ App.classement = function (p) {
 /* Titres de fin : pour rire (attribués par le moteur). Courts, et les mêmes pour elle ou lui. */
 App.TITRES = { insoupconnable: 'Insoupçonnable', limier: 'Fin limier', rattrapage: 'As du rattrapage', coupable: 'Tête de coupable', ouvert: 'Livre ouvert', flair: 'Flair en panne', discret: 'Profil bas', moral: 'Moral d\'acier' };
 App.scoresHTML = (p) => '<ol class="score">' + App.classement(p).l.map((x) => '<li data-k="' + App.ui.esc(x.j.id) + '"' + (x.rang === 1 && x.j.pts > 0 ? ' class="premier"' : '') + '><i>' + x.rang + '</i><span>' + App.ui.esc(x.j.nom) + (x.j.la ? '' : ' (parti)') + '</span>' + (p.titres[x.j.id] ? '<em>' + App.TITRES[p.titres[x.j.id]] + '</em>' : '') + '<b>' + App.points(x.j.pts) + '</b></li>').join('') + '</ol>';
-/* Scores de la soirée : toutes les parties terminées, personnes parties comprises. */
-App.fenetres.soiree = function () {
-  const P = App.partie, p = P.etat === 'joue' && P.pub; if (!p || !p.soiree) return '';
-  const e = App.ui.esc, l = p.soiree.j.slice().sort((a, b) => b.pts - a.pts || b.v - a.v);
-  return App.tete('Scores de la soirée') + '<p class="doux petit">' + App.s(p.soiree.n, 'partie') + (p.soiree.n > 1 ? ' terminées.' : ' terminée.') + (p.phase === 'salon' || p.phase === 'fin' ? '' : ' Celle en cours s\'ajoutera à la fin.') + '</p>'
-    + '<ol class="score">' + l.map((x) => { const rang = 1 + l.filter((y) => y.pts > x.pts).length; return '<li data-k="' + e(x.id) + '"' + (rang === 1 && x.pts > 0 ? ' class="premier"' : '') + '><i>' + rang + '</i><span>' + e(x.nom) + '</span>' + (x.v ? '<em>' + App.s(x.v, 'victoire') + '</em>' : '') + '<b>' + App.points(x.pts) + '</b></li>'; }).join('') + '</ol>'
-    + (App.db.data.historique.length ? App.B('ui.ouvrir', 'Palmarès et historique', { a: 'palmares', i: 'book-open' }) : '')
-    + (P.hote ? App.B('ui.ouvrir', 'Remettre à zéro', { a: 'soireeZero' }) : '');
-};
-App.fenetres.soireeZero = () => (App.partie.hote && App.partie.pub && App.partie.pub.soiree ? App.tete('Remettre à zéro ?', 'soiree') + '<p class="doux">Les scores de la soirée seront effacés pour tout le monde. La partie en cours et le palmarès ne sont pas touchés.</p>' + App.B('resultat.soireeZero', 'Effacer les scores', { c: 'btn-primary' }) + App.B('ui.close', 'Annuler') : '');
-App.actions['resultat.soireeZero'] = () => { App.fermer(); App.db.data.soiree = null; App.db.save(); App.partie.commander((m, S) => m.oublierSoiree(S)); };
-/* Palmarès : tout ce que CE téléphone a vu se jouer, d'une soirée à l'autre. */
+/* Classement : « Ce soir » (partagé par toute la table) ou « Depuis toujours » (ce que CE téléphone a vu se jouer), tous jeux ou jeu par jeu. */
 App.HISTORIQUE_MONTRE = 30;
-App.fenetres.palmares = function () {
-  const e = App.ui.esc, h = App.db.data.historique;
-  if (!h.length) return App.tete('Palmarès') + '<p class="doux">Aucune partie terminée pour le moment.</p>';
-  const l = App.db.palmares(), jour = (le) => new Date(le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
-  let avant = '';
-  return App.tete('Palmarès') + '<p class="doux petit">' + App.s(h.length, 'partie') + ' sur ce téléphone, classement par victoires. Même prénom = même personne.</p>'
-    + '<ol class="score">' + l.map((x, i) => { const rang = 1 + l.filter((y) => y.v > x.v || (y.v === x.v && y.pts > x.pts)).length; return '<li data-k="p' + i + '"' + (rang === 1 && x.v > 0 ? ' class="premier"' : '') + '><i>' + rang + '</i><span>' + e(x.nom) + '</span><em>' + App.s(x.v, 'victoire') + ' sur ' + x.n + '</em><b>' + App.points(x.pts) + '</b></li>'; }).join('') + '</ol>'
-    + '<div class="reglage"><h3>Dernières parties</h3><dl class="parties">' + h.slice(-App.HISTORIQUE_MONTRE).reverse().map((p) => {
-      const d = jour(p.le), titre = d === avant ? '' : '<p class="doux petit">' + d + '</p>'; avant = d;
-      return titre + '<div><dt>' + (App.nomJeu(p.g) || 'Partie') + '</dt><dd>' + p.j.slice().sort((a, b) => b[1] - a[1]).map((y) => e(y[0]) + ' ' + y[1]).join(' · ') + '</dd></div>';
-    }).join('') + '</dl></div>'
-    + App.B('ui.ouvrir', 'Effacer le palmarès', { c: 'btn-discret', a: 'palmaresZero' });
+App.vueClassement = { qui: '', jeu: '' };
+App.soireeDeLaTable = () => { const P = App.partie, p = P && P.etat === 'joue' && P.pub; return (p && p.soiree) || null; };
+App.aUnClassement = () => !!(App.soireeDeLaTable() || App.db.data.historique.length);
+App.ligneScore = (k, rang, premier, nom, detail, pts) => '<li data-k="' + App.ui.esc(k) + '"' + (premier ? ' class="premier"' : '') + '><i>' + rang + '</i><span>' + App.ui.esc(nom) + '</span>' + (detail ? '<em>' + detail + '</em>' : '') + '<b>' + App.points(pts) + '</b></li>';
+App.fenetres.classement = function () {
+  const V = App.vueClassement, s = App.soireeDeLaTable(), h = App.db.data.historique, soir = V.qui === 'soir' ? !!s : V.qui !== 'toujours' && !!s;
+  const parties = soir ? s.h || [] : h, jeux = Object.keys(App.FICHES).filter((k) => parties.some((p) => p.g === k)), jeu = jeux.indexOf(V.jeu) >= 0 ? V.jeu : '';
+  const vues = jeu ? parties.filter((p) => p.g === jeu) : parties;
+  let note, liste;
+  if (soir && !jeu) {
+    const l = s.j.slice().sort((a, b) => b.pts - a.pts || b.v - a.v), P = App.partie;
+    note = App.s(s.n, 'partie') + (s.n > 1 ? ' terminées.' : ' terminée.') + (P.pub.phase === 'salon' || P.pub.phase === 'fin' ? '' : ' Celle en cours s\'ajoutera à la fin.');
+    liste = l.map((x) => { const rang = 1 + l.filter((y) => y.pts > x.pts).length; return App.ligneScore(x.id, rang, rang === 1 && x.pts > 0, x.nom, x.v ? App.s(x.v, 'victoire') : '', x.pts); });
+  } else {
+    const l = App.db.palmares(vues), avant = soir ? (a, b) => a.pts > b.pts : (a, b) => a.v > b.v || (a.v === b.v && a.pts > b.pts);
+    if (soir) l.sort((a, b) => b.pts - a.pts || b.v - a.v);
+    note = soir ? App.s(vues.length, 'partie') + ' ce soir' + (s.n > parties.length ? ', parmi les ' + parties.length + ' dernières.' : '.') : App.s(vues.length, 'partie') + ' notées sur ce téléphone, par victoires. Même prénom = même personne.';
+    if (!soir && vues.length < 2) note = note.replace('parties notées', 'partie notée');
+    liste = l.map((x, i) => { const rang = 1 + l.filter((y) => avant(y, x)).length; return App.ligneScore('p' + i, rang, rang === 1 && (soir ? x.pts > 0 : x.v > 0), x.nom, App.s(x.v, 'victoire') + ' sur ' + x.n, x.pts); });
+  }
+  const jour = (le) => new Date(le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+  let dernier = '';
+  return App.tete('Classement')
+    + (s ? App.segments('classement.qui', [['soir', 'Ce soir'], ['toujours', 'Depuis toujours']], soir ? 'soir' : 'toujours') : '')
+    + (jeux.length > 1 ? '<div class="puces">' + [''].concat(jeux).map((k) => App.B('classement.jeu', '', { c: 'puce', a: k, p: k === jeu, html: (k ? App.badge(k, 'mini') : '') + '<span>' + (k ? App.nomJeu(k) : 'Tous') + '</span>' })).join('') + '</div>' : '')
+    + (liste.length ? '<p class="doux petit">' + note + '</p><ol class="score">' + liste.join('') + '</ol>'
+      : '<p class="doux">Aucune partie classée pour le moment. Les jeux où l\'on gagne ou perd ensemble, à deux, n\'y entrent pas.</p>')
+    + (!soir && vues.length ? '<div class="reglage"><h3>Dernières parties</h3><dl class="parties">' + vues.slice(-App.HISTORIQUE_MONTRE).reverse().map((p) => {
+      const d = jour(p.le), titre = d === dernier ? '' : '<p class="doux petit">' + d + '</p>'; dernier = d;
+      return titre + '<div><dt>' + (App.nomJeu(p.g) || 'Partie') + '</dt><dd>' + p.j.slice().sort((a, b) => b[1] - a[1]).map((y) => App.ui.esc(y[0]) + ' ' + y[1]).join(' · ') + '</dd></div>';
+    }).join('') + '</dl></div>' : '')
+    + (soir && App.partie.hote ? App.B('ui.ouvrir', 'Remettre la soirée à zéro', { a: 'soireeZero' }) : '')
+    + (!soir && h.length ? App.B('ui.ouvrir', 'Effacer le palmarès', { c: 'btn-discret', a: 'palmaresZero' }) : '');
 };
-App.fenetres.palmaresZero = () => App.tete('Effacer le palmarès ?', 'palmares') + '<p class="doux">Toutes les parties notées sur ce téléphone seront perdues. C\'est définitif.</p>' + App.B('resultat.palmaresZero', 'Effacer', { c: 'btn-primary' }) + App.B('ui.ouvrir', 'Annuler', { a: 'palmares' });
+App.actions['classement.voir'] = (qui) => { App.vueClassement = { qui, jeu: '' }; App.ouvrir('classement'); };
+App.actions['classement.qui'] = (qui) => { App.vueClassement.qui = qui; App.ouvrir('classement'); };
+App.actions['classement.jeu'] = (jeu) => { App.vueClassement.jeu = jeu || ''; App.ouvrir('classement'); };
+App.fenetres.soireeZero = () => (App.partie.hote && App.partie.pub && App.partie.pub.soiree ? App.tete('Remettre à zéro ?', 'classement') + '<p class="doux">Les scores de la soirée seront effacés pour tout le monde. La partie en cours et le palmarès ne sont pas touchés.</p>' + App.B('resultat.soireeZero', 'Effacer les scores', { c: 'btn-primary' }) + App.B('classement.voir', 'Annuler', { a: 'soir' }) : '');
+App.actions['resultat.soireeZero'] = () => { App.fermer(); App.db.data.soiree = null; App.db.save(); App.partie.commander((m, S) => m.oublierSoiree(S)); };
+App.fenetres.palmaresZero = () => App.tete('Effacer le palmarès ?', 'classement') + '<p class="doux">Toutes les parties notées sur ce téléphone seront perdues. C\'est définitif.</p>' + App.B('resultat.palmaresZero', 'Effacer', { c: 'btn-primary' }) + App.B('classement.voir', 'Annuler', { a: 'toujours' });
 /* effaceLe : les parties d'avant ne reviennent pas, même si la soirée en cours les connaît encore. */
 App.actions['resultat.palmaresZero'] = () => { App.fermer(); App.db.data.effaceLe = Date.now(); App.db.data.historique = []; App.db.save(); App.render(); };
 
@@ -77,8 +92,8 @@ App.ecrans.fin = function (p) {
   return {
     id: 'fin', son: 'fin', c: p.joueurs.length > 9 && p.soiree && p.soiree.n > 1 ? 'serre' : '', haut: '<span>' + (App.nomJeu(p.jeu) || 'Fin de la partie') + '</span><div class="confettis" aria-hidden="true">' + '<i></i>'.repeat(18) + '</div>' + App.boutonMenu(),
     corps: (p.joueurs.length > 9 ? '' : '<div class="trophee" aria-hidden="true">' + App.icon('trophy') + '<i></i><i></i><i></i><i></i><i></i><i></i></div>')
-      + '<h1 class="centre">' + (!t.length ? 'Aucun point marqué' : t.length > 3 ? 'Égalité en tête' : t.length > 1 ? 'Égalité : ' + e(App.liste(t.map((j) => j.nom))) : 'Victoire de ' + e(t[0].nom)) + '</h1>' + App.scoresHTML(p),
-    pied: (p.soiree && p.soiree.n > 1 ? App.B('ui.ouvrir', 'Scores de la soirée', { a: 'soiree', i: 'trophy', k: 'soi' }) : '') + App.piedFin(p)
+      + '<h1 class="centre">' + (!t.length ? 'Aucun point marqué' : t.length > 3 ? 'Égalité en tête' : t.length > 1 ? 'Égalité : ' + e(App.liste(t.map((j) => j.nom))) : e(App.avecNom('Victoire de {n}', t[0].nom))) + '</h1>' + App.scoresHTML(p),
+    pied: (p.soiree && p.soiree.n > 1 ? App.B('classement.voir', 'Scores de la soirée', { a: 'soir', i: 'trophy', k: 'soi' }) : '') + App.piedFin(p)
   };
 };
 App.actions['resultat.suite'] = () => App.partie.commander((m, S) => m.manche(S));

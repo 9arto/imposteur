@@ -50,6 +50,7 @@ App.ecranCourant = function () {
 
 App.render = function () {
   App.aide.suivre();
+  App.roue.suivre();
   const e = App.ecranCourant();
   if (App.tenu && App._ecran !== e.id) return; // carte maintenue : l'écran change dès que le doigt la relâche
   const main = document.getElementById('main');
@@ -103,5 +104,7 @@ App.attendus = function (ids) {
   const n = ids.map((id) => App.vraiNom(id) + (App.partie.absent(id) ? ' (absent)' : ''));
   return n.length > 3 ? 'En attente de ' + n.slice(0, 2).join(', ') + ' et ' + (n.length - 2) + ' autres' : 'En attente de ' + App.liste(n);
 };
+/* Qui a déjà répondu, qui manque : sur les écrans d'attente (le texte « En attente de … » reste en dessous). */
+App.quiARepondu = (tous, reste) => (tous && tous.length > 2 ? '<ul class="pastilles attente" data-k="qui" aria-hidden="true">' + App.la(tous).map((id) => { const fait = reste.indexOf(id) < 0; return '<li data-k="' + App.ui.esc(id) + '"' + (fait ? ' class="fait"' : '') + '>' + (fait ? App.icon('check') : '') + App.ui.esc(App.nomDe(id)) + '</li>'; }).join('') + '</ul>' : '');
 App.la = (ids) => ids.filter((id) => { const j = App.partie.joueur(id); return j && j.la; });
 App.s = (n, un, plusieurs) => n + ' ' + (n > 1 ? plusieurs || un + 's' : un);

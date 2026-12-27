@@ -34,11 +34,11 @@ App.fenetres.menu = function () {
   const P = App.partie, p = P.pub; if (P.etat !== 'joue' || !p) return '';
   const l = (nom, texte, icone, c) => App.B('ui.ouvrir', '', { c: 'ligne' + (c || ''), a: nom, html: App.icon(icone) + '<span>' + texte + '</span>' });
   return App.tete('Partie ' + P.code) + '<div class="groupe">'
-    + (p.phase === 'salon' || p.phase === 'choix' || (p.phase === 'jeu' && (App.JEUX[p.jeu].aDeux || p.x.coop)) ? (p.soiree ? l('soiree', 'Scores de la soirée', 'trophy') : '') : l('scores', 'Scores', 'trophy')) + (p.phase === 'salon' && !p.jeu ? '' : l('qr', 'Faire entrer quelqu\'un', 'users')) + (App.db.data.historique.length ? l('palmares', 'Palmarès', 'trophy') : '') + l('regles', 'Règles', 'book-open') + l('appli', 'Réglages', 'sliders-horizontal')
+    + (p.phase === 'salon' || p.phase === 'choix' || (p.phase === 'jeu' && (App.JEUX[p.jeu].aDeux || p.x.coop)) ? '' : l('scores', 'Scores', 'trophy')) + (p.phase === 'salon' && !p.jeu ? '' : l('qr', 'Faire entrer quelqu\'un', 'users')) + (App.aUnClassement() ? App.B('classement.voir', '', { c: 'ligne', a: '', html: App.icon('trophy') + '<span>Classement</span>' }) : '') + l('regles', 'Règles', 'book-open') + l('appli', 'Réglages', 'sliders-horizontal')
     + (P.hote && p.joueurs.some((j) => j.la && j.id !== P.moi()) ? l('retirer', 'Retirer un joueur', 'x') : '')
     + (P.hote && p.phase !== 'salon' && p.phase !== 'fin' && !(p.phase === 'jeu' && p.x.e === 'fin') ? l('terminer', 'Terminer maintenant', 'flag') : '') + l('quitter', 'Quitter la partie', 'log-out', ' danger') + '</div>';
 };
-App.fenetres.scores = () => (App.partie.pub ? App.tete('Scores') + App.scoresHTML(App.partie.pub) + (App.partie.pub.soiree ? App.B('ui.ouvrir', 'Scores de la soirée', { a: 'soiree', i: 'trophy' }) : '') : '');
+App.fenetres.scores = () => (App.partie.pub ? App.tete('Scores') + App.scoresHTML(App.partie.pub) + (App.partie.pub.soiree ? App.B('classement.voir', 'Scores de la soirée', { a: 'soir', i: 'trophy' }) : '') : '');
 App.fenetres.quitter = function () {
   const P = App.partie; if (P.etat !== 'joue') return '';
   const seul = P.hote && P.pub && P.pub.joueurs.filter((j) => j.la).length < 2;
@@ -73,8 +73,25 @@ App.reglesImposteur = function () {
 
 App.fenetres.appli = () => App.tete('Réglages')
   + '<div class="reglage"><h3>Apparence</h3>' + App.segments('menu.theme', ['auto', 'light', 'dark'].map((k) => [k, App.theme.LABELS[k]]), App.theme.get()) + '</div>'
-  + '<div class="reglage"><h3>Sons</h3>' + App.segments('menu.sons', [['oui', 'Oui'], ['non', 'Non']], App.db.data.sons ? 'oui' : 'non') + '<p>Ceux de toute la table sortent du téléphone de l\'organisateur.</p></div>'
+  + '<div class="reglage"><h3>Sons</h3>' + App.segments('menu.sons', [['oui', 'Oui'], ['non', 'Non']], App.db.data.sons ? 'oui' : 'non') + '<p>Ceux de toute la table sortent du téléphone de l\'organisateur : monte son volume et enlève le mode silencieux.</p></div>'
   + (App.partie.etat === 'joue' ? '' : '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>')
+  + (App.partie.etat === 'joue' ? '' : '<div class="reglage"><h3>Mots et palmarès</h3><div class="deux">' + App.B('donnees.sauver', 'Sauvegarder', { i: 'download' }) + App.B('donnees.choisir', 'Restaurer', {}) + '</div><p>Un fichier à garder, au cas où le téléphone les efface. Restaurer ajoute, sans rien retirer.</p><input type="file" id="fichier" data-k="fichier" accept=".json,application/json" hidden></div>')
   + '<p class="doux petit centre">Version ' + App.VERSION + '</p>';
 App.actions['menu.sons'] = (v) => { App.db.data.sons = v === 'oui'; App.db.save(); App.son.reveiller(); App.son.jouer('atoi'); App.render(); };
 App.actions['menu.theme'] = (m) => { App.theme.set(m); App.render(); };
+
+App.actions['donnees.sauver'] = async () => {
+  const nom = 'ramdam-' + App.ui.today() + '.json', f = new File([App.db.sauvegarde()], nom, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = nom; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+App.actions['donnees.choisir'] = () => { const c = document.getElementById('fichier'); if (c) c.click(); };
+App.restaurerFichier = async (f) => {
+  if (!f) return;
+  const res = f.size < 3000000 ? App.db.restaurer(await f.text()) : null;
+  if (!res) return App.ui.toast('Ce fichier n\'est pas une sauvegarde de Ramdam. Rien n\'a changé.');
+  App.render();
+  App.ui.toast(res.laisses ? res.laisses + ' mots laissés de côté : 60 au plus' : !res.parties && !res.mots ? 'Tout y était déjà' : 'Ajouté : ' + App.s(res.parties, 'partie') + ' et ' + App.s(res.mots, 'mot'));
+};
+if (typeof document !== 'undefined') document.addEventListener('change', (e) => { if (e.target.id === 'fichier') { App.restaurerFichier(e.target.files[0]); e.target.value = ''; } });

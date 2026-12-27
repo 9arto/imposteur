@@ -170,6 +170,8 @@ App.partie = {
     q.joueurs = p.joueurs.slice(0, 40).filter((j) => j && this.bonId(j.id)).map((j) => ({ id: j.id, nom: this.bonNom(j.nom) || 'Joueur', pts: n(j.pts), la: j.la !== false }));
     q.soiree = this.lireSoiree(p.soiree);
     q.jeu = connu ? p.jeu : ['salon', 'choix'].indexOf(p.phase) < 0 ? 'imposteur' : ''; q.choisit = App.table.MODES.indexOf(p.choisit) >= 0 ? p.choisit : 'vote'; q.doit = ids(p.doit);
+    const ro = p.roue, jeux = ro && Array.isArray(ro.l) ? ro.l.filter((k) => Object.prototype.hasOwnProperty.call(App.JEUX, String(k))).slice(0, 12) : [];
+    q.roue = ro && n(ro.n) > 0 && jeux.indexOf(ro.k) >= 0 ? { n: n(ro.n), l: jeux, k: ro.k } : null;
     q.x = p.phase === 'choix' || p.phase === 'jeu' ? App.table.lireX(p, (id) => this.bonId(id)) : null;
     return q;
   },

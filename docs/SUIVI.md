@@ -1,5 +1,12 @@
 # Suivi
 
+## 27/12/2026 — v0.12.0 publiée (« publie une fois terminé »)
+- Fait : classement au salon (ce soir ou depuis toujours, tous jeux ou par jeu) ; roue du « au hasard » ; mini tuto à la première partie de chaque jeu ; couleur et icône par jeu ; qui a répondu sur les écrans d'attente ; cible d'onde lisible et curseurs aux initiales ; réglages d'Imposteur repliés (« Plus d'options ») ; sauvegarder et restaurer mots de la famille et palmarès ; élisions ; palmarès vide expliqué.
+- Testé : 9 suites et `node --check` ; pannes 12/12 WebKit et Chromium ; Imposteur filmé à 12 (petit clair) et 5 (grand sombre), soirées à 5, à 2 et dessin : 0 alerte ; données d'un téléphone 0.11.0 gardées ; restauration dans les deux moteurs. Copie d'avant : `sauvegardes/app-2026-12-27-v0.11.0/`.
+- Non testé : vrais téléphones (roue, partage et choix du fichier sur iPhone, sons), vraie base, comparaison avant/après en images.
+- À faire : restreindre la clé Firebase au site et effacer la partie d'essai UMW3B (accord de Jérémy avant).
+- En attente : mise à jour « contenu » (Le Débat, thèmes, mémoire des questions) d'une autre session, à reporter par-dessus.
+
 ## 27/12/2026 — vérification avant publication de la 0.11.0 (les deux ensembles)
 - 8 suites et `node --check` OK ; pannes 12/12 Chromium et WebKit ; Imposteur filmé à 12 (petit clair) et à 5 (grand sombre, WebKit), seules alertes « défile » sur les réglages ; soirée filmée petit sombre : 0 alerte.
 - Non testé : vrais téléphones, vraie base.
