@@ -74,7 +74,7 @@ for (let s = 1; s < 120; s++) {
   graine(s); const S = partie(6, { modes: choisis.slice().reverse(), manches: 7, tours: 1 }), suite = []; ok(M.vue(S).mode === choisis[0], 'premier mode annoncé au salon'); ok(JSON.stringify(M.vue(S).reg) === JSON.stringify({ modes: choisis, forme: S.reglages.forme, defis: true, th: 0, pour: 'famille', appui: false, complice: false }), 'réglages montrés à tous');
   for (let k = 0; k < 7; k++) {
     ok(M.manche(S), 'manche ' + k); suite.push(S.mode); const c = M.carte(S, S.imp[0]); ok(M.vue(S).mode === S.mode && choisis.indexOf(S.mode) >= 0, 'mode de la manche annoncé');
-    ok(S.mode === 'sait' ? c.imp && !c.mot : !c.imp && c.mot === S.autre, 'carte conforme au mode ' + S.mode); ok((S.themeAutre !== S.theme) === (S.mode === 'hasard'), 'mot conforme au mode ' + S.mode);
+    ok(S.mode === 'sait' ? c.imp && !c.mot : !c.imp && c.mot === S.autre, 'carte conforme au mode ' + S.mode); ok((S.themeAutre !== S.theme) === (S.mode === 'hasard'), 'mot conforme au mode ' + S.mode); ok((c.theme === '') === (S.mode === 'proche'), 'thème caché seulement en mot proche');
     if (k === 2) { const m = S.mode; M.annuler(S, 'nombre'); M.manche(S); ok(S.mode === m, 'manche rejouée : même mode'); }
     while (S.phase !== 'resultat') force(S); ok((M.vue(S).autre === undefined) === (S.mode === 'sait'), 'mot de l\'imposteur montré à la fin seulement s\'il en avait un');
   }

@@ -185,12 +185,12 @@ App.moteur = {
     const pieges = this.mode(S) === 'proche' ? [] : [voisin], leurres = this.melanger([].concat(...t.paires).filter((m) => m !== S.mot && m !== voisin && m !== S.autre)), vu = (m) => S.joues.indexOf(m) >= 0;
     S.choix = this.melanger([S.mot].concat(pieges, leurres.filter((m) => !vu(m)), leurres.filter(vu)).slice(0, this.CHOIX));
   },
-  /* Carte d'un joueur. En modes « mot proche » et « mot au hasard » (thème de SON mot), rien ne dit à l'imposteur qui il est. */
+  /* Carte d'un joueur. En modes « mot proche » (le mot seul, sans thème) et « mot au hasard » (thème de SON mot), rien ne dit à l'imposteur qui il est. */
   carte(S, id) {
     if (S.ordre.indexOf(id) < 0) return null;
     const imp = S.imp.indexOf(id) >= 0;
     if (imp && this.mode(S) === 'sait') return { r: S.r, imp: true, theme: S.theme };
-    const c = { r: S.r, mot: imp ? S.autre : S.mot, theme: imp ? S.themeAutre || S.theme : S.theme };
+    const c = { r: S.r, mot: imp ? S.autre : S.mot, theme: this.mode(S) === 'proche' ? '' : imp ? S.themeAutre || S.theme : S.theme };
     if (S.complice && S.complice === id) c.avec = S.imp.slice(); // lui seul sait qui aider
     return c;
   },

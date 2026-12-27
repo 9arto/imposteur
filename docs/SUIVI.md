@@ -1,5 +1,10 @@
 # Suivi
 
+## 27/12/2026 — 0.13.1 publiée (« publie ») : paires d'Imposteur refaites
+- Fait : toutes les paires de `app/js/jeu/mots.js` avec plus d'écart ; en « mot proche », plus de thème sur les cartes. Copie d'avant : `sauvegardes/mots_2026-12-27.js`.
+- Testé : suites et `node --check` ; 2 parties filmées en « mot proche » (12 petit clair, 5 grand sombre) : 0 alerte ; pannes 12/12 WebKit et Chromium. Essais de malveillance non refaits (rien n'y touche).
+- Non testé : en soirée (l'écart est-il bon ?), vrais téléphones, vraie base.
+
 ## 27/12/2026 — 0.13.0 publiée (« publie une fois terminée ») : Le Débat et plus de contenu
 - Fait : jeu Le Débat ; 6 thèmes de questions ; questions maison ; questions déjà posées retenues d'une soirée à l'autre ; beaucoup plus de questions, dessins et mots.
 - Testé : 9 suites et `node --check` ; pannes WebKit 12/12, Chromium 11/12 puis A seul réussi deux fois (charge) ; Imposteur filmé à 12 (petit clair) et à 5 (grand sombre), soirées à 5 (clair et sombre), à 2 et dessin : 0 alerte ; ancien profil relu après mise à jour. Copie d'avant : `sauvegardes/app-2026-12-27-v0.12.0/`.

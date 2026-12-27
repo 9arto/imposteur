@@ -35,3 +35,5 @@
 - 27/12/2026 : nom Ramdam partout avant la soirée : dépôt `9arto/ramdam`, site `https://9arto.github.io/ramdam/`, dossier `~/Documents/CLAUDE/Ramdam` (l'ancienne adresse ne répond plus). Clés `imposteur_…` et noms de cache conservés : les renommer risquerait les données, sans rien changer de visible.
 - 27/12/2026 : les réglages d'un jeu s'affichent après son choix, pas au salon (demande de Jérémy, d'autres variantes viendront). Un jeu avec réglages = `reglable` dans `jeux.js` + ses blocs dans `App.REGLAGES` ; les autres partent tout de suite.
 - 27/12/2026 : réglages d'Imposteur : seuls Façon de jouer, Les mots et Manches sont visibles, le reste sous « Plus d'options » avec un résumé (l'écran faisait deux hauteurs d'iPhone).
+- **27/12/2026 — Paires plus éloignées** (Jérémy : en « mot proche » on devinait trop facilement) : même famille, jamais des quasi-synonymes (Raclette / Barbecue, pas Raclette / Fondue). Un seul niveau, pas de réglage.
+- **27/12/2026 — Pas de thème sur la carte en « mot proche »** (demande de Jérémy) : le mot seul, pour tout le monde.

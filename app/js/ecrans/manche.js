@@ -12,7 +12,7 @@ App.attente = (ids) => '<p class="doux centre petit" data-k="att" role="status">
 
 App.carteHTML = function (mini) {
   const c = App.partie.carte, e = App.ui.esc, t = App.tenu && c, avec = c && c.avec && c.avec.length ? App.liste(c.avec.map(App.vraiNom)) : '', complice = avec ? e(App.avecNom('complice de {n}', avec)) : '';
-  const face = !t ? '' : (c.imp ? '<strong>Tu es l\'imposteur</strong><small>Thème : ' + e(c.theme) + '</small>' : '<small>' + (mini && avec ? complice.charAt(0).toUpperCase() + complice.slice(1) : 'Ton mot secret') + '</small><strong>' + e(c.mot) + '</strong>' + (mini ? '' : '<small>Thème : ' + e(c.theme) + '</small>' + (avec ? '<small class="complice">Tu es ' + complice + '. Aide en cachette.</small>' : '')));
+  const face = !t ? '' : (c.imp ? '<strong>Tu es l\'imposteur</strong><small>Thème : ' + e(c.theme) + '</small>' : '<small>' + (mini && avec ? complice.charAt(0).toUpperCase() + complice.slice(1) : 'Ton mot secret') + '</small><strong>' + e(c.mot) + '</strong>' + (mini || !c.theme ? '' : '<small>Thème : ' + e(c.theme) + '</small>' + (avec ? '<small class="complice">Tu es ' + complice + '. Aide en cachette.</small>' : '')));
   return '<button type="button" class="carte' + (mini ? ' mini' : '') + (t ? ' tenue' : '') + '" data-carte data-k="carte" aria-label="' + (t ? 'Ta carte. Relâche pour la cacher.' : 'Ta carte. Maintiens pour la voir.') + '"' + (c ? '' : ' disabled') + '>'
     + '<span class="dos">' + App.icon('eye') + '<small>' + (c ? (mini ? 'Maintiens pour revoir ta carte' : 'Maintiens pour voir') : 'Ta carte arrive…') + '</small></span><span class="face" aria-live="polite">' + face + (t && !mini ? '<small>Relâche pour cacher</small>' : '') + '</span></button>';
 };
