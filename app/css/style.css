@@ -263,6 +263,7 @@ input[type=range]::-moz-range-thumb { width: 36px; height: 36px; border-radius: 
 .feuille.vide { display: flex; align-items: center; justify-content: center; padding: 20px; color: #56635C; text-align: center; }
 canvas.feuille { width: min(100%, calc(100dvh - 380px)); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
 .corps.dessiner { gap: 10px; }
+@media (max-height: 700px) { canvas.feuille { width: min(100%, calc(100dvh - 390px)); } } /* place pour « X a déjà répondu » */
 .consigne { display: flex; align-items: center; justify-content: space-between; gap: 14px; } .consigne h1 { font-size: 21px; line-height: 1.2; text-align: left; min-width: 0; overflow-wrap: anywhere; }
 #chrono { flex: none; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
 .outils { display: grid; gap: 6px; } .outils > div { display: flex; justify-content: center; gap: 4px; }
@@ -324,8 +325,12 @@ canvas.feuille { width: min(100%, calc(100dvh - 380px)); touch-action: none; -we
 .pastilles li { animation: arriver var(--d3) var(--ease) backwards; }
 /* Mimes et Petit bac */
 .j-mimes { --jeu: #A0522D; } .j-bac { --jeu: #2F6B3A; }
-.bac label { display: block; font-size: 15px; margin: 0 0 2px; } .bac.corps { gap: 8px; } .bac input[type=text] { min-height: 44px; } .bac .lettre { font-size: 26px; }
+.bac label { display: block; font-size: 15px; margin: 0 0 2px; } .bac.corps { gap: 8px; } .bac input[type=text] { min-height: 44px; } .bac .champs { display: flex; flex-direction: column; gap: 8px; } .bac .champs.deux { display: grid; grid-template-columns: 1fr 1fr; align-items: end; } .bac .champs.deux > div { min-width: 0; } .bac .champs.deux input { width: 100%; } .bac .lettre { font-size: 26px; }
 .bacmots { display: grid; gap: 6px; } .bacmots.nombreux { grid-template-columns: 1fr 1fr; }
 .bacmot { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; min-height: 48px; padding: 4px 12px; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); text-align: left; font: inherit; min-width: 0; }
 .bacmot small { grid-column: 1; font-size: 13px; color: var(--text-2); } .bacmot span { grid-column: 1; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; } .bacmot b { grid-column: 2; grid-row: 1 / span 2; }
 .bacmot.non span { text-decoration: line-through; color: var(--text-2); }
+
+/* Quelqu'un a déjà répondu */
+.dejaont { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--vert-txt); font-weight: 600; font-size: 0.95rem; }
+.dejaont svg { width: 18px; height: 18px; flex: none; }

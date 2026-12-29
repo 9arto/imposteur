@@ -25,7 +25,7 @@ const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x
     const code = await H.evaluate(() => App.partie.code); await I.goto(E.adresse + '#p=' + code); await I.fill('#nom', NOMS[1]); await clic(I, 'accueil.valider'); await phase(I, 'salon');
     for (let i = 2; i < N; i++) { const t = telephone(); T.push(t); await t.P.rejoindre(code, NOMS[i]); }
     await H.waitForFunction((k) => App.partie.pub.joueurs.length === k, N); for (const p of D) await voir(p, 'salon');
-    if (a('reveillon')) { await clic(H, 'ui.ouvrir', 'ambiance'); await voir(H, 'ambiances'); await clic(H, 'salon.ambiance', 'reveillon'); await dodo(300); await voir(H, 'salon-reveillon'); }
+    if (a('reveillon')) { await clic(H, 'ui.ouvrir', 'ambiance'); await voir(H, 'ambiances'); await clic(H, 'salon.sansAmbiance'); await clic(H, 'salon.ambiance', 'reveillon'); await clic(H, 'ui.close'); await dodo(300); await voir(H, 'salon-reveillon'); }
     await clic(H, 'ui.ouvrir', 'menu'); await voir(H, 'menu'); await clic(H, 'ui.close'); await clic(I, 'ui.ouvrir', 'regles'); await voir(I, 'jeux-regles'); await clic(I, 'ui.close');
     // Réponse d'un téléphone affiché, comme une personne : on touche ce que l'écran montre
     const repondre = async (p, photo) => {
@@ -40,6 +40,7 @@ const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x
     const robots = async () => { for (let i = 0; i < 12; i++) { T.forEach(robot); await dodo(60); } };
     const jouer = async (jeu) => {
       await phase(H, 'jeu', 'q'); if (await H.evaluate(() => App.partie.pub.jeu) !== jeu) alerte('mauvais jeu à la place de ' + jeu); let fini = false; for (const p of D) { await dodo(300); if (await p.evaluate(() => App.fenetre === 'tuto')) { await voir(p, jeu + '-tuto'); await clic(p, 'ui.close'); } }
+      if (jeu === 'meme') { await voir(H, 'meme-depart'); await clic(H, 'jeux.deuxmots'); for (const p of D) await p.waitForFunction(() => App.partie.pub.x.mots.length === 1); await dodo(300); await voir(H, 'meme-hasard'); await I.fill('#motJeu', 'Pont'); await clic(I, 'jeux.ecrire'); await H.waitForFunction(() => App.partie.pub.ont.length === 1); await dodo(300); await voir(H, 'meme-deja-repondu'); await H.fill('#motJeu', 'Pont'); await clic(H, 'jeux.ecrire'); }
       for (let t = 1; !fini && t < 15; t++) {
         if (await H.evaluate(() => App.partie.pub.x.e === 'd')) { if (t < 4) for (const p of D) await voir(p, 'debat-camps'); const r0 = await H.evaluate(() => App.partie.pub.r); await clic(H, 'manche.forcer'); for (const p of D) await phase(p, 'jeu', 'r', r0); }
         const r = await H.evaluate(() => App.partie.pub.r); const ordre = jeu === 'onde' && await H.evaluate(() => !App.partie.pub.doit.includes(App.partie.moi())) ? D : jeu === 'onde' ? [I, H] : D;
@@ -94,12 +95,12 @@ const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x
     const lancer1 = async (k) => { await H.evaluate((k) => App.partie.commander((m, S) => App.table.lancer(S, k)), k); for (const p of D) { await phase(p, 'jeu', 'q'); await dodo(400); if (await p.evaluate(() => App.fenetre === 'tuto')) { await voir(p, k + '-tuto'); await clic(p, 'ui.close'); } } };
     const pub = () => H.evaluate(() => App.partie.pub), attendre = (f, v) => H.waitForFunction(f, v), suivre = async () => { const r = await H.evaluate(() => JSON.stringify([App.partie.pub.r, App.partie.pub.phase, App.partie.pub.x && App.partie.pub.x.e])); await clic(H, 'manche.forcer'); await attendre((r) => JSON.stringify([App.partie.pub.r, App.partie.pub.phase, App.partie.pub.x && App.partie.pub.x.e]) !== r, r); await dodo(200); };
     const nouveaux = async () => {
-      await clic(H, 'salon.choisit', 'programme'); await dodo(300); await voir(H, 'salon-programme'); await clic(H, 'ui.ouvrir', 'ambiance'); await voir(H, 'ambiances'); await clic(H, 'ui.close');
+      await clic(H, 'salon.choisit', 'programme'); await dodo(300); await voir(H, 'salon-programme'); await clic(H, 'ui.ouvrir', 'ambiance'); await voir(H, 'ambiances'); await clic(H, 'salon.ambiance', 'ete'); await clic(H, 'salon.niveau', '3'); await dodo(300); await voir(H, 'ambiances-deux-difficile'); await clic(H, 'ui.close'); await dodo(300); await voir(H, 'salon-difficile');
       await lancer1('bac');
       for (let t = 1; t <= 3; t++) {
-        for (const p of D) { await phase(p, 'jeu', 'q'); if (t === 1) await voir(p, 'bac-ecrire'); const l = await p.evaluate(() => App.partie.pub.x.l); for (let i = 0; i < 4; i++) await p.fill('#bac' + i, l + (p.qui === 'hote' ? 'rrrrrrrrrrrrrrrrrrr' : 'ar ' + i)); await clic(p, 'jeux.bac'); if (t === 1) await voir(p, 'bac-envoye'); }
+        for (const p of D) { await phase(p, 'jeu', 'q'); if (t === 1) await voir(p, 'bac-ecrire'); const l = await p.evaluate(() => App.partie.pub.x.l), n = await p.evaluate(() => App.partie.pub.x.cats.length); for (let i = 0; i < n; i++) await p.fill('#bac' + i, l + (p.qui === 'hote' ? 'rrrrrrrrrrrrrrrrrrr' : 'ar ' + i)); await clic(p, 'jeux.bac'); if (t === 1) await voir(p, 'bac-envoye'); }
         await robots(); for (const p of D) await phase(p, 'jeu', 'v');
-        for (let k = 0; k < 4; k++) { if (t === 1 && k < 2) { if (!k) { await H.locator('#main [data-act="jeux.refuser"]').first().click(); await dodo(300); } for (const p of D) await voir(p, 'bac-verif' + k); } await suivre(); }
+        for (let k = 0, n = await H.evaluate(() => App.partie.pub.x.cats.length); k < n; k++) { if (t === 1 && k < 2) { if (!k) { await H.locator('#main [data-act="jeux.refuser"]').first().click(); await dodo(300); } for (const p of D) await voir(p, 'bac-verif' + k); } await suivre(); }
         for (const p of D) { await phase(p, 'jeu', 'b'); if (t === 1) await voir(p, 'bac-points'); } await suivre();
       }
       for (const p of D) { await phase(p, 'fin'); await voir(p, 'bac-fin'); }

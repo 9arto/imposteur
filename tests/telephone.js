@@ -16,7 +16,7 @@ const lienDe = (tel) => class { constructor(url) { this.l = {}; this.stop = new 
 function telephone(memoire) {
   const tel = { coupe: false, es: new Set() };
   const f = (u, o) => (tel.coupe ? Promise.reject(new Error('coupé')) : fetch(u, o));
-  const A = load(['js/config.js', 'js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/jeux.js', 'js/jeu/dessin.js', 'js/jeu/table.js', 'js/jeu/reseau.js', 'js/jeu/partie.js'], { fetch: f, EventSource: lienDe(tel), AbortController, setInterval, clearInterval, clearTimeout, URLSearchParams, crypto, location: { origin: 'http://x', pathname: '/' } });
+  const A = load(['js/config.js', 'js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/jeux.js', 'js/jeu/dessin.js', 'js/jeu/table.js', 'js/jeu/reseau.js', 'js/jeu/partie.js'], { fetch: f, EventSource: lienDe(tel), AbortController, setInterval, clearInterval, clearTimeout, URLSearchParams, crypto, location: { origin: 'http://x', pathname: '/' } });
   if (!ref.reel) { const h = 'http://127.0.0.1:' + ref.E.port; A.CONFIG = { cle: 'e', base: h + '/db', compte: h + '/auth', jeton: h + '/auth', dessin: !process.env.SANS_DESSIN }; }
   if (memoire) A.localStorage._d = memoire;
   if (!ref.reel) Object.assign(A.partie.DELAIS, { battement: 300, presence: 400, absent: 1500, hoteAbsent: 1200, reprises: [50, 100, 200, 200] });

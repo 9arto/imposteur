@@ -58,3 +58,17 @@
 - Téléphone dessiné (`js/jeu/dessin.js`, `js/ecrans/dessin.js`) : phrase, dessin, description, dessin… Une phrase manquante est remplacée par une phrase toute prête, un dessin manquant est sauté. On continue à 2 si des joueurs partent. Un dessin fait au plus 16 000 signes ; brouillon gardé sur le téléphone (`imposteur_brouillon`).
 - Les jeux coopératifs à deux ne comptent pas dans les scores de la soirée.
 - Les questions restent jouables devant des enfants et sans méchanceté.
+
+## Difficulté (0.17.0)
+| Jeu | Facile | Normal | Difficile |
+|---|---|---|---|
+| Même longueur d'onde (zones 4/3/2 points) | 8/18/28 | 5/12/20 | 3/8/14 |
+| Petit bac | 3 catégories, 120 s | 4, 90 s | 6, 60 s |
+| Même mot (essais) | 15 | 12 | 6 |
+| Mimes | `mimesFacile` | `mimes` | `mimesDifficile` |
+| Téléphone dessiné (temps pour dessiner) | 120 s | 90 s | 60 s |
+
+Fixée au lancement du jeu (`S.x.niv`). Imposteur, Qui de nous, Le Débat, Tu me connais : sans difficulté.
+
+## Questions personnelles
+Modes Couple, Amis, Famille : `questions_perso.js` sort avant les listes générales. Jérémy ne veut pas de banalités : du vécu, qui fait raconter. Rien d'explicite ni de méchant.

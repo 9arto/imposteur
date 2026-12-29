@@ -12,7 +12,7 @@ App.moteur = {
   CHOIX: 12, // mots proposés à l'imposteur démasqué
   COMPLICE: [6, 9], // joueurs minimum pour un complice : avec 1 imposteur, avec 2
   DEFIS: 24, // nombre de petits défis (textes : App.DEFIS)
-  REGLAGES: { modes: ['sait'], nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise', defis: true, appui: false, complice: false, choisit: 'vote', themesQ: ['famille'], prenoms: true }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
+  REGLAGES: { modes: ['sait'], nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise', defis: true, appui: false, complice: false, choisit: 'vote', themesQ: ['famille'], prenoms: true, niveau: 2, ambiances: null }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
 
   /* Hasard : remplacé par une suite connue dans les tests. */
   hasard() {
@@ -47,7 +47,8 @@ App.moteur = {
     const th = Array.isArray(r.themes) ? connus.filter((id) => r.themes.indexOf(id) >= 0) : null;
     return { modes: this.lireModes(r, d.modes[0]), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours), debat: un(r.debat, [0, 1, 2, 3], d.debat),
       themes: th && th.join() !== this.themesDe('famille').join() ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme), defis: r.defis !== false, appui: r.appui === true, choisit: un(r.choisit, ['vote', 'moi', 'hasard', 'programme'], d.choisit), complice: r.complice === true,
-      themesQ: this.themesQ(r.themesQ), prenoms: r.prenoms !== false };
+      themesQ: this.themesQ(r.themesQ), prenoms: r.prenoms !== false, niveau: un(r.niveau, [1, 2, 3], 2),
+      ambiances: Array.isArray(r.ambiances) ? this.AMBIANCES.filter((a) => r.ambiances.indexOf(a) >= 0) : null };
   },
   /* Ambiance de soirée : règle d'un coup les mots d'Imposteur et les thèmes des autres jeux. Rien de plus n'est gardé. */
   AMBIANCES: ['reveillon', 'famille', 'amis', 'couple', 'ete', 'halloween', 'anniversaire'],
@@ -58,10 +59,20 @@ App.moteur = {
     if (a === 'couple') return { themes: this.themesDe('tous'), themesQ: ['couple'] };
     return { themes: null, themesQ: ['famille'] };
   },
-  /* L'ambiance en cours, ou '' si on a réglé à la main. */
-  ambianceDe(r) {
+  /* Plusieurs ambiances à la fois : leurs mots et leurs thèmes s'additionnent. Aucune : « En famille ». */
+  ambiances(l) {
+    const a = this.AMBIANCES.filter((x) => l.indexOf(x) >= 0).map((x) => this.ambiance(x));
+    if (!a.length) return { ambiances: [], themes: null, themesQ: ['famille'] };
+    const mots = [].concat(...a.map((x) => x.themes || this.themesDe('famille'))), q = [].concat(...a.map((x) => x.themesQ));
+    return { ambiances: this.AMBIANCES.filter((x) => l.indexOf(x) >= 0), themes: App.MOTS.map((t) => t.id).filter((id) => mots.indexOf(id) >= 0), themesQ: this.THEMES_Q.filter((t) => q.indexOf(t) >= 0) };
+  },
+  /* Les ambiances cochées, ou null si on a réglé à la main. */
+  ambiancesDe(r) {
     const cle = (x) => { const n = this.reglages(Object.assign({}, r, x)); return JSON.stringify([n.themes, n.themesQ]); }, ici = cle({});
-    return this.AMBIANCES.find((a) => cle(this.ambiance(a)) === ici) || '';
+    const l = Array.isArray(r.ambiances) && cle(this.ambiances(r.ambiances)) === ici ? r.ambiances : null;
+    if (l) return l;
+    const une = this.AMBIANCES.find((a) => cle(this.ambiance(a)) === ici);
+    return une ? [une] : null;
   },
   THEMES_Q: ['reveillon', 'famille', 'amis', 'couple', 'boulot', 'souvenirs', 'fetes', 'ete', 'halloween', 'anniversaire'], // thèmes des questions et des débats
   themesQ(l) { const r = this.THEMES_Q.filter((t) => Array.isArray(l) && l.indexOf(t) >= 0); return r.length ? r : ['famille']; },

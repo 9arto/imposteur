@@ -1,10 +1,18 @@
 # Suivi
 
+## 29/12/2026 — 0.17.0 (publiée)
+- Ambiances : plusieurs à la fois, « Tout décocher » ; « Tout cocher / décocher » aussi pour les thèmes de questions et de mots.
+- Difficulté Facile / Normal / Difficile (fenêtre Ambiance, organisateur). Normal = comme la 0.16.0.
+- Vrais modes Couple, Amis, Famille (`questions_perso.js`) : questions personnelles tirées d'abord dans Qui de nous, Tu me connais, Longueur d'onde et Le Débat (retour de Jérémy : trop général).
+- Grand stock (`questions_encore.js`) : environ 300 textes personnels par mode (dont une centaine pour Tu me connais), plus des ajouts à tous les thèmes, Petit bac, Mimes et Dessin. Demande de Jérémy : enchaîner les parties sans redite.
+- Vérifié le 29/12 : suites, 2 parties d'Imposteur filmées (0 alerte), pannes webkit et chromium 12/12, soirées « nouveaux » et « 2 joueurs sombre » (0 alerte), « réveillon » petit écran (6 alertes de défilement, liste de jeux et thèmes, comme en 0.16.0). Corrigé : Petit bac à 6 catégories sur 2 colonnes, dessin qui débordait de 3 px. Non testé : vrais téléphones, vraie base ; questions non relues par Jérémy.
+- Même mot : départ de deux mots au hasard. Tous les jeux à réponses : « X a déjà répondu » avant de répondre.
+
 ## 29/12/2026 — 0.16.0 préparée, PAS publiée : « tout avant le 31 »
 - Fait : décompte de minuit (31/12, sur tous les téléphones ; essai dans les Réglages) ; podium de la soirée avec titres ; thèmes Été, Halloween, Anniversaire (mots et questions) ; apparitions animées ; choix du jeu « Programme » (5 jeux à la suite) ; jeux Petit bac et Mimes.
 - Ajouté à la demande de Jérémy : Même mot et Petit bac tolèrent majuscules, accents et fautes d'orthographe.
 - Publié le 29/12 sur demande de Jérémy avant la fin de `tools/verifs.sh` (lancé en fond).
-- Testé : voir la ligne « Vérifications » ci-dessous.
+- Vérifications (29/12, terminées après publication) : `verifs.sh` tout bon ; soirées filmées à 2 et 5 joueurs : 0 alerte, sauf « Réveillon » sur petit écran (5 alertes de défilement : liste des jeux, thèmes du Débat ; boutons toujours visibles, laissé tel quel). En ligne contrôlé : v0.16.0.
 - Non testé : vrais téléphones, vraie base, clavier iPhone sur le Petit bac, minuit réel.
 - Sauvegarde d'avant : `sauvegardes/app-2026-12-29-v0.15.0-avant-ajouts/`.
 

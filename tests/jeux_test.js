@@ -1,5 +1,5 @@
 // Les jeux de Ramdam : choix du jeu, règles, secret, départs, et ce que lisent les autres téléphones.
-const load = require('./load.js'), A = load(['js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/jeux.js', 'js/jeu/table.js'], {}), M = A.moteur || A.App && A.App.moteur;
+const load = require('./load.js'), A = load(['js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/jeux.js', 'js/jeu/table.js'], {}), M = A.moteur || A.App && A.App.moteur;
 const App = A.table ? A : A.App, T = App.table; let ko = 0;
 const ok = (n, v) => { if (!v) { ko++; console.log('ÉCHEC : ' + n); } };
 const partie = (n) => { const S = App.moteur.nouvelle({}, [], []), l = {}; for (let i = 0; i < n; i++) l['j' + i] = 'Joueur' + i; T.synchro(S, l); S._l = l; return S; };
@@ -55,7 +55,21 @@ ok('barème', [5, 6, 12, 13, 20, 21].map((e) => App.JEUX.onde.points(e)).join() 
 /* Mémoire des questions : jamais deux fois avant d'avoir tout vu, même d'une soirée à l'autre. */
 { const l = ['a', 'b', 'c', 'd'], S = partie(3), x = [T.piocher(S, 'k', l), T.piocher(S, 'k', l)], S2 = partie(3); S2.faites = JSON.parse(JSON.stringify(S.faites)); x.push(T.piocher(S2, 'k', l), T.piocher(S2, 'k', l)); ok('pas de redite', new Set(x).size === 4); ok('puis on recommence', l.indexOf(T.piocher(S2, 'k', l)) >= 0); }
 { const S = partie(3); S.reglages.themesQ = ['couple']; S.maison = App.moteur.maison([{ j: 'qui', q: 'fait la sieste ?' }, { j: 'x', q: 'non' }]); const p = T.paquet(S, 'qui'); ok('thème et questions maison', p.indexOf('fait la sieste ?') >= 0 && p.length === App.QUESTIONS.paquets.couple.qui.length + 1); }
-{ const M = App.moteur; ok('ambiance : chacune se reconnaît', M.AMBIANCES.every((a) => M.ambianceDe(M.reglages(M.ambiance(a))) === a)); ok('ambiance : départ = Famille, réglé à la main = aucune', M.ambianceDe(M.reglages({})) === 'famille' && M.ambianceDe(M.reglages({ themesQ: ['boulot'] })) === ''); }
+{ const M = App.moteur, de = (r) => JSON.stringify(M.ambiancesDe(M.reglages(r)));
+  ok('ambiance : chacune se reconnaît', M.AMBIANCES.every((a) => de(M.ambiances([a])) === JSON.stringify([a])));
+  ok('ambiance : départ = Famille, réglé à la main = aucune reconnue', de({}) === '["famille"]' && de({ themesQ: ['boulot'] }) === 'null');
+  const deux = M.reglages(M.ambiances(['ete', 'halloween']));
+  ok('deux ambiances : mots et questions additionnés', deux.themes.join() === 'ete,halloween' && deux.themesQ.join() === 'ete,halloween' && de(deux) === '["ete","halloween"]');
+  ok('tout décoché : En famille', M.reglages(M.ambiances([])).themes === null && de(M.ambiances([])) === '[]'); }
+// Trois difficultés
+{ const J = App.JEUX, jeu = (k, niveau, n) => { const S = partie(n || 2); S.reglages.niveau = niveau; T.lancer(S, k); return S; };
+  ok('onde : cible plus petite en difficile', J.onde.points(8, 1) === 4 && J.onde.points(8, 2) === 3 && J.onde.points(9, 3) === 2 && J.onde.points(15, 3) === 0);
+  ok('même mot : essais', [1, 2, 3].map((n) => jeu('meme', n).x.tot).join() === '15,12,6');
+  ok('petit bac : catégories', [1, 2, 3].map((n) => jeu('bac', n).x.cats.length).join() === '3,4,6');
+  ok('mimes : mots selon la difficulté', App.QUESTIONS.mimesFacile.indexOf(jeu('mimes', 1, 3).x.mot) >= 0 && App.QUESTIONS.mimesDifficile.indexOf(jeu('mimes', 3, 3).x.mot) >= 0);
+  const S = jeu('meme', 3); ok('difficulté envoyée aux téléphones', T.vue(S).x.niv === 3);
+  ok('deux mots au hasard', J.meme.tirer(S) && S.x.mots.length === 1 && S.x.mots[0][0] !== S.x.mots[0][1] && S.x.tire === 1 && !J.meme.tirer(S));
+  const S2 = jeu('meme', 2); T.coup(S2, 'j0', { r: S2.r, a: 'sapin' }); ok('pas de tirage si un mot est déjà parti', !J.meme.tirer(S2)); }
 { const S = partie(3), Q = App.QUESTIONS; S.reglages.themesQ = ['reveillon']; const l = Q.ondeReveillon.map(() => T.piocherSoir(S, 'onde', Q.onde)); ok('réveillon : ses questions d\'abord, sans redite', new Set(l).size === Q.ondeReveillon.length && l.every((t) => Q.ondeReveillon.indexOf(t) >= 0)); ok('réveillon épuisé : questions habituelles', Q.onde.indexOf(T.piocherSoir(S, 'onde', Q.onde)) >= 0); }
 { const P = App.QUESTIONS.paquets, tout = Object.keys(P).map((k) => P[k]); ok('paquets : doublons', ['qui', 'debat'].every((j) => { const a = [].concat(...tout.map((p) => p[j])); return new Set(a).size === a.length; })); ok('débats : deux camps', [].concat(App.QUESTIONS.debatNom, ...tout.map((p) => p.debat)).every((x) => x.split('|').length === 3)); ok('thèmes connus', Object.keys(P).join() === App.moteur.THEMES_Q.join()); }
 { const Q = App.QUESTIONS, u = (l) => new Set(l).size === l.length; ok('doublons', u(Q.qui) && u(Q.onde) && u(Q.connais)); ok('onde : deux bouts', Q.onde.every((x) => x.split('|').length === 2)); ok('connais : 4 réponses', Q.connais.every((x) => x.split('|').length === 5 && x.includes('{n}') && x.split('|')[0].length < 160)); console.log([Q.qui, Q.onde, Q.connais].map((l) => l.length).join(' / ') + ' questions'); }
@@ -81,6 +95,18 @@ ok('barème', [5, 6, 12, 13, 20, 21].map((e) => App.JEUX.onde.points(e)).join() 
 [['maison', 'saison'], ['poisson', 'poison'], ['désert', 'dessert'], ['chat', 'char'], ['poule', 'boule'], ['poule', 'poulet'], ['chapeau', 'château'], ['montre', 'monstre'], ['marteau', 'manteau'], ['balcon', 'ballon'], ['pain', 'bain'], ['pain', 'pin'], ['vent', 'vin'], ['vin', 'vingt'], ['mer', 'mère'], ['port', 'porc'], ['tasse', 'tas'], ['verre', 'vert'], ['plan', 'plante'], ['balle', 'bal'],
   ['lapin', 'sapin'], ['cochon', 'cocon'], ['car', 'gare'], ['rose', 'rosse'], ['cartable', 'portable'], ['couteau', 'coteau'], ['chanson', 'chausson'], ['signe', 'singe'], ['', 'a']]
   .forEach(([a, b]) => ok('différents : ' + a + ' / ' + b, !App.pareil(a, b) && !App.pareil(b, a)));
+// Questions personnelles de chaque mode : elles sortent d'abord
+['couple', 'amis', 'famille'].forEach((m) => ['qui', 'connais', 'onde', 'debat'].forEach((k) => {
+  const S = partie(3), Q = App.QUESTIONS, l = Q['perso' + k[0].toUpperCase() + k.slice(1)][m]; S.reglages.themesQ = [m];
+  const tirees = l.slice(0, 8).map(() => T.piocherSoir(S, k, ['générale']));
+  ok('mode ' + m + ' / ' + k + ' : personnel d\'abord, sans redite', tirees.every((q) => q !== 'générale') && new Set(tirees).size === tirees.length);
+}));
+{ const Q = App.QUESTIONS, tout = [].concat(...['persoQui', 'persoConnais', 'persoOnde', 'persoDebat'].map((k) => [].concat(...Object.values(Q[k])))); ok('questions personnelles : aucun doublon', new Set(tout).size === tout.length);
+  ok('questions personnelles : bien formées', Object.values(Q.persoConnais).every((l) => l.every((x) => x.split('|').length === 5)) && Object.values(Q.persoOnde).every((l) => l.every((x) => x.split('|').length === 2)) && Object.values(Q.persoDebat).every((l) => l.every((x) => x.split('|').length === 3))); }
+// Assez de stock pour enchaîner les parties
+{ const Q = App.QUESTIONS; ok('stock', Q.bac.length >= 100 && Q.mimes.length >= 130 && Q.mimesFacile.length >= 55 && Q.mimesDifficile.length >= 55 && Q.dessin.length >= 200 && Q.onde.length >= 140 && Object.values(Q.paquets).every((p) => p.debat.length >= 11 && p.qui.length >= 19) && ['couple', 'amis', 'famille'].every((m) => Q.persoMimes[m].length >= 15 && Q.persoDessin[m].length >= 12 && Q.persoBac[m].length >= 12));
+  ['bac', 'mimes', 'dessin', 'qui', 'debat', 'onde', 'mimesFacile', 'mimesDifficile'].forEach((k) => { const l = k === 'qui' || k === 'debat' ? [].concat(...Object.values(Q.paquets).map((p) => p[k])) : Q[k]; ok('sans doublon : ' + k, new Set(l).size === l.length); }); }
+{ const Q = App.QUESTIONS; ['couple', 'amis', 'famille'].forEach((m) => { const n = ['persoQui', 'persoConnais', 'persoOnde', 'persoDebat', 'persoMimes', 'persoDessin', 'persoBac'].reduce((t, k) => t + Q[k][m].length, 0) + Q.paquets[m].qui.length * (m !== 'famille') + Q.paquets[m].debat.length * (m !== 'famille'); ok('mode ' + m + ' : au moins 300 (' + n + ')', n >= 300 && Q.persoConnais[m].length >= 95); }); }
 // Programme de soirée et podium
 { const S = partie(5); S.reglages.choisit = 'programme'; ok('programme : démarre', T.programme(S) && S.prog.i === 1 && S.prog.l.length === T.PROG && S.jeu === S.prog.l[0]);
   ok('programme : public', T.vue(S).prog.l.length === T.PROG); ok('podium : rien sans scores', !T.podium(S));

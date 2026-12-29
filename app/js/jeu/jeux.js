@@ -43,7 +43,7 @@ App.JEUX = {
     debut(S) { S.x.tot = this.QUESTIONS; this.suivant(S); },
     suivant(S) {
       if (S.x.n >= S.x.tot) return App.moteur.finir(S);
-      S.x.n++; S.x.q = App.table.piocher(S, 'qui', App.table.paquet(S, 'qui')); App.table.etape(S, 'q');
+      S.x.n++; S.x.q = App.table.piocherSoir(S, 'qui', App.table.paquet(S, 'qui')); App.table.etape(S, 'q');
     },
     doit(S) { return S.x.e === 'q' ? App.moteur.dedans(S) : null; },
     lire(S, a) { return App.moteur.dedans(S).indexOf(a) >= 0 ? a : undefined; },
@@ -68,7 +68,7 @@ App.JEUX = {
       if (x.e === 'd') return App.table.etape(S, 'r');
       if (x.n >= x.tot) return App.moteur.finir(S);
       const la = App.moteur.dedans(S), noms = S.reglages.prenoms !== false && la.length && App.moteur.hasard() < 0.3;
-      const p = App.table.piocher(S, noms ? 'debatNom' : 'debat', noms ? App.QUESTIONS.debatNom : App.table.paquet(S, 'debat')).split('|');
+      const p = (noms ? App.table.piocher(S, 'debatNom', App.QUESTIONS.debatNom) : App.table.piocherSoir(S, 'debat', App.table.paquet(S, 'debat'))).split('|');
       x.n++; x.q = noms ? p[0].split('{n}').join(App.moteur.joueur(S, App.moteur.tirer(la)).nom) : p[0]; x.o = p.slice(1); x.camps = {}; x.avant = {}; App.table.etape(S, 'q');
     },
     doit(S) { return S.x.e === 'q' || S.x.e === 'r' ? App.moteur.dedans(S) : null; },
@@ -88,7 +88,8 @@ App.JEUX = {
   /* Même longueur d'onde : une personne voit où est la cible entre deux contraires et donne UN indice à voix haute ; les autres placent le curseur. */
   onde: {
     min: 2, max: 12, forme: { tot: 'n', g: 't', d: 't', guide: 'id', coop: 'b', cible: 'n', places: 'dico', gains: 'dico', total: 'n' },
-    points(ecart) { return ecart <= 5 ? 4 : ecart <= 12 ? 3 : ecart <= 20 ? 2 : 0; },
+    ZONES: { 1: [8, 18, 28], 2: [5, 12, 20], 3: [3, 8, 14] }, // demi-largeur des zones à 4, 3 et 2 points
+    points(ecart, niv) { const z = this.ZONES[niv || 2]; return ecart <= z[0] ? 4 : ecart <= z[1] ? 3 : ecart <= z[2] ? 2 : 0; },
     debut(S) {
       const n = S.ordre.length;
       S.x.coop = n === 2; S.x.total = 0; S.x.tot = n * (n === 2 ? 3 : n < 5 ? 2 : 1); this.suivant(S);
@@ -106,7 +107,7 @@ App.JEUX = {
     clore(S) {
       const x = S.x, l = App.moteur.dedans(S).filter((id) => id !== x.guide && x.rep[id] !== undefined); let somme = 0;
       x.gains = {}; x.places = {};
-      l.forEach((id) => { x.places[id] = x.rep[id]; x.gains[id] = this.points(Math.abs(x.rep[id] - x.cible)); somme += x.gains[id]; });
+      l.forEach((id) => { x.places[id] = x.rep[id]; x.gains[id] = this.points(Math.abs(x.rep[id] - x.cible), x.niv); somme += x.gains[id]; });
       if (x.coop) x.total += somme;
       else {
         x.gains[x.guide] = l.length ? Math.round(somme / l.length) : 0; // un bon indice rapporte autant que la moyenne des autres
@@ -136,9 +137,9 @@ App.JEUX = {
 
   /* Même mot : chacun écrit un mot en secret, on dévoile, puis on cherche le mot entre les deux, jusqu'à écrire le même. */
   meme: {
-    min: 2, max: 2, aDeux: true, ESSAIS: 12, forme: { tot: 'n', mots: 'paires', trouve: 'b' },
+    min: 2, max: 2, aDeux: true, ESSAIS: { 1: 15, 2: 12, 3: 6 }, forme: { tot: 'n', mots: 'paires', trouve: 'b', tire: 'n' },
     cle(m) { return m.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/[^a-z0-9]/g, '').replace(/(.{2,})[sx]$/, '$1'); },
-    debut(S) { S.x.tot = this.ESSAIS; S.x.mots = []; S.x.trouve = false; S.x.n = 1; App.table.etape(S, 'q'); },
+    debut(S) { S.x.tot = this.ESSAIS[S.x.niv || 2]; S.x.tire = 0; S.x.mots = []; S.x.trouve = false; S.x.n = 1; App.table.etape(S, 'q'); },
     doit(S) { return S.x.e === 'q' ? App.moteur.dedans(S) : null; },
     lire(S, a) { if (typeof a !== 'string') return undefined; const m = a.replace(/\s+/g, ' ').trim().slice(0, 24); return this.cle(m) ? m : undefined; },
     clore(S) {
@@ -147,7 +148,16 @@ App.JEUX = {
       else { x.n++; App.table.etape(S, 'q'); }
     },
     suivant() {},
-    vue(S) { return { tot: S.x.tot, mots: S.x.mots, trouve: S.x.trouve }; }
+    /* Deux mots tirés au hasard comme point de départ, tant que personne n'a rien écrit. */
+    tirer(S) {
+      const x = S.x; if (x.e !== 'q' || x.mots.length || Object.keys(x.rep).length) return false;
+      const choisis = S.reglages.themes || App.moteur.themesDe('famille'), tous = [];
+      App.MOTS.forEach((t) => { if (choisis.indexOf(t.id) >= 0) t.paires.forEach((p) => p.split('|').forEach((m) => { if (m.length <= 24 && tous.indexOf(m) < 0) tous.push(m); })); });
+      if (tous.length < 2) App.MOTS[0].paires.forEach((p) => tous.push(...p.split('|')));
+      const a = App.moteur.tirer(tous); x.mots.push([a, App.moteur.tirer(tous.filter((m) => m !== a))]); x.tire = 1;
+      App.table.etape(S, 'q'); return true;
+    },
+    vue(S) { return { tot: S.x.tot, mots: S.x.mots, trouve: S.x.trouve, tire: S.x.tire || 0 }; }
   },
 
   /* Mimes : une personne reçoit un mot en secret et le mime ; qui trouve marque 2 points, qui mime 1. */
@@ -158,7 +168,7 @@ App.JEUX = {
       const la = App.moteur.dedans(S), x = S.x;
       do x.n++; while (x.n <= x.tot && la.indexOf(S.ordre[(x.n - 1) % S.ordre.length]) < 0);
       if (x.n > x.tot) { x.n = x.tot; return App.moteur.finir(S); }
-      x.guide = S.ordre[(x.n - 1) % S.ordre.length]; x.mot = App.table.piocher(S, 'mimes', App.QUESTIONS.mimes); x.trouve = '';
+      x.guide = S.ordre[(x.n - 1) % S.ordre.length]; x.mot = (x.niv === 2 || !x.niv ? App.table.piocherSoir(S, 'mimes', App.QUESTIONS.mimes) : App.table.piocher(S, 'mimes', App.QUESTIONS[x.niv === 1 ? 'mimesFacile' : 'mimesDifficile'])); x.trouve = '';
       App.table.etape(S, 'q');
     },
     doit(S) { return S.x.e === 'q' ? App.moteur.dedans(S).filter((id) => id === S.x.guide) : null; },
@@ -177,7 +187,7 @@ App.JEUX = {
   /* Petit bac : une lettre, quatre catégories. e = 'q' on écrit, 'v' on vérifie une catégorie à la fois, 'b' les points.
      Mot valable et seul de son espèce : 2 points ; trouvé à plusieurs : 1 point. */
   bac: {
-    min: 2, max: 12, QUESTIONS: 3, CATS: 4, LETTRES: 'ABCDEFGHIJLMNOPRSTUV', DUREE: 90,
+    min: 2, max: 12, QUESTIONS: 3, CATS: { 1: 3, 2: 4, 3: 6 }, LETTRES: 'ABCDEFGHIJLMNOPRSTUV', DUREE: { 1: 120, 2: 90, 3: 60 },
     forme: { tot: 'n', l: 't', cats: 'textes', k: 'n', mots: 'listes', non: 'textes', gains: 'dico' },
     cle(m) { return App.sans_petit_mot(m).replace(/ /g, '').replace(/(.{3,})[sx]$/, '$1'); },
     bon(lettre, mot) { const c = lettre.toLowerCase(); return !!this.cle(mot) && (this.cle(mot).charAt(0) === c || String(mot).trim().charAt(0).toLowerCase() === c); },
@@ -187,7 +197,7 @@ App.JEUX = {
       if (x.e === 'v') { if (x.k + 1 < x.cats.length) { x.k++; App.table.etape(S, 'v'); return; } return this.compter(S); }
       if (x.n >= x.tot) return App.moteur.finir(S);
       x.n++; x.l = App.moteur.tirer(this.LETTRES.split('').filter((c) => x.deja.indexOf(c) < 0)); x.deja += x.l;
-      x.cats = []; for (let i = 0; i < this.CATS; i++) x.cats.push(App.table.piocher(S, 'bac', App.QUESTIONS.bac.filter((c) => x.cats.indexOf(c) < 0)));
+      x.cats = []; for (let i = 0; i < this.CATS[x.niv || 2]; i++) x.cats.push(App.table.piocherSoir(S, 'bac', App.QUESTIONS.bac.filter((c) => x.cats.indexOf(c) < 0)));
       x.k = 0; x.mots = {}; x.non = []; x.gains = {}; App.table.etape(S, 'q');
     },
     doit(S) { return S.x.e === 'q' ? App.moteur.dedans(S) : null; },

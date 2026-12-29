@@ -42,3 +42,7 @@
 - **27/12/2026 — Paires plus éloignées** (Jérémy : en « mot proche » on devinait trop facilement) : même famille, jamais des quasi-synonymes (Raclette / Barbecue, pas Raclette / Fondue). Un seul niveau, pas de réglage.
 - **27/12/2026 — Pas de thème sur la carte en « mot proche »** (demande de Jérémy) : le mot seul, pour tout le monde.
 - **27/12/2026 — Mode rapide pour les mots et questions** (Jérémy) : pas de parties filmées ni d'essais de panne ; `tests/longueurs_test.js` bloque tout texte plus long que ceux déjà en place.
+
+## 29/12/2026 — 0.17.0
+- Couple, Amis, Famille sont de vrais modes : environ 300 textes personnels chacun, tirés avant les listes générales. Raison : questions jugées trop générales, et pouvoir enchaîner sans redite.
+- Plusieurs ambiances à la fois, 3 niveaux de difficulté, « a déjà répondu » affiché (jamais la réponse).

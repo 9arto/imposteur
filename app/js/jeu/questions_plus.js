@@ -558,6 +558,8 @@
     "À la fête",
     "Prénom d'autrefois"
   ];
+  Q.mimesFacile = ['Un chat', 'Un chien', 'Un éléphant', 'Un singe', 'Un serpent', 'Un oiseau', 'Un poisson', 'Une grenouille', 'Un lapin', 'Un cheval', 'Dormir', 'Manger une glace', 'Boire un café', 'Jouer au foot', 'Nager', 'Courir', 'Pleurer', 'Téléphoner', 'Conduire une voiture', 'Faire du vélo', 'Se coiffer', 'Prendre une douche', 'Lire un journal', 'Balayer', 'Un bébé', 'Danser', 'Sauter à la corde', 'Jouer de la guitare', 'Souffler des bougies', 'Ouvrir un cadeau'];
+  Q.mimesDifficile = ['Un embouteillage', 'La patience', 'Un souvenir d\'enfance', 'Perdre ses clés', 'Rater son train', 'Un déménagement', 'Le mal de mer', 'Une panne de courant', 'Monter un meuble sans notice', 'Un somnambule', 'La météo à la télé', 'Un horloger', 'Une tortue sur le dos', 'Un sculpteur', 'Un dompteur de lions', 'Faire un créneau', 'Une crêpe qu\'on retourne', 'Un marionnettiste', 'Chercher du réseau', 'Une statue qui éternue', 'Un funambule', 'Essayer un jean trop petit', 'Un apiculteur', 'Traverser une rivière', 'Un bouchon de champagne', 'Une porte automatique', 'Le vertige', 'Un aspirateur', 'Un parapluie par grand vent', 'Démêler une guirlande'];
   Q.mimes = [
     "Faire des crêpes",
     "Promener un chien",

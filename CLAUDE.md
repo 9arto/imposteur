@@ -12,7 +12,7 @@ Suivre le skill `appli-iphone` (règles, vérifications, leçons).
 - Publier seulement quand Jérémy écrit « publie ». Changer un réglage de son compte Firebase : lui demander avant.
 
 ## Index
-- `app/` : l'appli, version 0.16.0 (publiée le 29/12/2026) (`js/jeu/` = `moteur.js` règles d'Imposteur, `table.js` choix et déroulé des jeux, `jeux.js` règles des autres jeux, `questions.js`, `questions_plus.js`, réseau, partie ; `dessin.js` Téléphone dessiné ; `js/ecrans/` = écrans, `jeux.js` pour les nouveaux jeux, `dessin.js` ; `js/son.js` = sons).
+- `app/` : l'appli, version 0.17.0 (publiée le 29/12/2026) (`js/jeu/` = `moteur.js` règles d'Imposteur, `table.js` choix et déroulé des jeux, `jeux.js` règles des autres jeux, `questions.js`, `questions_plus.js`, réseau, partie ; `dessin.js` Téléphone dessiné ; `js/ecrans/` = écrans, `jeux.js` pour les nouveaux jeux, `dessin.js` ; `js/son.js` = sons).
 - `tests/` : suites `*_test.js`, lancées avant chaque publication.
 - `tools/` : `verifs.sh` (toutes les vérifications automatiques d'un coup), `serveur_essai.js` (faux Firebase local), `ecrans.js` (partie d'Imposteur filmée), `soiree.js` (soirée avec les autres jeux, filmée), `pannes.js` (essais de panne A à L), `essai_reel.js` (partie d'essai sur la vraie base).
 - `docs/SUIVI.md` : avancement daté, testé / non testé.

@@ -9,7 +9,7 @@ L="$(mktemp -d)"; SECONDS=0
 # Mode rapide : refusé si l'appli diffère de la version publiée ailleurs que dans les mots, les questions et le numéro de version.
 if [ "$1" = mots ]; then
   git rev-parse -q --verify origin/main >/dev/null || { echo "Mode rapide impossible : version publiée inconnue."; exit 1; }
-  autres="$( { git diff --name-only origin/main -- app; git ls-files --others --exclude-standard -- app; } | grep -vE '^app/(js/jeu/(mots|questions|questions_plus)\.js|sw\.js|js/app\.js)$')"
+  autres="$( { git diff --name-only origin/main -- app; git ls-files --others --exclude-standard -- app; } | grep -vE '^app/(js/jeu/(mots|questions|questions_plus|questions_perso|questions_encore)\.js|sw\.js|js/app\.js)$')"
   lignes="$(git diff -U0 origin/main -- app/sw.js app/js/app.js | grep -E '^[+-]' | grep -vE "^(\+\+\+|---)|^[+-](const VERSION = 'imposteur-v|App\.VERSION = ')")"
   if [ -n "$autres$lignes" ]; then echo "Mode rapide refusé, autre chose a changé : lancer bash tools/verifs.sh"; printf '%s\n' "$autres" "$lignes"; exit 1; fi
 fi

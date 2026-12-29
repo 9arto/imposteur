@@ -60,10 +60,11 @@ App.table = {
     this.salon(S);
     S.jeu = S.dernier = k;
     if (k === 'imposteur') return App.moteur.manche(S);
-    S.phase = 'jeu'; S.ordre = App.moteur.melanger(App.moteur.presents(S).map((j) => j.id)); S.x = { e: '', n: 0, rep: {} };
+    S.phase = 'jeu'; S.ordre = App.moteur.melanger(App.moteur.presents(S).map((j) => j.id)); S.x = { e: '', n: 0, rep: {}, niv: this.niveau(S.reglages.niveau) };
     App.JEUX[k].debut(S);
     return true;
   },
+  niveau(n) { return n === 1 || n === 3 ? n : 2; }, // 1 facile, 2 normal, 3 difficile
   /* Le jeu le plus demandé ; égalité (ou aucun vote) : tirage au sort. */
   elire(S) {
     const n = {}, la = App.moteur.dedans(S), l = this.ici(S);
@@ -90,9 +91,11 @@ App.table = {
     const t = App.moteur.tirer(l); S.faites[cle] = vues.concat(this.trace(t)).slice(-600);
     return t;
   },
-  /* Ambiance à thème (réveillon, été…) : ses questions sortent d'abord, puis les habituelles. */
+  /* Les questions personnelles du mode (couple, amis, famille), les questions maison et celles du thème (réveillon, été…) sortent d'abord, puis les habituelles. */
   piocherSoir(S, cle, liste) {
-    const sp = [].concat(...(S.reglages.themesQ || []).map((t) => App.QUESTIONS[cle + t[0].toUpperCase() + t.slice(1)] || [])), vues = (S.faites || {})[cle] || [];
+    const Q = App.QUESTIONS, th = S.reglages.themesQ || ['famille'], perso = Q['perso' + cle[0].toUpperCase() + cle.slice(1)] || {};
+    const maison = (S.maison || []).filter((m) => m.j === cle).map((m) => (cle === 'debat' ? m.q + '|Pour|Contre' : m.q));
+    const sp = [].concat(...th.map((t) => (perso[t] || []).concat(Q[cle + t[0].toUpperCase() + t.slice(1)] || [])), maison), vues = (S.faites || {})[cle] || [];
     const neuves = sp.filter((t) => vues.indexOf(this.trace(t)) < 0);
     return this.piocher(S, cle, neuves.length ? neuves : liste);
   },
@@ -162,7 +165,7 @@ App.table = {
     p.jeu = S.jeu || (S.phase === 'salon' || S.phase === 'choix' ? '' : 'imposteur'); if (S.roue) p.roue = S.roue; if (S.podium) p.podium = S.podium; if (S.prog) p.prog = S.prog; p.choisit = this.MODES.indexOf(S.reglages.choisit) >= 0 ? S.reglages.choisit : 'vote';
     if (S.phase === 'fin' && p.jeu !== 'imposteur') p.titres = {};
     if (S.phase !== 'choix' && !J) return p;
-    p.x = J ? Object.assign({ e: S.x.e, n: S.x.n }, J.vue(S)) : { e: 'v', l: S.x.l };
+    p.x = J ? Object.assign({ e: S.x.e, n: S.x.n, niv: this.niveau(S.x.niv) }, J.vue(S)) : { e: 'v', l: S.x.l };
     p.manche = S.x.n || 0; p.manches = S.x.tot || 0;
     p.doit = this.doit(S) || []; p.ont = Object.keys(S.x.rep);
     return p;
@@ -175,7 +178,7 @@ App.table = {
     const dico = (v) => { const r = {}; Object.keys(v && typeof v === 'object' ? v : {}).slice(0, 40).forEach((k) => { if (bonId(k)) r[k] = n(v[k]); }); return r; };
     const lecteurs = { n, t, b: (v) => v === true, id: (v) => (bonId(v) ? v : ''), ids: (v) => l(v).filter(bonId), textes: (v) => l(v).map(t), dico, paires: (v) => l(v).map((y) => [t(l(y)[0]), t(l(y)[1])]) };
     lecteurs.listes = (v) => { const r = {}; Object.keys(v && typeof v === 'object' ? v : {}).slice(0, 40).forEach((k) => { if (bonId(k)) r[k] = l(v[k]).map(t); }); return r; };
-    const q = { e: t(x.e), n: n(x.n) };
+    const q = { e: t(x.e), n: n(x.n), niv: this.niveau(x.niv) };
     Object.keys(forme).forEach((k) => { q[k] = lecteurs[forme[k]](x[k]); });
     if (p.phase === 'choix') q.l = q.l.filter((k) => Object.prototype.hasOwnProperty.call(App.JEUX, k));
     return q;

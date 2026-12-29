@@ -70,7 +70,7 @@ App.ecrans.choix = function (p) {
   };
   App.nbChoix = 1; const s = App.selection(id, p.x.l);
   return {
-    id, haut, corps: '<h1 class="centre">À quoi on joue ?</h1><div class="choix jeux">' + p.x.l.map((k) => App.B('manche.choisir', '', { c: 'choisir', a: k, k, p: s.indexOf(k) >= 0, html: App.ligneJeu(k) + App.icon('check') })).join('') + '</div>',
+    id, haut, corps: '<h1 class="centre">À quoi on joue ?</h1>' + App.dejaOnt(p) + '<div class="choix jeux">' + p.x.l.map((k) => App.B('manche.choisir', '', { c: 'choisir', a: k, k, p: s.indexOf(k) >= 0, html: App.ligneJeu(k) + App.icon('check') })).join('') + '</div>',
     pied: App.B('jeux.repondre', 'Voter', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) + App.forcer('Compter sans attendre')
   };
 };
@@ -103,10 +103,11 @@ App.barre = function (x, cible, places, moi) {
     rangs[r] = cx; return { id, px, cx, r };
   });
   const haut = jetons.length ? 8 + 27 * rangs.length : 16, cy = (j) => haut - 17 - 27 * j.r;
+  const Z = App.JEUX.onde.ZONES[x.niv || 2];
   const zone = (d, c) => { const a = Math.max(0, cible - d), b = Math.min(100, cible + d); return '<rect class="' + c + '" x="' + X(a) + '" y="' + haut + '" width="' + 3 * (b - a) + '" height="36"/>'; };
   const qui = (j) => (j.id === moi ? 'moi' : 'autre');
   return '<div class="onde"><svg viewBox="0 0 320 ' + (haut + 44) + '" role="img" aria-label="' + (cible < 0 ? 'Cible cachée' : 'Cible à ' + cible + ' sur 100') + '"><rect class="fond" x="10" y="' + haut + '" width="300" height="36" rx="8"/>'
-    + (cible < 0 ? '' : zone(20, 'z2') + zone(12, 'z3') + zone(5, 'z4'))
+    + (cible < 0 ? '' : zone(Z[2], 'z2') + zone(Z[1], 'z3') + zone(Z[0], 'z4'))
     + jetons.map((j) => '<path class="' + qui(j) + '" d="M' + j.cx + ' ' + cy(j) + 'L' + j.px + ' ' + haut + 'V' + (haut + 42) + '"/>').join('')
     + jetons.map((j) => '<g class="jeton ' + qui(j) + '"><circle cx="' + j.cx + '" cy="' + cy(j) + '" r="12.5"/><text x="' + j.cx + '" y="' + (cy(j) + 4.5) + '">' + e(ini[j.id] || '?') + '</text></g>').join('')
     + '</svg><div class="bouts"><span>' + e(x.g) + '</span><span>' + e(x.d) + '</span></div></div>';
@@ -122,6 +123,7 @@ App.actions['jeux.ecrire'] = (r) => {
   c.blur(); App.partie.jouer({ a: m });
 };
 
+App.actions['jeux.deuxmots'] = () => App.partie.commander((m, S) => App.table.libre(S) ? false : S.jeu === 'meme' && App.JEUX.meme.tirer(S));
 App.actions['jeux.mime'] = (r) => { const a = App.sel.l[0]; if (a !== undefined && +r === App.partie.pub.r) App.partie.jouer({ a }); };
 App.actions['jeux.refuser'] = (c) => App.partie.commander((m, S) => App.table.libre(S) ? false : S.jeu === 'bac' && App.JEUX.bac.refuser(S, c));
 /* Petit bac : le temps court sur chaque téléphone ; à zéro, ce qui est écrit part tout seul. */
@@ -136,6 +138,12 @@ if (typeof document !== 'undefined') setInterval(() => {
   const s = App.bacReste(); el.textContent = s + ' s';
   if (!s) App.actions['jeux.bac'](el.dataset.r);
 }, 500);
+
+/* Avant de répondre : on voit déjà qui a fini. */
+App.dejaOnt = (p) => {
+  const l = p.ont.filter((i) => i !== App.partie.moi()).map(App.vraiNom); if (!l.length) return '';
+  return '<p class="dejaont" data-k="deja" role="status">' + App.icon('check') + '<span>' + App.ui.esc(l.length > 3 ? l.length + ' personnes ont déjà répondu' : App.liste(l) + (l.length > 1 ? ' ont' : ' a') + ' déjà répondu') + '</span></p>';
+};
 
 App.JEU = {
   mimes(p, x, id) {
@@ -161,11 +169,11 @@ App.JEU = {
     if (x.e === 'q') {
       const lettre = '<div class="titre"><p class="doux">La lettre</p><h1 class="grand-score">' + e(x.l) + '</h1></div>';
       if (App.repondu(p)) return { id: id + 'a', corps: lettre + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Vérifier sans attendre') };
-      const cle = P.code + p.r; if (App.bac.cle !== cle) { App.bac.cle = cle; App.bac.fin = Date.now() + 1000 * J.DUREE; }
+      const cle = P.code + p.r; if (App.bac.cle !== cle) { App.bac.cle = cle; App.bac.fin = Date.now() + 1000 * J.DUREE[x.niv]; }
       return {
         id, son: 'cartes', c: 'en-haut bac', corps: '<p class="centre">Lettre <b class="lettre">' + e(x.l) + '</b> · <span id="bacTemps" data-r="' + p.r + '" data-k="t">' + App.bacReste() + ' s</span></p>'
-          + x.cats.map((c, i) => '<div data-k="c' + p.r + '-' + i + '"><label for="bac' + i + '">' + e(c) + '</label><input type="text" id="bac' + i + '" maxlength="20" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next"></div>').join('')
-          + App.B('jeux.bac', 'J\'ai fini', { c: 'btn-primary', a: p.r, k: 'ok' }) + App.rappelJeu(p)
+          + '<div class="champs' + (x.cats.length > 4 ? ' deux' : '') + '">' + x.cats.map((c, i) => '<div data-k="c' + p.r + '-' + i + '"><label for="bac' + i + '">' + e(c) + '</label><input type="text" id="bac' + i + '" maxlength="20" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next"></div>').join('') + '</div>'
+          + App.dejaOnt(p) + App.B('jeux.bac', 'J\'ai fini', { c: 'btn-primary', a: p.r, k: 'ok' }) + App.rappelJeu(p)
       };
     }
     if (x.e === 'v') {
@@ -189,7 +197,7 @@ App.JEU = {
     };
     if (App.repondu(p)) return { id: id + 'a', corps: q + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre') };
     App.nbChoix = 1; const s = App.selection(id, la);
-    return { id, son: 'cartes', c: la.length > 6 ? 'serre' : '', corps: q + App.rappelJeu(p) + App.listeChoix(la, s, App.nomDe), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '') };
+    return { id, son: 'cartes', c: la.length > 6 ? 'serre' : '', corps: q + App.dejaOnt(p) + App.rappelJeu(p) + App.listeChoix(la, s, App.nomDe), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '') };
   },
 
   debat(p, x, id) {
@@ -202,7 +210,7 @@ App.JEU = {
     }
     if (App.repondu(p)) return { id: id + 'a', corps: q + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre') };
     App.nbChoix = 1; const l = ['0', '1'], s = App.selection(id, l);
-    return { id, son: 'cartes', corps: '<div class="titre"><p class="doux">' + (x.e === 'r' ? 'Après le débat, ton camp ?' : 'Choisis ton camp') + '</p>' + q + '</div>' + App.rappelJeu(p) + App.listeChoix(l, s, (i) => x.o[+i]), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '') };
+    return { id, son: 'cartes', corps: '<div class="titre"><p class="doux">' + (x.e === 'r' ? 'Après le débat, ton camp ?' : 'Choisis ton camp') + '</p>' + q + '</div>' + App.dejaOnt(p) + App.rappelJeu(p) + App.listeChoix(l, s, (i) => x.o[+i]), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '') };
   },
 
   onde(p, x, id) {
@@ -222,7 +230,7 @@ App.JEU = {
     if (App.repondu(p)) return { id: id + 'a', corps: '<div class="titre"><h1>Curseur placé</h1></div>' + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre') };
     return {
       id, corps: '<div class="titre"><h1>' + App.ui.esc(App.avecNom('Écoute l\'indice de {n}', App.vraiNom(x.guide))) + '</h1><p class="doux">Puis place le curseur là où il va, entre les deux.</p></div>'
-        + '<div class="onde" data-k="o' + p.r + '"><input type="range" id="curseur" min="0" max="100" step="1" value="50" aria-label="' + App.ui.esc('De ' + x.g + ' à ' + x.d) + '"><div class="bouts"><span>' + App.ui.esc(x.g) + '</span><span>' + App.ui.esc(x.d) + '</span></div></div>' + App.rappelJeu(p),
+        + '<div class="onde" data-k="o' + p.r + '"><input type="range" id="curseur" min="0" max="100" step="1" value="50" aria-label="' + App.ui.esc('De ' + x.g + ' à ' + x.d) + '"><div class="bouts"><span>' + App.ui.esc(x.g) + '</span><span>' + App.ui.esc(x.d) + '</span></div></div>' + App.dejaOnt(p) + App.rappelJeu(p),
       pied: App.B('jeux.placer', 'Valider', { c: 'btn-primary', a: p.r, k: 'ok' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '')
     };
   },
@@ -236,20 +244,20 @@ App.JEU = {
     const sur = '<p class="doux centre">' + (x.sujet === moi ? 'Réponds pour de vrai' : 'Que va répondre ' + e(nom) + ' ?') + '</p>';
     if (App.repondu(p)) return { id: id + 'a', corps: q + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)) };
     App.nbChoix = 1; const l = x.o.map((_, i) => String(i)), s = App.selection(id, l);
-    return { id, son: 'cartes', corps: '<div class="titre">' + sur + q + '</div>' + App.rappelJeu(p) + App.listeChoix(l, s, (i) => x.o[+i]), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) };
+    return { id, son: 'cartes', corps: '<div class="titre">' + sur + q + '</div>' + App.dejaOnt(p) + App.rappelJeu(p) + App.listeChoix(l, s, (i) => x.o[+i]), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) };
   },
 
   meme(p, x, id) {
-    const e = App.ui.esc, d = x.mots[x.mots.length - 1], paire = d ? '<div class="paire">' + d.map((m, i) => '<div class="mot"><small>' + e(App.nomDe(p.ordre[i])) + '</small><strong>' + e(m) + '</strong></div>').join('') + '</div>' : '';
+    const e = App.ui.esc, d = x.mots[x.mots.length - 1], hasard = x.tire && x.mots.length === 1, paire = d ? '<div class="paire">' + d.map((m, i) => '<div class="mot"><small>' + e(hasard ? 'Au hasard' : App.nomDe(p.ordre[i])) + '</small><strong>' + e(m) + '</strong></div>').join('') + '</div>' : '';
     const avant = x.mots.slice(0, -1), suite = avant.length ? '<p class="doux petit centre">Avant : ' + avant.slice(-4).map((l) => e(l.join(' + '))).join(', ') + '</p>' : '';
     if (x.e === 'fin') return {
-      id, son: x.trouve ? 'resultat' : 'fin', corps: '<div class="titre"><p class="doux">' + (x.trouve ? 'Même mot !' : 'Plus d\'essais') + '</p><h1' + (x.trouve ? ' class="grand-score"' : '') + '>' + (x.trouve ? e(d[0]) : 'Vous y étiez presque') + '</h1><p>' + (x.trouve ? (x.mots.length === 1 ? 'Du premier coup. Là, c\'est de la magie.' : 'En ' + x.mots.length + ' essais.') : '') + '</p></div>' + (x.trouve ? '' : paire)
+      id, son: x.trouve ? 'resultat' : 'fin', corps: '<div class="titre"><p class="doux">' + (x.trouve ? 'Même mot !' : 'Plus d\'essais') + '</p><h1' + (x.trouve ? ' class="grand-score"' : '') + '>' + (x.trouve ? e(d[0]) : 'Vous y étiez presque') + '</h1><p>' + (x.trouve ? (x.mots.length - x.tire === 1 ? 'Du premier coup. Là, c\'est de la magie.' : 'En ' + (x.mots.length - x.tire) + ' essais.') : '') + '</p></div>' + (x.trouve ? '' : paire)
         + (avant.length ? '<ol class="chemin">' + avant.map((l) => '<li>' + e(l.join(' + ')) + '</li>').join('') + '</ol>' : ''), pied: App.piedFin(p)
     };
     if (App.repondu(p)) return { id: id + 'a', corps: '<div class="titre"><h1>Mot envoyé</h1></div>' + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)) };
     return {
       id, son: d ? 'revele' : 'cartes', c: 'en-haut', corps: (d ? paire + '<div><label for="motJeu">Le mot qui relie ces deux-là</label>' : '<h1 class="centre">Écris un mot</h1><div><label for="motJeu">N\'importe lequel, sans le dire</label>')
-        + '<input type="text" id="motJeu" data-k="m' + p.r + '" maxlength="24" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Ton mot"></div>' + App.B('jeux.ecrire', 'Envoyer', { c: 'btn-primary', a: p.r, k: 'ok' }) + suite + App.rappelJeu(p) // en haut : visible au-dessus du clavier
+        + '<input type="text" id="motJeu" data-k="m' + p.r + '" maxlength="24" autocomplete="off" autocapitalize="sentences" spellcheck="false" placeholder="Ton mot"></div>' + App.B('jeux.ecrire', 'Envoyer', { c: 'btn-primary', a: p.r, k: 'ok' }) + App.dejaOnt(p) + (!d && App.partie.hote && !p.ont.length ? App.B('jeux.deuxmots', 'Partir de deux mots au hasard', { i: 'dices', k: 'hasard' }) : '') + suite + App.rappelJeu(p) // en haut : visible au-dessus du clavier
     };
   }
 };

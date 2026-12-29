@@ -129,10 +129,11 @@ App.JEU.dessin = function (p, x, id) {
   if (App.repondu(p)) return { id: id + 'a', corps: '<div class="titre"><h1>' + (!P.lien ? 'Ça partira au retour du réseau' : c && c.k ? 'Dessin envoyé' : 'C\'est envoyé') + '</h1></div>' + (c && c.k && P.mien.trace ? App.feuille(c.k, 'Ton dessin', 'petite') : '') + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: forcer };
   if (x.n > 1 && !c) return { id: id + 'c', corps: '<p class="doux centre" role="status">Ça arrive…</p>', pied: forcer };
   if (c && c.k) {
+    App.toile.DUREE = { 1: 120, 2: 90, 3: 60 }[x.niv] || 90;
     App.toile.ouvrir(c.k);
     return {
       id: id + 'd', son: 'cartes', c: 'en-haut dessiner', corps: '<div class="consigne"><h1>' + e(c.t) + '</h1><span id="chrono" data-k="chrono" role="timer" aria-label="Temps restant">' + App.toile.chrono() + '</span></div>'
-        + '<canvas id="toile" class="feuille" data-k="toile' + c.k + '" width="1000" height="1000" role="img" aria-label="Feuille à dessiner"></canvas>' + App.outils(),
+        + '<canvas id="toile" class="feuille" data-k="toile' + c.k + '" width="1000" height="1000" role="img" aria-label="Feuille à dessiner"></canvas>' + App.outils() + App.dejaOnt(p),
       pied: App.B('toile.envoyer', 'Envoyer mon dessin', { c: 'btn-primary', a: p.r, x: !App.toile.traits.length, k: 'ok' }) + (App.toile.reste() ? '' : forcer)
     };
   }
@@ -140,7 +141,7 @@ App.JEU.dessin = function (p, x, id) {
   return { // en haut : visible au-dessus du clavier
     id: id + 'e', son: c ? 'revele' : 'cartes', c: 'en-haut', corps: (c ? '' : '<h1 class="centre">Écris une phrase à dessiner</h1>') + '<div><label for="phrase">' + (c ? 'Que vois-tu sur ce dessin ?' : 'Une scène drôle, avec quelqu\'un d\'ici par exemple') + '</label>'
       + '<input type="text" id="phrase" data-k="p' + p.r + '" maxlength="' + App.JEUX.dessin.LONG + '" autocomplete="off" autocapitalize="sentences" placeholder="' + (c ? 'Ta description' : 'Ta phrase') + '"></div>'
-      + envoyer + (c ? App.feuille(c.v, 'Dessin à décrire') : App.B('dessin.idee', 'Donne-moi une idée', { k: 'idee', i: 'lightbulb' })) + App.rappelJeu(p),
+      + envoyer + (c ? App.feuille(c.v, 'Dessin à décrire') : App.B('dessin.idee', 'Donne-moi une idée', { k: 'idee', i: 'lightbulb' })) + App.dejaOnt(p) + App.rappelJeu(p),
     pied: p.ont.length ? forcer : ''
   };
 };
