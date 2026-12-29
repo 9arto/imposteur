@@ -77,6 +77,7 @@ App.fenetres.appli = () => App.tete('Réglages')
   + '<div class="reglage"><h3>Sons</h3>' + App.segments('menu.sons', [['oui', 'Oui'], ['non', 'Non']], App.db.data.sons ? 'oui' : 'non') + '<p>Ceux de toute la table sortent du téléphone de l\'organisateur : monte son volume et enlève le mode silencieux.</p></div>'
   + (App.partie.etat === 'joue' ? '' : '<div class="groupe">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>')
   + (App.partie.etat === 'joue' ? '' : '<div class="reglage"><h3>Mots et palmarès</h3><div class="deux">' + App.B('donnees.sauver', 'Sauvegarder', { i: 'download' }) + App.B('donnees.choisir', 'Restaurer', {}) + '</div><p>Un fichier à garder, au cas où le téléphone les efface. Restaurer ajoute, sans rien retirer.</p><input type="file" id="fichier" data-k="fichier" accept=".json,application/json" hidden></div>')
+  + App.B('minuit.essai', 'Essayer le décompte de minuit', {})
   + '<p class="doux petit centre">Version ' + App.VERSION + '</p>';
 App.actions['menu.sons'] = (v) => { App.db.data.sons = v === 'oui'; App.db.save(); App.son.reveiller(); App.son.jouer('atoi'); App.render(); };
 App.actions['menu.theme'] = (m) => { App.theme.set(m); App.render(); };

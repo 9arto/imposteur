@@ -14,8 +14,9 @@ App.ecrans.salon = function (p) {
     corps: '<button type="button" class="invite" data-act="ui.ouvrir" data-arg="qr" data-k="qr">' + App.qrPartie() + '<span>Scanne pour jouer ou tape le code<b>' + e(P.code) + '</b></span></button>'
       + '<h1 class="centre compte" data-k="n' + la.length + '">' + App.s(la.length, 'joueur') + '</h1>'
       + '<ul class="pastilles">' + la.map((j) => '<li data-k="' + e(j.id) + '"' + (P.absent(j.id) ? ' class="absent"' : '') + '>' + e(j.nom) + (j.id === P.moi() && la.length > 1 ? ' (toi)' : '') + '</li>').join('') + '</ul>'
-      + (P.hote ? '<div class="reglage choisit" data-k="qui"><h3>Qui choisit le jeu ?</h3>' + App.segments('salon.choisit', [['vote', 'On vote'], ['moi', 'Moi'], ['hasard', 'Le hasard']], p.choisit) + '</div>'
-        : '<p class="doux petit centre">' + { vote: 'Vous choisirez le jeu ensemble, par vote.', moi: e(App.vraiNom(P.hoteId())) + ' choisira le jeu.', hasard: 'Le jeu sera tiré au hasard.' }[p.choisit] + '</p>'),
+      + (P.hote ? '<div class="groupe" data-k="ambiance">' + App.B('ui.ouvrir', '', { c: 'ligne', a: 'ambiance', html: '<span>Ambiance : ' + (App.THEMES_Q[App.moteur.ambianceDe(P.S.reglages)] || 'à ma façon') + '</span>' + App.icon('chevron-right') }) + '</div>' : '')
+      + (P.hote ? '<div class="reglage choisit" data-k="qui"><h3>Qui choisit le jeu ?</h3>' + App.segments('salon.choisit', [['vote', 'On vote'], ['moi', 'Moi'], ['hasard', 'Hasard'], ['programme', 'Programme']], p.choisit) + '</div>'
+        : '<p class="doux petit centre">' + { vote: 'Vous choisirez le jeu ensemble, par vote.', moi: e(App.vraiNom(P.hoteId())) + ' choisira le jeu.', hasard: 'Le jeu sera tiré au hasard.', programme: 'Les jeux suivent le programme de la soirée.' }[p.choisit] + '</p>'),
     pied: (App.aUnClassement() ? '<div class="deux" data-k="deux">' + App.B('salon.partager', 'Inviter', { i: 'share-2', k: 'part' }) + App.B('classement.voir', 'Classement', { a: '', i: 'trophy', k: 'cl' }) + '</div>' : App.B('salon.partager', 'Envoyer le lien', { i: 'share-2', k: 'part' }))
       + (P.hote ? App.boutonJeu(p)
         : '<p class="doux centre" data-k="go">' + e(App.vraiNom(P.hoteId())) + ' lance le premier jeu.</p>')
@@ -70,7 +71,7 @@ App.REGLAGES.imposteur = function () {
     + App.B('ui.ouvrir', '', { c: 'ligne', a: 'famille', html: '<span>Mots de la famille : ' + App.db.data.famille.length + '</span>' + App.icon('chevron-right') }) + '</div>';
 };
 App.plusOptions = false;
-App.THEMES_Q = { famille: 'Famille', amis: 'Amis', couple: 'Couple', boulot: 'Boulot', souvenirs: 'Souvenirs', fetes: 'Fêtes' };
+App.THEMES_Q = { reveillon: 'Réveillon', famille: 'Famille', amis: 'Amis', couple: 'Couple', boulot: 'Boulot', souvenirs: 'Souvenirs', fetes: 'Fêtes', ete: 'Été', halloween: 'Halloween', anniversaire: 'Anniversaire' };
 App.reglagesQuestions = function (suite) {
   const r = App.partie.S.reglages, l = App.moteur.themesQ(r.themesQ);
   return '<div class="reglage"><h3>Autour de la table</h3><div class="puces">' + App.moteur.THEMES_Q.map((t) => { const oui = l.indexOf(t) >= 0; return App.B('salon.themeQ', App.THEMES_Q[t], { c: 'puce', a: t, p: oui, i: oui ? 'check' : 'plus' }); }).join('') + '</div><p>Coche ce qui vous ressemble, les questions se mélangent.</p></div>'
@@ -78,6 +79,12 @@ App.reglagesQuestions = function (suite) {
 };
 App.REGLAGES.qui = () => App.reglagesQuestions();
 App.REGLAGES.debat = () => { const r = App.partie.S.reglages; return App.reglagesQuestions('<div class="reglage"><h3>Débats sur vous</h3>' + App.segments('salon.prenoms', [['oui', 'Oui'], ['non', 'Non']], r.prenoms !== false ? 'oui' : 'non') + '<p>Certains débats portent sur quelqu\'un de la table.</p></div>'); };
+App.fenetres.ambiance = function () {
+  if (!App.partie.hote || !App.partie.S) return '';
+  const ici = App.moteur.ambianceDe(App.partie.S.reglages);
+  return App.tete('Ambiance de la soirée') + '<div class="puces">' + App.moteur.AMBIANCES.map((a) => App.B('salon.ambiance', App.THEMES_Q[a], { c: 'puce', a, p: a === ici, i: a === ici ? 'check' : 'plus' })).join('') + '</div><p class="doux petit">Les mots et les questions suivent. Tu peux encore ajuster dans chaque jeu.</p>';
+};
+App.actions['salon.ambiance'] = (a) => { App.fermer(); App.regler(App.moteur.ambiance(a)); };
 App.actions['salon.themeQ'] = (t) => {
   const l = App.moteur.themesQ(App.partie.S.reglages.themesQ), reste = l.filter((x) => x !== t);
   if (!reste.length) return App.ui.toast('Garde au moins un thème');

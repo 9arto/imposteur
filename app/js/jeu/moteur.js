@@ -46,10 +46,24 @@ App.moteur = {
     const connus = App.MOTS.map((t) => t.id);
     const th = Array.isArray(r.themes) ? connus.filter((id) => r.themes.indexOf(id) >= 0) : null;
     return { modes: this.lireModes(r, d.modes[0]), nb: un(r.nb, [1, 2], d.nb), manches: un(r.manches, [3, 5, 7], d.manches), tours: un(r.tours, [1, 2, 3], d.tours), debat: un(r.debat, [0, 1, 2, 3], d.debat),
-      themes: th && th.join() !== this.themesDe('famille').join() ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme), defis: r.defis !== false, appui: r.appui === true, choisit: un(r.choisit, ['vote', 'moi', 'hasard'], d.choisit), complice: r.complice === true,
+      themes: th && th.join() !== this.themesDe('famille').join() ? th : null, famille: r.famille !== false, forme: un(r.forme, this.FORMES.concat('surprise'), d.forme), defis: r.defis !== false, appui: r.appui === true, choisit: un(r.choisit, ['vote', 'moi', 'hasard', 'programme'], d.choisit), complice: r.complice === true,
       themesQ: this.themesQ(r.themesQ), prenoms: r.prenoms !== false };
   },
-  THEMES_Q: ['famille', 'amis', 'couple', 'boulot', 'souvenirs', 'fetes'], // thèmes des questions et des débats
+  /* Ambiance de soirée : règle d'un coup les mots d'Imposteur et les thèmes des autres jeux. Rien de plus n'est gardé. */
+  AMBIANCES: ['reveillon', 'famille', 'amis', 'couple', 'ete', 'halloween', 'anniversaire'],
+  ambiance(a) {
+    if (a === 'reveillon') return { themes: ['noel', 'reveillon'], themesQ: ['reveillon', 'fetes'] };
+    if (a === 'ete' || a === 'halloween' || a === 'anniversaire') return { themes: [a], themesQ: [a] };
+    if (a === 'amis') return { themes: this.themesDe('amis'), themesQ: ['amis', 'boulot', 'souvenirs'] };
+    if (a === 'couple') return { themes: this.themesDe('tous'), themesQ: ['couple'] };
+    return { themes: null, themesQ: ['famille'] };
+  },
+  /* L'ambiance en cours, ou '' si on a réglé à la main. */
+  ambianceDe(r) {
+    const cle = (x) => { const n = this.reglages(Object.assign({}, r, x)); return JSON.stringify([n.themes, n.themesQ]); }, ici = cle({});
+    return this.AMBIANCES.find((a) => cle(this.ambiance(a)) === ici) || '';
+  },
+  THEMES_Q: ['reveillon', 'famille', 'amis', 'couple', 'boulot', 'souvenirs', 'fetes', 'ete', 'halloween', 'anniversaire'], // thèmes des questions et des débats
   themesQ(l) { const r = this.THEMES_Q.filter((t) => Array.isArray(l) && l.indexOf(t) >= 0); return r.length ? r : ['famille']; },
   /* Questions écrites par la famille : { j: 'qui' ou 'debat', q }. 60 au plus, 140 signes, sans doublon. */
   maison(l) {

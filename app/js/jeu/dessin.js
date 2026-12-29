@@ -73,7 +73,7 @@ App.JEUX.dessin = {
     S.ordre.forEach((id) => {
       const f = x.fils[this._fil(S, id)], a = x.rep[id];
       if (a === 1) f.push({ id, d: x.cles[id] }); else if (a !== undefined) f.push({ id, t: a });
-      else if (x.n === 1) f.push({ id: '', t: App.table.piocher(S, 'dessin', App.QUESTIONS.dessin) });
+      else if (x.n === 1) f.push({ id: '', t: App.table.piocherSoir(S, 'dessin', App.QUESTIONS.dessin) });
     });
     x.cles = {};
     if (x.n < x.tot) {

@@ -1,6 +1,39 @@
 /* Ramdam — LES JEUX : leurs règles, sans écran ni réseau (voir table.js). Un nouveau jeu = un bloc ici, un écran dans ecrans/jeux.js, ses questions dans questions.js.
    e = étape : 'q' on répond, 'b' le résultat de la question, 'fin' l'écran de fin des jeux à deux (score commun, hors classement de la soirée). */
 window.App = window.App || {};
+
+/* Deux mots tapés au clavier sont-ils le même ? On pardonne la casse, les accents, les accords, le petit mot devant et la faute légère.
+   Mais un mot ne doit jamais passer pour un autre : dans le doute, ils sont différents. */
+App.sans_petit_mot = (mot) => String(mot || '').replace(/œ/gi, 'oe').normalize('NFD').replace(/c\u0327/gi, 's').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+  .replace(/^((le|la|les|un|une|des|du|de|au|aux|a|mon|ma|mes|ton|ta|tes|son|sa|ses|notre|votre|leur|ce|cet|cette|ces) +|(l|d) *['’] *)+/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+/* Des mots voisins qui n'ont rien à voir : jamais confondus. */
+App.FAUX_AMIS = 'mer mere maire|pere paire pair|vin vingt|mal male malle|sel selle|bal balle|col colle|cou coup cout|foi foie fois|pois poids|port porc porte|cane canne|tante tente|ver verre vert vers|seau saut sot|date datte|compte conte comte|champ chant|pain pin|poisson poison|desert dessert|mont monte|car quart|cour cours court|sol sole|bar barre|reine renne|voie voix|pause pose'.split('|').map((g) => g.split(' '));
+App.son_du_mot = (mot) => App.sans_petit_mot(mot).split(' ').map((w) => {
+  if (w.length > 3) w = w.replace(/[sx]$/, ''); // pluriel
+  if (w.length > 5) w = w.replace(/n[td]$/, 'n').replace(/(er|ez)$/, 'e');
+  w = w.replace(/euse$/, 'eur').replace(/trice$/, 'teur').replace(/ive$/, 'if').replace(/(en|on)ne$/, '$1'); // féminin
+  return w.length > 3 ? w.replace(/([aeiourldtn])e$/, '$1') : w;
+}).join('').replace(/ph/g, 'f').replace(/sch|sh|ch/g, 'C').replace(/h/g, '')
+  .replace(/eau|au/g, 'o').replace(/ai|ei/g, 'e').replace(/y/g, 'i')
+  .replace(/qu|q|ck|k/g, 'K').replace(/c(?=[ei])/g, 's').replace(/c/g, 'K').replace(/gu(?=[ei])/g, 'G').replace(/g(?=[ei])/g, 'j').replace(/g/g, 'G')
+  .replace(/([aeiou])s(?=[aeiou])/g, '$1z')
+  .replace(/(a|e)[nm](?![aeiounm])/g, 'A')
+  .replace(/([a-zA-Z])\1+/g, '$1');
+App.pareil = (a, b) => {
+  const u = App.sans_petit_mot(a).replace(/ /g, ''), v = App.sans_petit_mot(b).replace(/ /g, '');
+  if (!u || !v) return false;
+  if (u === v) return true;
+  const rang = (g, m) => (g.indexOf(m) >= 0 ? g.indexOf(m) : g.indexOf(m.replace(/s$/, '')));
+  if (App.FAUX_AMIS.some((g) => rang(g, u) >= 0 && rang(g, v) >= 0 && rang(g, u) !== rang(g, v))) return false;
+  const x = App.son_du_mot(a), y = App.son_du_mot(b);
+  if (x === y) return true;
+  if (/[0-9]/.test(u + v) || u[0] !== v[0]) return false;
+  const court = u.length < v.length ? u : v, long = court === u ? v : u;
+  let i = 0; while (i < court.length && court[i] === long[i]) i++;
+  if (u.length === v.length) return u.length >= 6 && u[i] === v[i + 1] && u[i + 1] === v[i] && u.slice(i + 2) === v.slice(i + 2); // deux lettres inversées
+  return court.length >= 8 && long.length === court.length + 1 && court.slice(i) === long.slice(i + 1); // une lettre oubliée, sur un mot long seulement
+};
+
 App.JEUX = {
   imposteur: { min: 4, max: 12, reglable: true }, // ses règles sont dans moteur.js
 
@@ -64,7 +97,7 @@ App.JEUX = {
       const la = App.moteur.dedans(S), x = S.x;
       do x.n++; while (x.n <= x.tot && la.indexOf(S.ordre[(x.n - 1) % S.ordre.length]) < 0);
       if (x.n > x.tot) { x.n = x.tot; if (x.coop) { x.e = 'fin'; return; } return App.moteur.finir(S); }
-      const p = App.table.piocher(S, 'onde', App.table.amis(S, 'onde')).split('|');
+      const p = App.table.piocherSoir(S, 'onde', App.table.amis(S, 'onde')).split('|');
       x.guide = S.ordre[(x.n - 1) % S.ordre.length]; x.g = p[0]; x.d = p[1]; x.cible = 4 + Math.floor(App.moteur.hasard() * 93);
       App.table.etape(S, 'q');
     },
@@ -92,7 +125,7 @@ App.JEUX = {
     debut(S) { S.x.tot = this.QUESTIONS; S.x.total = 0; this.suivant(S); },
     suivant(S) {
       const x = S.x; if (x.n >= x.tot) { x.e = 'fin'; return; }
-      const q = App.table.piocher(S, 'connais', App.table.amis(S, 'connais')).split('|');
+      const q = App.table.piocherSoir(S, 'connais', App.table.amis(S, 'connais')).split('|');
       x.n++; x.q = q[0]; x.o = q.slice(1); x.sujet = S.ordre[(x.n - 1) % 2]; App.table.etape(S, 'q');
     },
     doit(S) { return S.x.e === 'q' ? App.moteur.dedans(S) : null; },
@@ -110,10 +143,74 @@ App.JEUX = {
     lire(S, a) { if (typeof a !== 'string') return undefined; const m = a.replace(/\s+/g, ' ').trim().slice(0, 24); return this.cle(m) ? m : undefined; },
     clore(S) {
       const x = S.x, m = S.ordre.map((id) => x.rep[id]); x.mots.push(m); // dans l'ordre de S.ordre
-      if (this.cle(m[0]) === this.cle(m[1])) { x.trouve = true; x.e = 'fin'; } else if (x.n >= x.tot) x.e = 'fin';
+      if (App.pareil(m[0], m[1])) { x.trouve = true; x.e = 'fin'; } else if (x.n >= x.tot) x.e = 'fin';
       else { x.n++; App.table.etape(S, 'q'); }
     },
     suivant() {},
     vue(S) { return { tot: S.x.tot, mots: S.x.mots, trouve: S.x.trouve }; }
+  },
+
+  /* Mimes : une personne reçoit un mot en secret et le mime ; qui trouve marque 2 points, qui mime 1. */
+  mimes: {
+    min: 3, max: 12, forme: { tot: 'n', guide: 'id', trouve: 'id', mot: 't', gains: 'dico' },
+    debut(S) { const n = S.ordre.length; S.x.tot = n * (n < 5 ? 2 : 1); this.suivant(S); },
+    suivant(S) {
+      const la = App.moteur.dedans(S), x = S.x;
+      do x.n++; while (x.n <= x.tot && la.indexOf(S.ordre[(x.n - 1) % S.ordre.length]) < 0);
+      if (x.n > x.tot) { x.n = x.tot; return App.moteur.finir(S); }
+      x.guide = S.ordre[(x.n - 1) % S.ordre.length]; x.mot = App.table.piocher(S, 'mimes', App.QUESTIONS.mimes); x.trouve = '';
+      App.table.etape(S, 'q');
+    },
+    doit(S) { return S.x.e === 'q' ? App.moteur.dedans(S).filter((id) => id === S.x.guide) : null; },
+    lire(S, a) { return a === '-' || (a !== S.x.guide && App.moteur.dedans(S).indexOf(a) >= 0) ? a : undefined; },
+    clore(S) {
+      const x = S.x, a = x.rep[x.guide]; x.gains = {}; x.trouve = a && a !== '-' && App.moteur.dedans(S).indexOf(a) >= 0 ? a : '';
+      if (x.trouve) { x.gains[x.trouve] = 2; x.gains[x.guide] = 1; App.table.gagner(S, x.trouve, 2); App.table.gagner(S, x.guide, 1); }
+      App.table.mancheFinie(S); x.e = 'b';
+    },
+    depart(S) { if (S.x.e === 'q' && App.moteur.dedans(S).indexOf(S.x.guide) < 0) this.suivant(S); },
+    secret(S, id) { return S.x.e === 'q' && id === S.x.guide ? S.x.mot : null; },
+    lireCarte(c) { return typeof c === 'string' && c ? c.slice(0, 80) : null; },
+    vue(S) { const x = S.x, b = x.e === 'b'; return { tot: x.tot, guide: x.guide, trouve: b ? x.trouve : '', mot: b ? x.mot : '', gains: b ? x.gains : {} }; }
+  },
+
+  /* Petit bac : une lettre, quatre catégories. e = 'q' on écrit, 'v' on vérifie une catégorie à la fois, 'b' les points.
+     Mot valable et seul de son espèce : 2 points ; trouvé à plusieurs : 1 point. */
+  bac: {
+    min: 2, max: 12, QUESTIONS: 3, CATS: 4, LETTRES: 'ABCDEFGHIJLMNOPRSTUV', DUREE: 90,
+    forme: { tot: 'n', l: 't', cats: 'textes', k: 'n', mots: 'listes', non: 'textes', gains: 'dico' },
+    cle(m) { return App.sans_petit_mot(m).replace(/ /g, '').replace(/(.{3,})[sx]$/, '$1'); },
+    bon(lettre, mot) { const c = lettre.toLowerCase(); return !!this.cle(mot) && (this.cle(mot).charAt(0) === c || String(mot).trim().charAt(0).toLowerCase() === c); },
+    debut(S) { S.x.tot = this.QUESTIONS; S.x.deja = ''; this.suivant(S); },
+    suivant(S) {
+      const x = S.x;
+      if (x.e === 'v') { if (x.k + 1 < x.cats.length) { x.k++; App.table.etape(S, 'v'); return; } return this.compter(S); }
+      if (x.n >= x.tot) return App.moteur.finir(S);
+      x.n++; x.l = App.moteur.tirer(this.LETTRES.split('').filter((c) => x.deja.indexOf(c) < 0)); x.deja += x.l;
+      x.cats = []; for (let i = 0; i < this.CATS; i++) x.cats.push(App.table.piocher(S, 'bac', App.QUESTIONS.bac.filter((c) => x.cats.indexOf(c) < 0)));
+      x.k = 0; x.mots = {}; x.non = []; x.gains = {}; App.table.etape(S, 'q');
+    },
+    doit(S) { return S.x.e === 'q' ? App.moteur.dedans(S) : null; },
+    lire(S, a) { return Array.isArray(a) && a.length === S.x.cats.length && a.every((m) => typeof m === 'string') ? a.map((m) => m.replace(/\s+/g, ' ').trim().slice(0, 20)) : undefined; },
+    clore(S) { const x = S.x; x.mots = {}; App.moteur.dedans(S).forEach((id) => { if (x.rep[id]) x.mots[id] = x.rep[id]; }); x.k = 0; App.table.etape(S, 'v'); },
+    /* L'organisateur refuse (ou reprend) un mot. */
+    refuser(S, cle) {
+      const x = S.x, p = String(cle).split(':'); if (x.e !== 'v' || +p[1] !== x.k || !x.mots[p[0]]) return false;
+      const i = x.non.indexOf(cle); if (i < 0) x.non.push(cle); else x.non.splice(i, 1);
+      return true;
+    },
+    /* Points d'une catégorie : { id: 0, 1 ou 2 }. */
+    points(x, k, ids) {
+      const ok = ids.filter((id) => x.mots[id] && this.bon(x.l, x.mots[id][k]) && x.non.indexOf(id + ':' + k) < 0), r = {};
+      ids.forEach((id) => { r[id] = 0; });
+      ok.forEach((id) => { r[id] = ok.some((b) => b !== id && App.pareil(x.mots[id][k], x.mots[b][k])) ? 1 : 2; });
+      return r;
+    },
+    compter(S) {
+      const x = S.x, la = App.moteur.dedans(S); x.gains = {}; la.forEach((id) => { x.gains[id] = 0; });
+      x.cats.forEach((c, k) => { const p = this.points(x, k, la); la.forEach((id) => { x.gains[id] += p[id]; }); });
+      la.forEach((id) => App.table.gagner(S, id, x.gains[id])); App.table.mancheFinie(S); x.e = 'b';
+    },
+    vue(S) { const x = S.x, q = x.e === 'q'; return { tot: x.tot, l: x.l, cats: x.cats, k: x.k, mots: q ? {} : x.mots, non: q ? [] : x.non, gains: x.e === 'b' ? x.gains : {} }; }
   }
 };

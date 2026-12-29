@@ -6,7 +6,9 @@
    vue (public, jamais le secret), forme (types attendus par les autres téléphones), et s'il le faut secret(S, id) (tous: true si chacun en reçoit un), lireCarte et depart. */
 window.App = window.App || {};
 App.table = {
-  MODES: ['vote', 'moi', 'hasard'], // qui choisit le jeu
+  MODES: ['vote', 'moi', 'hasard', 'programme'],
+  ORDRE: ['qui', 'imposteur', 'onde', 'dessin', 'mimes', 'connais', 'meme', 'bac', 'debat'], // ordre du programme de soirée
+  PROG: 5, // qui choisit le jeu
   MIN: 2,
 
   jeu(S) { return S.phase === 'jeu' ? App.JEUX[S.jeu] : null; },
@@ -37,6 +39,16 @@ App.table = {
     S.roue = { n: (S.roue ? S.roue.n : 0) + 1, l, k }; // chaque téléphone fait tourner sa roue jusqu'à k
     return true;
   },
+  /* Programme : une suite de jeux décidée d'avance ; fini, on en recommence une. */
+  programme(S) {
+    const ici = this.ici(S); if (!this.libre(S) || !ici.length) return false;
+    let pr = S.prog, i = pr ? pr.i : 0;
+    while (pr && i < pr.l.length && ici.indexOf(pr.l[i]) < 0) i++;
+    if (!pr || i >= pr.l.length) { pr = { l: this.ORDRE.filter((k) => ici.indexOf(k) >= 0).slice(0, this.PROG), i: 0 }; i = 0; }
+    if (!this.prendre(S, pr.l[i])) return false;
+    S.prog = { l: pr.l, i: i + 1 };
+    return true;
+  },
   /* Un jeu vient d'être choisi. S'il a des réglages (reglable), on reste au salon avec ce jeu : l'organisateur règle puis commence. */
   prendre(S, k) {
     if ((!this.libre(S) && S.phase !== 'choix') || this.ici(S).indexOf(k) < 0) return false;
@@ -60,6 +72,9 @@ App.table = {
     if (!l.length) this.salon(S); else this.prendre(S, App.moteur.tirer(l.filter((k) => (n[k] || 0) === haut)));
   },
 
+  /* Podium de la soirée : un compteur, chaque téléphone l'ouvre quand il change. */
+  podium(S) { if (!S.soiree) return false; S.podium = (S.podium || 0) + 1; return true; },
+
   /* ---------- Pendant un jeu ---------- */
   /* Nouvelle question : nouveau n°, plus aucune réponse. */
   etape(S, e) { S.r++; S.x.e = e; S.x.rep = {}; },
@@ -74,6 +89,12 @@ App.table = {
     if (!l.length) { const ici = new Set(liste.map((t) => this.trace(t))); vues = vues.filter((v) => !ici.has(v)); l = liste; }
     const t = App.moteur.tirer(l); S.faites[cle] = vues.concat(this.trace(t)).slice(-600);
     return t;
+  },
+  /* Ambiance à thème (réveillon, été…) : ses questions sortent d'abord, puis les habituelles. */
+  piocherSoir(S, cle, liste) {
+    const sp = [].concat(...(S.reglages.themesQ || []).map((t) => App.QUESTIONS[cle + t[0].toUpperCase() + t.slice(1)] || [])), vues = (S.faites || {})[cle] || [];
+    const neuves = sp.filter((t) => vues.indexOf(this.trace(t)) < 0);
+    return this.piocher(S, cle, neuves.length ? neuves : liste);
   },
   /* Les questions des thèmes choisis, plus celles écrites par la famille. */
   paquet(S, jeu) {
@@ -138,7 +159,7 @@ App.table = {
   },
   vue(S) {
     const p = App.moteur.vue(S), J = this.jeu(S);
-    p.jeu = S.jeu || (S.phase === 'salon' || S.phase === 'choix' ? '' : 'imposteur'); if (S.roue) p.roue = S.roue; p.choisit = this.MODES.indexOf(S.reglages.choisit) >= 0 ? S.reglages.choisit : 'vote';
+    p.jeu = S.jeu || (S.phase === 'salon' || S.phase === 'choix' ? '' : 'imposteur'); if (S.roue) p.roue = S.roue; if (S.podium) p.podium = S.podium; if (S.prog) p.prog = S.prog; p.choisit = this.MODES.indexOf(S.reglages.choisit) >= 0 ? S.reglages.choisit : 'vote';
     if (S.phase === 'fin' && p.jeu !== 'imposteur') p.titres = {};
     if (S.phase !== 'choix' && !J) return p;
     p.x = J ? Object.assign({ e: S.x.e, n: S.x.n }, J.vue(S)) : { e: 'v', l: S.x.l };
@@ -153,6 +174,7 @@ App.table = {
     const n = (v) => (typeof v === 'number' && isFinite(v) ? Math.round(v) : 0), t = (v) => (typeof v === 'string' ? v.slice(0, 160) : ''), l = (v) => (Array.isArray(v) ? v.slice(0, 40) : []);
     const dico = (v) => { const r = {}; Object.keys(v && typeof v === 'object' ? v : {}).slice(0, 40).forEach((k) => { if (bonId(k)) r[k] = n(v[k]); }); return r; };
     const lecteurs = { n, t, b: (v) => v === true, id: (v) => (bonId(v) ? v : ''), ids: (v) => l(v).filter(bonId), textes: (v) => l(v).map(t), dico, paires: (v) => l(v).map((y) => [t(l(y)[0]), t(l(y)[1])]) };
+    lecteurs.listes = (v) => { const r = {}; Object.keys(v && typeof v === 'object' ? v : {}).slice(0, 40).forEach((k) => { if (bonId(k)) r[k] = l(v[k]).map(t); }); return r; };
     const q = { e: t(x.e), n: n(x.n) };
     Object.keys(forme).forEach((k) => { q[k] = lecteurs[forme[k]](x[k]); });
     if (p.phase === 'choix') q.l = q.l.filter((k) => Object.prototype.hasOwnProperty.call(App.JEUX, k));

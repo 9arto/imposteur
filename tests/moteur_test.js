@@ -260,7 +260,7 @@ for (let s = debut; s < debut + combien; s++) {
 }
 { // groupes de thèmes : « En famille » par défaut, sans aucun mot « entre amis », même au hasard
   const nb = (g) => M.themesDe(g).length, amis = new Set([].concat(...App.MOTS.filter((t) => t.pour === 'amis').map((t) => t.paires.join('|').split('|')))), jamais = new Set([].concat(...App.MOTS.filter((t) => !t.pour).map((t) => t.paires.join('|').split('|'))));
-  ok(nb('famille') === 17 && nb('amis') === 13 && nb('tous') === 24, 'taille des groupes');
+  ok(nb('famille') === 21 && nb('amis') === 17 && nb('tous') === 28, 'taille des groupes');
   ['famille', 'amis', 'tous'].forEach((g) => { const r = M.reglages({ themes: M.themesDe(g) }); ok(M.groupe(r.themes) === g && (r.themes === null) === (g === 'famille'), 'groupe ' + g); });
   ok(M.groupe(['noel']) === '' && M.groupe([]) === '', 'choix à la main');
   graine(5); const F = partie(5, { mode: 'hasard' }), A = partie(5, { mode: 'hasard', themes: M.themesDe('amis') }), N = partie(5, { mode: 'hasard', themes: ['noel'] }), Q = partie(5, { mode: 'hasard', themes: ['marques'] });

@@ -1,5 +1,20 @@
 # Suivi
 
+## 29/12/2026 — 0.16.0 préparée, PAS publiée : « tout avant le 31 »
+- Fait : décompte de minuit (31/12, sur tous les téléphones ; essai dans les Réglages) ; podium de la soirée avec titres ; thèmes Été, Halloween, Anniversaire (mots et questions) ; apparitions animées ; choix du jeu « Programme » (5 jeux à la suite) ; jeux Petit bac et Mimes.
+- Ajouté à la demande de Jérémy : Même mot et Petit bac tolèrent majuscules, accents et fautes d'orthographe.
+- Publié le 29/12 sur demande de Jérémy avant la fin de `tools/verifs.sh` (lancé en fond).
+- Testé : voir la ligne « Vérifications » ci-dessous.
+- Non testé : vrais téléphones, vraie base, clavier iPhone sur le Petit bac, minuit réel.
+- Sauvegarde d'avant : `sauvegardes/app-2026-12-29-v0.15.0-avant-ajouts/`.
+
+## 29/12/2026 — 0.15.0 préparée, PAS publiée : ambiance de soirée et pack Réveillon
+- Fait : au salon, l'organisateur choisit « Réveillon, Famille, Amis, Couple » (règle les mots d'Imposteur et les thèmes de questions ; rien à l'écran si réglé à la main). Pack Réveillon : 20 paires de mots, 24 « Qui de nous », 12 débats, 20 cibles de longueur d'onde, 15 « Tu me connais », 30 dessins. Version d'avant : `sauvegardes/app-2026-12-29-v0.14.0/`.
+- Testé : suites ; 3 soirées filmées en Réveillon (5, 12, dessin) : 0 alerte. `verifs.sh` : tout est bon (suites, 2 parties filmées, pannes 12/12 WebKit et Chromium), après correction d'un défilement du salon sur petit écran.
+- Non testé : vrais téléphones, vraie base.
+- Jérémy (29/12) : l'appli a été essayée sur iPhone et fonctionne (version publiée).
+- Écartés pour après le 31 : programme de soirée, gages, décor par ambiance.
+
 ## 27/12/2026 — 0.14.0 publiée (« publie ») : changer de mot, mots « En famille »
 - Fait : « Changer de mot » (menu ☰ de l'organisateur ; cartes, indices, débat), même manche redistribuée sans points. 26 paires « En famille » remplacées par des références connues à 70 ans ; « Télé et jeux vidéo » devient « À la télé ». Copie d'avant : `sauvegardes/mots-2026-12-27.js`.
 - Testé : suites, 2 parties filmées (12 petit clair, 5 grand sombre) 0 alerte, pannes 12/12 WebKit et Chromium.

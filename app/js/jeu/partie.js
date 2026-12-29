@@ -173,6 +173,9 @@ App.partie = {
     q.jeu = connu ? p.jeu : ['salon', 'choix'].indexOf(p.phase) < 0 ? 'imposteur' : ''; q.choisit = App.table.MODES.indexOf(p.choisit) >= 0 ? p.choisit : 'vote'; q.doit = ids(p.doit);
     const ro = p.roue, jeux = ro && Array.isArray(ro.l) ? ro.l.filter((k) => Object.prototype.hasOwnProperty.call(App.JEUX, String(k))).slice(0, 12) : [];
     q.roue = ro && n(ro.n) > 0 && jeux.indexOf(ro.k) >= 0 ? { n: n(ro.n), l: jeux, k: ro.k } : null;
+    q.podium = n(p.podium);
+    const g2 = p.prog, pl = g2 && Array.isArray(g2.l) ? g2.l.filter((k) => Object.prototype.hasOwnProperty.call(App.JEUX, String(k))).slice(0, 12) : [];
+    q.prog = pl.length ? { l: pl, i: Math.max(0, Math.min(pl.length, n(g2.i))) } : null;
     q.x = p.phase === 'choix' || p.phase === 'jeu' ? App.table.lireX(p, (id) => this.bonId(id)) : null;
     return q;
   },

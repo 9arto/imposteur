@@ -14,7 +14,11 @@ App.FICHES = {
   connais: { nom: 'Tu me connais ?', court: 'Devine ce que l\'autre répond.', debut: 'L\'un répond pour de vrai, l\'autre devine. Puis on échange.',
     regles: ['Une question porte sur l\'un de vous deux.', 'Cette personne répond pour de vrai. L\'autre devine sa réponse, en secret.', 'On compare, puis on échange les rôles.'], plus: '10 questions, à deux. Un score commun : le vrai jeu, c\'est la discussion qui suit.' },
   meme: { nom: 'Même mot', court: 'Écrivez le même mot sans parler.', debut: 'But du jeu : finir par écrire le même mot, sans se parler.',
-    regles: ['Chacun écrit un mot, n\'importe lequel. On dévoile les deux.', 'Chacun cherche alors, sans parler, le mot qui relie ces deux-là. Avec « plage » et « neige » : « vacances » ?', 'On recommence avec les deux nouveaux mots, jusqu\'à écrire le même.', 'Un mot déjà joué ne peut pas resservir.'], plus: 'À deux, en 12 essais au plus.' }
+    regles: ['Chacun écrit un mot, n\'importe lequel. On dévoile les deux.', 'Chacun cherche alors, sans parler, le mot qui relie ces deux-là. Avec « plage » et « neige » : « vacances » ?', 'On recommence avec les deux nouveaux mots, jusqu\'à écrire le même. Majuscules, accents et petites fautes ne comptent pas.', 'Un mot déjà joué ne peut pas resservir.'], plus: 'À deux, en 12 essais au plus.' },
+  mimes: { nom: 'Mimes', court: 'Fais deviner sans un mot.', debut: 'Pas un mot, pas un bruit : seulement des gestes. Qui trouve gagne 2 points.',
+    regles: ['Une personne reçoit un mot en secret sur son téléphone.', 'Elle le mime, sans parler ni faire de bruit. Les autres devinent à voix haute.', 'Elle touche le nom de la première personne qui a trouvé : 2 points pour elle, 1 pour le mime.'], plus: 'De 3 à 12 joueurs, chacun mime à son tour.' },
+  bac: { nom: 'Petit bac', court: 'Une lettre, quatre mots.', debut: 'Trouve des mots que les autres n\'auront pas : 2 points s\'ils sont uniques.',
+    regles: ['Une lettre et quatre catégories s\'affichent sur tous les téléphones.', 'Chacun écrit un mot par catégorie qui commence par cette lettre. Tu as 90 secondes.', 'On vérifie ensemble. L\'organisateur peut toucher un mot pour le refuser.', 'Mot valable et unique : 2 points. Trouvé par plusieurs, même écrit un peu autrement : 1 point.'], plus: '3 lettres, de 2 à 12 joueurs.' }
 };
 App.nomJeu = (k) => (App.FICHES[k] || {}).nom || '';
 App.pourCombien = (k) => { const J = App.JEUX[k]; return J.max === J.min ? 'à deux' : 'de ' + J.min + ' à ' + J.max; };
@@ -26,6 +30,10 @@ App.boutonJeu = function (p, suite) {
   if (la < App.table.MIN) return App.B('jeux.voter', 'Encore 1 joueur', { c: 'btn-primary', x: true, k: 'jeu' });
   if (p.choisit === 'moi') return App.B('ui.ouvrir', suite ? 'Choisir le jeu suivant' : 'Choisir un jeu', { c: 'btn-primary', a: 'jeux', k: 'jeu' });
   if (p.choisit === 'hasard') return App.B('jeux.hasard', suite ? 'Jeu suivant, au hasard' : 'Jeu au hasard', { c: 'btn-primary', k: 'jeu' });
+  if (p.choisit === 'programme') {
+    const pr = p.prog, k = pr && pr.i < pr.l.length ? pr.l[pr.i] : '';
+    return App.B('jeux.programme', k ? (pr.i ? 'Suite' : 'Programme') + ' : ' + App.nomJeu(k) + ' (' + (pr.i + 1) + '/' + pr.l.length + ')' : pr ? 'Nouveau programme' : 'Lancer le programme', { c: 'btn-primary', k: 'jeu' });
+  }
   return App.B('jeux.voter', suite ? 'Voter pour le jeu suivant' : 'Voter pour un jeu', { c: 'btn-primary', k: 'jeu' });
 };
 /* Bas d'écran quand un jeu est fini. */
@@ -34,7 +42,7 @@ App.piedFin = function (p) {
   if (!P.hote) return '<p class="doux centre">' + App.ui.esc(App.vraiNom(P.hoteId())) + ' lance la suite.</p>';
   return App.boutonJeu(p, true) + '<div class="deux" data-k="fin2">' + App.B('jeux.rejouer', 'Rejouer', { a: p.jeu, k: 're' }) + App.B('jeux.salon', 'Salon', { k: 'sal', l: 'Retour au salon' }) + '</div>';
 };
-App.ICONE_JEU = { imposteur: 'venetian-mask', qui: 'users', debat: 'flag', onde: 'waves', connais: 'heart', meme: 'equal', dessin: 'pencil' };
+App.ICONE_JEU = { imposteur: 'venetian-mask', qui: 'users', debat: 'flag', onde: 'waves', connais: 'heart', meme: 'equal', dessin: 'pencil', mimes: 'hand', bac: 'type' };
 App.badge = (k, c) => (App.ICONE_JEU[k] ? '<i class="badge j-' + k + (c ? ' ' + c : '') + '" aria-hidden="true">' + App.icon(App.ICONE_JEU[k]) + '</i>' : '');
 App.ligneJeu = (k) => App.badge(k) + '<span><b>' + App.nomJeu(k) + '</b><small>' + App.FICHES[k].court + '</small></span>';
 App.fenetres.jeux = function () {
@@ -44,6 +52,7 @@ App.fenetres.jeux = function () {
     + (non.length ? '<p class="doux petit">Pas possible maintenant : ' + non.map((k) => App.nomJeu(k) + ' (' + (App.table.possibles(P.S.joueurs.filter((j) => j.la).length).indexOf(k) >= 0 ? 'aucun thème choisi' : App.pourCombien(k)) + ')').join(', ') + '.</p>' : '');
 };
 App.actions['jeux.voter'] = () => App.partie.commander((m, S) => App.table.voter(S));
+App.actions['jeux.programme'] = () => App.partie.commander((m, S) => App.table.programme(S));
 App.actions['jeux.hasard'] = () => App.partie.commander((m, S) => App.table.hasard(S));
 App.actions['jeux.lancer'] = (k) => { App.fermer(); App.partie.commander((m, S) => App.table.prendre(S, k)); }; // choisi dans la liste
 App.actions['jeux.rejouer'] = (k) => { App.fermer(); App.partie.commander((m, S) => App.table.lancer(S, k)); }; // part tout de suite
@@ -109,11 +118,68 @@ App.actions['jeux.ecrire'] = (r) => {
   const c = document.getElementById('motJeu'), p = App.partie.pub; if (!c || +r !== p.r) return;
   const M = App.JEUX.meme, m = c.value.replace(/\s+/g, ' ').trim(), k = M.cle(m);
   if (!k) return App.ui.toast('Écris un mot');
-  if (p.x.mots.some((l) => l.some((y) => M.cle(y) === k))) return App.ui.toast('Ce mot a déjà servi');
+  if (p.x.mots.some((l) => l.some((y) => App.pareil(y, m)))) return App.ui.toast('Ce mot a déjà servi');
   c.blur(); App.partie.jouer({ a: m });
 };
 
+App.actions['jeux.mime'] = (r) => { const a = App.sel.l[0]; if (a !== undefined && +r === App.partie.pub.r) App.partie.jouer({ a }); };
+App.actions['jeux.refuser'] = (c) => App.partie.commander((m, S) => App.table.libre(S) ? false : S.jeu === 'bac' && App.JEUX.bac.refuser(S, c));
+/* Petit bac : le temps court sur chaque téléphone ; à zéro, ce qui est écrit part tout seul. */
+App.bac = { cle: '', fin: 0 };
+App.actions['jeux.bac'] = (r) => {
+  const p = App.partie.pub, l = Array.from(document.querySelectorAll('.bac input')); if (!p || p.jeu !== 'bac' || +r !== p.r || !l.length) return;
+  document.activeElement.blur(); App.partie.jouer({ a: l.map((c) => c.value.replace(/\s+/g, ' ').trim().slice(0, 20)) });
+};
+App.bacReste = () => Math.max(0, Math.ceil((App.bac.fin - Date.now()) / 1000));
+if (typeof document !== 'undefined') setInterval(() => {
+  const el = document.getElementById('bacTemps'); if (!el) return;
+  const s = App.bacReste(); el.textContent = s + ' s';
+  if (!s) App.actions['jeux.bac'](el.dataset.r);
+}, 500);
+
 App.JEU = {
+  mimes(p, x, id) {
+    const P = App.partie, moi = P.moi(), e = App.ui.esc, nom = App.vraiNom(x.guide);
+    if (x.e === 'b') return {
+      id, son: 'revele', corps: '<div class="titre"><p class="doux">Il fallait mimer</p><h1>' + App.fin(x.mot) + '</h1><p>' + (x.trouve ? e(App.vraiNom(x.trouve)) + ' a trouvé !' : 'Personne n\'a trouvé.') + '</p></div>' + App.gainsJeu(p, x.gains), pied: App.suivantJeu(p, 'Voir le classement')
+    };
+    if (x.guide !== moi) return { id, corps: '<div class="titre"><h1>' + e(nom) + ' mime</h1><p class="doux">Regardez bien et devinez à voix haute !</p></div>' + App.rappelJeu(p), pied: App.forcer('Passer ce mime') };
+    if (App.repondu(p)) return { id: id + 'a', corps: '<div class="titre"><h1>C\'est noté</h1></div>' };
+    const mot = P.carte && P.carte.x != null ? P.carte.x : '', vu = App.voirCible === p.r && mot;
+    const la = p.ordre.filter((i) => i !== moi && p.joueurs.some((j) => j.id === i && j.la)).concat('-');
+    App.nbChoix = 1; const s = App.selection(id, la);
+    return {
+      id, c: 'a-toi' + (la.length > 6 ? ' serre' : ''), corps: '<div class="titre"><h1>À toi de mimer</h1><p class="doux">' + (vu ? 'Sans parler ! Ensuite, touche qui a trouvé.' : 'Regarde ton mot en cachette.') + '</p></div>'
+        + (vu ? '<div class="mot"><strong>' + e(mot) + '</strong></div>' : '') + App.B('jeux.cible', vu ? 'Cacher le mot' : 'Voir le mot', { c: vu ? 'btn-discret' : 'btn-primary', a: p.r, i: 'eye', x: !mot, k: 'cible' })
+        + App.listeChoix(la, s, (i) => (i === '-' ? 'Personne' : App.nomDe(i))),
+      pied: App.B('jeux.mime', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' })
+    };
+  },
+
+  bac(p, x, id) {
+    const P = App.partie, moi = P.moi(), e = App.ui.esc, J = App.JEUX.bac;
+    if (x.e === 'q') {
+      const lettre = '<div class="titre"><p class="doux">La lettre</p><h1 class="grand-score">' + e(x.l) + '</h1></div>';
+      if (App.repondu(p)) return { id: id + 'a', corps: lettre + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Vérifier sans attendre') };
+      const cle = P.code + p.r; if (App.bac.cle !== cle) { App.bac.cle = cle; App.bac.fin = Date.now() + 1000 * J.DUREE; }
+      return {
+        id, son: 'cartes', c: 'en-haut bac', corps: '<p class="centre">Lettre <b class="lettre">' + e(x.l) + '</b> · <span id="bacTemps" data-r="' + p.r + '" data-k="t">' + App.bacReste() + ' s</span></p>'
+          + x.cats.map((c, i) => '<div data-k="c' + p.r + '-' + i + '"><label for="bac' + i + '">' + e(c) + '</label><input type="text" id="bac' + i + '" maxlength="20" autocomplete="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="next"></div>').join('')
+          + App.B('jeux.bac', 'J\'ai fini', { c: 'btn-primary', a: p.r, k: 'ok' }) + App.rappelJeu(p)
+      };
+    }
+    if (x.e === 'v') {
+      const k = x.k, l = p.ordre.filter((i) => x.mots[i]), points = J.points(x, k, l);
+      return {
+        id, son: 'revele', corps: '<div class="titre"><p class="doux">' + e(x.l) + ' · ' + (k + 1) + '/' + x.cats.length + '</p><h1>' + e(x.cats[k]) + '</h1>' + (P.hote ? '<p class="doux petit">Touche un mot pour le refuser.</p>' : '') + '</div>'
+          + '<div class="bacmots' + (l.length > 6 ? ' nombreux' : '') + '">' + l.map((i) => { const pts = points[i], html = '<small>' + e(App.nomDe(i)) + '</small><span>' + e(x.mots[i][k] || '—') + '</span><b>' + pts + '</b>';
+            return P.hote && J.bon(x.l, x.mots[i][k]) ? App.B('jeux.refuser', '', { c: 'bacmot' + (pts ? '' : ' non'), a: i + ':' + k, k: i, html }) : '<div class="bacmot' + (pts ? '' : ' non') + '" data-k="' + e(i) + '">' + html + '</div>'; }).join('') + '</div>',
+        pied: P.hote ? App.forcer(k + 1 < x.cats.length ? 'Catégorie suivante' : 'Compter les points', 'btn-primary') : '<p class="doux centre">' + e(App.vraiNom(P.hoteId())) + ' passe à la suite.</p>'
+      };
+    }
+    return { id, son: 'resultat', corps: '<div class="titre"><p class="doux">Lettre ' + e(x.l) + '</p><h1>' + (x.gains[moi] != null ? App.points(x.gains[moi], true) + (x.gains[moi] > 1 ? ' points' : ' point') : 'Les points') + '</h1></div>' + App.gainsJeu(p, x.gains), pied: App.suivantJeu(p, 'Voir le classement') };
+  },
+
   qui(p, x, id) {
     const e = App.ui.esc, q = '<div class="titre"><p class="doux">Qui de nous…</p><h1>' + App.fin(x.q) + '</h1></div>', la = p.ordre.filter((i) => p.joueurs.some((j) => j.id === i && j.la));
     if (x.e === 'b') return {

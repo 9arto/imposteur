@@ -13,6 +13,17 @@ App.MOTS = [
     'Cheminée|Radiateur', 'Feu d\'artifice|Guirlande lumineuse', 'Calendrier de l\'Avent|Pochette-surprise', 'Encens|Bougie parfumée', 'Houx|Trèfle',
     'Marché de Noël|Fête foraine', 'Lutin|Magicien', 'Papier cadeau|Carte de vœux', 'Chocolat chaud|Jus d\'orange', 'Flocon|Confetti',
     'Chaussons|Chaussettes de Noël'] },
+  { id: 'reveillon', pour: 'tous', nom: 'Réveillon', paires: [
+    'Cotillons|Bougies', 'Serpentin|Ballon de baudruche', 'Minuit|Midi', 'Bonne résolution|Liste de courses', 'Toast|Discours',
+    'Sarbacane|Langue de belle-mère', 'Paillettes|Nœud papillon', 'Décompte|Loterie', 'Bisous sous le gui|Poignée de main', 'Canapé apéritif|Verrine',
+    'Champagne sans alcool|Sirop de grenadine', 'Galette des rois|Pièce montée', 'Agenda|Album photo', 'Chapeau pointu|Bandeau lumineux', 'Boule à facettes|Lampion',
+    'Piste de danse|Table de jeux', 'Chenille|Macarena', 'Nouvel An chinois|Carnaval', 'Vœux|Compliments', 'Grasse matinée|Nuit blanche'] },
+  { id: 'ete', pour: 'tous', nom: 'Été', paires: [
+    'Parasol|Éventail', 'Château de sable|Cabane', 'Crème solaire|Baume à lèvres', 'Tong|Botte de ski', 'Arrosoir|Jet d\'eau', 'Caravane|Chalet', 'Glaçon|Braise', 'Coup de soleil|Rhume', 'Moustique|Guêpe', 'Matelas gonflable|Hamac', 'Plancha|Réchaud', 'Lunettes de plongée|Bonnet de bain', 'Plongeoir|Toboggan', 'Coquillage|Galet', 'Sandale|Palme', 'Sorbet|Gaufre'] },
+  { id: 'halloween', pour: 'tous', nom: 'Halloween', paires: [
+    'Citrouille|Melon d\'eau', 'Araignée velue|Scorpion', 'Drap blanc|Cape noire', 'Canines pointues|Griffes', 'Squelette|Momie', 'Balai volant|Tapis volant', 'Chaudron|Cocotte-minute', 'Toile d\'araignée|Filet de pêche', 'Chouette|Pie', 'Manoir hanté|Souterrain', 'Cimetière|Labyrinthe', 'Déguisement|Uniforme', 'Revenant|Croque-mitaine', 'Potion|Sirop', 'Masque|Cagoule', 'Bonbons|Cornichons'] },
+  { id: 'anniversaire', pour: 'tous', nom: 'Anniversaire', paires: [
+    'Gâteau à étages|Tarte aux fraises', 'Invitation|Facture', 'Surprise|Devinette', 'Piñata|Jeu de quilles', 'Magnétophone|Enceinte', 'Ventriloque|Jongleur', 'Dragées|Caramel', 'Chaises musicales|Colin-maillard', 'Âge|Pointure', 'Album souvenir|Livre d\'or', 'Carte cadeau|Chèque', 'Guirlande de fanions|Banderole', 'Meilleur ami|Voisin', 'Goûter|Petit déjeuner', 'Kermesse|Anniversaire de mariage', 'Bouquet|Plante verte'] },
   { id: 'cuisine', nom: 'À table', paires: [
     'Raclette|Barbecue', 'Crêpe|Gâteau au chocolat', 'Pizza|Sushi', 'Foie gras|Saumon fumé', 'Huître|Escargot de Bourgogne',
     'Purée|Frites', 'Lasagnes|Couscous', 'Croissant|Tartine', 'Glace|Tarte aux pommes', 'Moutarde|Huile d\'olive',

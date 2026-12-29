@@ -1,11 +1,12 @@
 /* Joue une soirée Ramdam entière (salon, choix du jeu, chaque jeu, retour au salon) dans deux téléphones affichés + robots,
-   photographie chaque écran et le contrôle. Lancer : node tools/soiree.js [chromium] [petit] [sombre] [joueurs=5] [dessin]
+   photographie chaque écran et le contrôle. Lancer : node tools/soiree.js [chromium] [petit] [sombre] [joueurs=5] [dessin] [reveillon] [nouveaux]
+   nouveaux : Petit bac, Mimes, programme, podium et minuit.
    dessin : seulement le Téléphone dessiné, dessiné pour de vrai à la souris (et au doigt dans Chromium).
    joueurs=2 : jeux à deux. Le serveur est le faux Firebase local. */
 const path = require('path'), fs = require('fs');
 const { controle, lancer, normale } = require('./controle.js'), serveur = require('./serveur_essai.js'), { telephone, robot, ref } = require('../tests/telephone.js');
 const A = process.argv.slice(2), a = (n) => A.includes(n), N = +(A.find((x) => /^joueurs=/.test(x)) || '=5').split('=')[1], moteur = a('chromium') ? 'chromium' : 'webkit';
-const nom = ['soiree', moteur, a('petit') ? 'petit' : 'grand', a('sombre') ? 'sombre' : 'clair', N].concat(a('dessin') ? 'dessin' : []).join('-'), dossier = path.join(require('os').tmpdir(), 'imposteur-ecrans', nom);
+const nom = ['soiree', moteur, a('petit') ? 'petit' : 'grand', a('sombre') ? 'sombre' : 'clair', N].concat(a('dessin') ? 'dessin' : [], a('reveillon') ? 'reveillon' : [], a('nouveaux') ? 'nouveaux' : []).join('-'), dossier = path.join(require('os').tmpdir(), 'imposteur-ecrans', nom);
 const NOMS = ['Emma', 'Marie-Christine', 'Papi', 'Mamie Jo', 'Léa', 'Tonton Bernard', 'Zoé', 'Jean-Baptiste', 'Hugo', 'Tata Françoise', 'Inès', 'Maximilien-Paul'];
 const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log('ALERTE', x); } }, dodo = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
@@ -24,6 +25,7 @@ const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x
     const code = await H.evaluate(() => App.partie.code); await I.goto(E.adresse + '#p=' + code); await I.fill('#nom', NOMS[1]); await clic(I, 'accueil.valider'); await phase(I, 'salon');
     for (let i = 2; i < N; i++) { const t = telephone(); T.push(t); await t.P.rejoindre(code, NOMS[i]); }
     await H.waitForFunction((k) => App.partie.pub.joueurs.length === k, N); for (const p of D) await voir(p, 'salon');
+    if (a('reveillon')) { await clic(H, 'ui.ouvrir', 'ambiance'); await voir(H, 'ambiances'); await clic(H, 'salon.ambiance', 'reveillon'); await dodo(300); await voir(H, 'salon-reveillon'); }
     await clic(H, 'ui.ouvrir', 'menu'); await voir(H, 'menu'); await clic(H, 'ui.close'); await clic(I, 'ui.ouvrir', 'regles'); await voir(I, 'jeux-regles'); await clic(I, 'ui.close');
     // Réponse d'un téléphone affiché, comme une personne : on touche ce que l'écran montre
     const repondre = async (p, photo) => {
@@ -89,7 +91,32 @@ const alertes = [], alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x
       }
       for (const p of D) { await phase(p, 'jeu', 'fin'); if (await p.locator('.feuille.vide').count()) { await dodo(2500); if (await p.locator('.feuille.vide').count()) alerte(p.qui + ' dessin manquant'); } await voir(p, 'dessin-fin'); }
     };
-    if (a('dessin')) { await clic(H, 'salon.choisit', 'moi'); await clic(H, 'ui.ouvrir', 'jeux'); await voir(H, 'jeux'); await clic(H, 'jeux.lancer', 'dessin'); for (const p of D) { await dodo(300); if (await p.evaluate(() => App.fenetre === 'tuto')) { await voir(p, 'dessin-tuto'); await clic(p, 'ui.close'); } } await clic(I, 'ui.ouvrir', 'regles'); await voir(I, 'regles-dessin'); await clic(I, 'ui.close'); await dessinJeu(); await clic(H, 'jeux.salon'); for (const p of D) await phase(p, 'salon'); } else {
+    const lancer1 = async (k) => { await H.evaluate((k) => App.partie.commander((m, S) => App.table.lancer(S, k)), k); for (const p of D) { await phase(p, 'jeu', 'q'); await dodo(400); if (await p.evaluate(() => App.fenetre === 'tuto')) { await voir(p, k + '-tuto'); await clic(p, 'ui.close'); } } };
+    const pub = () => H.evaluate(() => App.partie.pub), attendre = (f, v) => H.waitForFunction(f, v), suivre = async () => { const r = await H.evaluate(() => JSON.stringify([App.partie.pub.r, App.partie.pub.phase, App.partie.pub.x && App.partie.pub.x.e])); await clic(H, 'manche.forcer'); await attendre((r) => JSON.stringify([App.partie.pub.r, App.partie.pub.phase, App.partie.pub.x && App.partie.pub.x.e]) !== r, r); await dodo(200); };
+    const nouveaux = async () => {
+      await clic(H, 'salon.choisit', 'programme'); await dodo(300); await voir(H, 'salon-programme'); await clic(H, 'ui.ouvrir', 'ambiance'); await voir(H, 'ambiances'); await clic(H, 'ui.close');
+      await lancer1('bac');
+      for (let t = 1; t <= 3; t++) {
+        for (const p of D) { await phase(p, 'jeu', 'q'); if (t === 1) await voir(p, 'bac-ecrire'); const l = await p.evaluate(() => App.partie.pub.x.l); for (let i = 0; i < 4; i++) await p.fill('#bac' + i, l + (p.qui === 'hote' ? 'rrrrrrrrrrrrrrrrrrr' : 'ar ' + i)); await clic(p, 'jeux.bac'); if (t === 1) await voir(p, 'bac-envoye'); }
+        await robots(); for (const p of D) await phase(p, 'jeu', 'v');
+        for (let k = 0; k < 4; k++) { if (t === 1 && k < 2) { if (!k) { await H.locator('#main [data-act="jeux.refuser"]').first().click(); await dodo(300); } for (const p of D) await voir(p, 'bac-verif' + k); } await suivre(); }
+        for (const p of D) { await phase(p, 'jeu', 'b'); if (t === 1) await voir(p, 'bac-points'); } await suivre();
+      }
+      for (const p of D) { await phase(p, 'fin'); await voir(p, 'bac-fin'); }
+      await clic(H, 'jeux.salon'); for (const p of D) await phase(p, 'salon');
+      await lancer1('mimes'); const vus = {};
+      for (let t = 0; t < 30 && (await pub()).phase === 'jeu'; t++) {
+        const g = await H.evaluate(() => App.partie.pub.x.guide);
+        let joue = null; for (const p of D) if (await p.evaluate((g) => App.partie.moi() === g, g)) joue = p;
+        if (joue) { await phase(joue, 'jeu', 'q'); if (!vus.mime) { await voir(joue, 'mime-cache'); await voir(D.find((p) => p !== joue), 'mime-devine'); } await clic(joue, 'jeux.cible'); await dodo(300); if (!vus.mime) await voir(joue, 'mime-mot'); vus.mime = 1; await joue.locator('#main [data-act="manche.choisir"]').first().click(); await clic(joue, 'jeux.mime'); } else await robots();
+        for (const p of D) await phase(p, 'jeu', 'b'); if (t < 1) for (const p of D) await voir(p, 'mime-bilan'); await suivre(); await dodo(300);
+      }
+      for (const p of D) { await phase(p, 'fin'); await voir(p, 'mimes-fin'); }
+      await clic(H, 'podium.montrer'); for (const p of D) { await p.waitForFunction(() => App.fenetre === 'podium'); await voir(p, 'podium'); await p.evaluate(() => App.fermer()); }
+      await clic(H, 'jeux.programme'); await dodo(600); await voir(H, 'programme-1');
+      for (const p of D) { await p.evaluate(() => App.actions['minuit.essai']()); await voir(p, 'minuit'); } await dodo(9000); for (const p of D) { await voir(p, 'bonne-annee'); await p.locator('#minuit button').click(); if (await p.locator('#minuit').count()) alerte(p.qui + ' : minuit ne se ferme pas'); }
+    };
+    if (a('nouveaux')) await nouveaux(); else if (a('dessin')) { await clic(H, 'salon.choisit', 'moi'); await clic(H, 'ui.ouvrir', 'jeux'); await voir(H, 'jeux'); await clic(H, 'jeux.lancer', 'dessin'); for (const p of D) { await dodo(300); if (await p.evaluate(() => App.fenetre === 'tuto')) { await voir(p, 'dessin-tuto'); await clic(p, 'ui.close'); } } await clic(I, 'ui.ouvrir', 'regles'); await voir(I, 'regles-dessin'); await clic(I, 'ui.close'); await dessinJeu(); await clic(H, 'jeux.salon'); for (const p of D) await phase(p, 'salon'); } else {
     // 1. Par vote : les deux téléphones et les robots votent
     await clic(H, 'jeux.voter'); for (const p of D) await phase(p, 'choix'); for (const p of D) await repondre(p, true); await robots(); await H.waitForFunction(() => App.partie.pub.phase !== 'choix'); await dodo(500);
     await H.evaluate(() => { App.partie.commander((m, S) => { App.table.salon(S); return true; }); }); await phase(I, 'salon');

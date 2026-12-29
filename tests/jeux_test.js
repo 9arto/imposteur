@@ -7,7 +7,7 @@ const tous = (S, f) => T.doit(S).slice().forEach((id) => T.coup(S, id, { r: S.r,
 const suite = (S) => T.forcer(S, T.repere(S)), bon = (id) => typeof id === 'string';
 // Jeux possibles selon le nombre
 ok('à 1 : rien', T.possibles(1).length === 0 && !T.voter(partie(1)));
-ok('à 2', T.possibles(2).join() === 'onde,connais,meme'); ok('à 3', T.possibles(3).join() === 'qui,debat,onde'); ok('à 4', T.possibles(4).join() === 'imposteur,qui,debat,onde'); ok('à 12', T.possibles(12).length === 4);
+ok('à 2', T.possibles(2).join() === 'onde,connais,meme,bac'); ok('à 3', T.possibles(3).join() === 'qui,debat,onde,mimes,bac'); ok('à 4', T.possibles(4).join() === 'imposteur,qui,debat,onde,mimes,bac'); ok('à 12', T.possibles(12).length === 6);
 // Vote
 { const S = partie(4); ok('voter', T.voter(S) && S.phase === 'choix'); ok('jeu inventé refusé', !T.coup(S, 'j0', { r: S.r, a: 'zzz' }));
   T.coup(S, 'j0', { r: S.r, a: 'qui' }); ok('un seul vote', !T.coup(S, 'j0', { r: S.r, a: 'onde' })); T.coup(S, 'j1', { r: S.r, a: 'qui' }); T.coup(S, 'j2', { r: S.r, a: 'onde' });
@@ -55,6 +55,34 @@ ok('barème', [5, 6, 12, 13, 20, 21].map((e) => App.JEUX.onde.points(e)).join() 
 /* Mémoire des questions : jamais deux fois avant d'avoir tout vu, même d'une soirée à l'autre. */
 { const l = ['a', 'b', 'c', 'd'], S = partie(3), x = [T.piocher(S, 'k', l), T.piocher(S, 'k', l)], S2 = partie(3); S2.faites = JSON.parse(JSON.stringify(S.faites)); x.push(T.piocher(S2, 'k', l), T.piocher(S2, 'k', l)); ok('pas de redite', new Set(x).size === 4); ok('puis on recommence', l.indexOf(T.piocher(S2, 'k', l)) >= 0); }
 { const S = partie(3); S.reglages.themesQ = ['couple']; S.maison = App.moteur.maison([{ j: 'qui', q: 'fait la sieste ?' }, { j: 'x', q: 'non' }]); const p = T.paquet(S, 'qui'); ok('thème et questions maison', p.indexOf('fait la sieste ?') >= 0 && p.length === App.QUESTIONS.paquets.couple.qui.length + 1); }
+{ const M = App.moteur; ok('ambiance : chacune se reconnaît', M.AMBIANCES.every((a) => M.ambianceDe(M.reglages(M.ambiance(a))) === a)); ok('ambiance : départ = Famille, réglé à la main = aucune', M.ambianceDe(M.reglages({})) === 'famille' && M.ambianceDe(M.reglages({ themesQ: ['boulot'] })) === ''); }
+{ const S = partie(3), Q = App.QUESTIONS; S.reglages.themesQ = ['reveillon']; const l = Q.ondeReveillon.map(() => T.piocherSoir(S, 'onde', Q.onde)); ok('réveillon : ses questions d\'abord, sans redite', new Set(l).size === Q.ondeReveillon.length && l.every((t) => Q.ondeReveillon.indexOf(t) >= 0)); ok('réveillon épuisé : questions habituelles', Q.onde.indexOf(T.piocherSoir(S, 'onde', Q.onde)) >= 0); }
 { const P = App.QUESTIONS.paquets, tout = Object.keys(P).map((k) => P[k]); ok('paquets : doublons', ['qui', 'debat'].every((j) => { const a = [].concat(...tout.map((p) => p[j])); return new Set(a).size === a.length; })); ok('débats : deux camps', [].concat(App.QUESTIONS.debatNom, ...tout.map((p) => p.debat)).every((x) => x.split('|').length === 3)); ok('thèmes connus', Object.keys(P).join() === App.moteur.THEMES_Q.join()); }
 { const Q = App.QUESTIONS, u = (l) => new Set(l).size === l.length; ok('doublons', u(Q.qui) && u(Q.onde) && u(Q.connais)); ok('onde : deux bouts', Q.onde.every((x) => x.split('|').length === 2)); ok('connais : 4 réponses', Q.connais.every((x) => x.split('|').length === 5 && x.includes('{n}') && x.split('|')[0].length < 160)); console.log([Q.qui, Q.onde, Q.connais].map((l) => l.length).join(' / ') + ' questions'); }
+// Mimes
+{ const S = partie(3); T.lancer(S, 'mimes'); const g = S.x.guide, a = S.ordre.find((i) => i !== g); ok('mimes : 6 tours à 3', S.x.tot === 6);
+  ok('mimes : mot secret', T.carte(S, g).x === S.x.mot && T.carte(S, a).x === undefined && T.vue(S).x.mot === '' && JSON.stringify(T.vue(S)).indexOf(S.x.mot) < 0);
+  ok('mimes : seul le mime désigne', !T.coup(S, a, { r: S.r, a }) && !T.coup(S, g, { r: S.r, a: g }) && T.coup(S, g, { r: S.r, a }));
+  ok('mimes : 2 et 1', S.x.e === 'b' && S.x.gains[a] === 2 && S.x.gains[g] === 1 && T.vue(S).x.mot === S.x.mot);
+  for (let i = 0; i < 20 && S.phase === 'jeu'; i++) suite(S); ok('mimes : se termine', S.phase === 'fin'); }
+// Petit bac
+{ const S = partie(3), J = App.JEUX.bac; T.lancer(S, 'bac'); const l = S.x.l, m = (t) => [l + t, l + t, 'zzz', ''];
+  ok('bac : 4 catégories', new Set(S.x.cats).size === 4); ok('bac : réponse mal formée', !T.coup(S, 'j0', { r: S.r, a: ['x'] }) && !T.coup(S, 'j0', { r: S.r, a: 'x' }));
+  T.coup(S, 'j0', { r: S.r, a: m('ours') }); ok('bac : mots cachés', JSON.stringify(T.vue(S).x.mots) === '{}'); T.coup(S, 'j1', { r: S.r, a: ['le ' + l + 'ours', l + 'olive', '', ''] }); T.coup(S, 'j2', { r: S.r, a: m('ami') });
+  ok('bac : vérification', S.x.e === 'v' && S.x.k === 0 && Object.keys(T.vue(S).x.mots).length === 3);
+  ok('bac : refus d\'une autre catégorie', !J.refuser(S, 'j2:1')); ok('bac : refus', J.refuser(S, 'j2:0') && S.x.non.length === 1);
+  for (let i = 0; i < 4; i++) suite(S); ok('bac : points', S.x.e === 'b' && S.x.gains.j0 === 1 + 2 && S.x.gains.j1 === 1 + 2 && S.x.gains.j2 === 2);
+  for (let i = 0; i < 30 && S.phase === 'jeu'; i++) suite(S); ok('bac : se termine', S.phase === 'fin');
+  ok('bac : article et accents', J.cle('L’Éléphants') === J.cle('elephant') && J.bon('E', 'un éléphant') && !J.bon('E', '')); }
+// Orthographe tolérée (accents, accords, petit mot devant, faute légère), sans confondre deux mots
+[['Éléphant', 'elefan'], ['pharmacie', 'Farmacie'], ['chapeau', 'chapo'], ['Les Chaussures', 'chaussure'], ['porte-clé', 'porteclés'], ['appartement', 'apartement'], ['crocodile', 'crocodil'], ['pantalon', 'pentalon'], ['ballon', 'balon'], ['guitare', 'guittare'], ['mère Noël', 'mere noel'], ['garçon', 'garson'], ['ordinateur', 'ordinatuer'], ['ordinateur', 'ordinatur'],
+  ['ami', 'amie'], ['vert', 'verte'], ['petit', 'petite'], ['chien', 'chienne'], ['vendeur', 'vendeuse'], ['acteur', 'actrice'], ['ma maison', 'maison'], ['du pain', 'Pain'], ['l’école', 'ecoles'], ['des pommes', 'une pomme'], ['cette voiture', 'voitures']]
+  .forEach(([a, b]) => ok('pareil : ' + a + ' / ' + b, App.pareil(a, b) && App.pareil(b, a)));
+[['maison', 'saison'], ['poisson', 'poison'], ['désert', 'dessert'], ['chat', 'char'], ['poule', 'boule'], ['poule', 'poulet'], ['chapeau', 'château'], ['montre', 'monstre'], ['marteau', 'manteau'], ['balcon', 'ballon'], ['pain', 'bain'], ['pain', 'pin'], ['vent', 'vin'], ['vin', 'vingt'], ['mer', 'mère'], ['port', 'porc'], ['tasse', 'tas'], ['verre', 'vert'], ['plan', 'plante'], ['balle', 'bal'],
+  ['lapin', 'sapin'], ['cochon', 'cocon'], ['car', 'gare'], ['rose', 'rosse'], ['cartable', 'portable'], ['couteau', 'coteau'], ['chanson', 'chausson'], ['signe', 'singe'], ['', 'a']]
+  .forEach(([a, b]) => ok('différents : ' + a + ' / ' + b, !App.pareil(a, b) && !App.pareil(b, a)));
+// Programme de soirée et podium
+{ const S = partie(5); S.reglages.choisit = 'programme'; ok('programme : démarre', T.programme(S) && S.prog.i === 1 && S.prog.l.length === T.PROG && S.jeu === S.prog.l[0]);
+  ok('programme : public', T.vue(S).prog.l.length === T.PROG); ok('podium : rien sans scores', !T.podium(S));
+  T.salon(S); T.programme(S); ok('programme : suite', S.prog.i === 2 && S.jeu === S.prog.l[1]); }
 console.log(ko ? ko + ' échec(s)' : 'jeux : tout est bon'); process.exit(ko ? 1 : 0);

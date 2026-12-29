@@ -4,7 +4,7 @@ const path = require('path');
 const App = require(path.join(__dirname, 'load.js'))(['js/jeu/mots.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js']);
 // [longueur d'un texte, longueur d'un morceau sans espace ni tiret]
 const MOTS = [28, 15];
-const QUESTIONS = { qui: [76, 14], onde: [34, 13], connais: [71, 14], dessin: [54, 15], ondeAmis: [31, 12], connaisAmis: [37, 11], debatNom: [64, 12], paquets: [86, 14] };
+const QUESTIONS = { qui: [76, 14], onde: [34, 13], connais: [71, 14], dessin: [54, 15], ondeAmis: [31, 12], connaisAmis: [37, 11], debatNom: [64, 12], mimes: [54, 15], bac: [30, 13], ondeEte: [34, 13], connaisEte: [71, 14], dessinEte: [54, 15], ondeHalloween: [34, 13], connaisHalloween: [71, 14], dessinHalloween: [54, 15], ondeAnniversaire: [34, 13], connaisAnniversaire: [71, 14], dessinAnniversaire: [54, 15], ondeReveillon: [34, 13], connaisReveillon: [71, 14], dessinReveillon: [54, 15], paquets: [86, 14] };
 let fails = 0;
 const textes = (x) => (typeof x === 'string' ? x.split('|') : x && typeof x === 'object' ? Object.values(x).flatMap(textes) : []);
 function voir(nom, liste, max) {

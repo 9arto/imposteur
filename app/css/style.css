@@ -299,3 +299,33 @@ canvas.feuille { width: min(100%, calc(100dvh - 380px)); touch-action: none; -we
 .roue-nom { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 24px; visibility: hidden; }
 .roue.arretee .roue-nom { visibility: visible; animation: reveler var(--d3) var(--ease); }
 .tuto .etapes { text-align: left; }
+@media (max-height: 700px) { /* salon de l'organisateur avec l'ambiance : tout doit tenir sans défiler */
+  .corps:has([data-k="ambiance"]) { gap: 8px; } .corps:has([data-k="ambiance"]) .reglage { gap: 3px; }
+  .corps:has([data-k="ambiance"]) .invite { padding: 10px 14px; } .corps:has([data-k="ambiance"]) .invite .qr { width: 104px; }
+}
+/* Minuit */
+.minuit { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 24px; background: var(--bg); text-align: center; }
+.minuit p { font-size: 20px; color: var(--text-2); min-height: 28px; }
+.minuit h2 { font-variant-numeric: tabular-nums; line-height: 1.1; } .minuit h2.chiffre { font-size: 120px; } .minuit h2.voeux { font-size: 44px; }
+.minuit.entre .confettis i { animation-iteration-count: 3; }
+/* Podium */
+.podium { display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: end; gap: 8px; list-style: none; margin: 0; padding: 0; text-align: center; }
+.podium li { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.podium b { font-size: 16px; line-height: 1.15; } .podium span { font-size: 15px; color: var(--text-2); }
+.podium i { display: grid; place-items: center; font-style: normal; font-weight: 750; font-size: 28px; border-radius: 12px 12px 0 0; background: var(--vert); color: var(--vert-ink); height: 56px; }
+.podium .premier i { height: 96px; background: #B3302A; color: #FFFFFF; } .podium .troisieme i { height: 40px; }
+.titres dd { text-align: right; }
+/* Arrivées en cascade */
+.entre .choix .choisir, .entre .gains li, .entre .score li, .podium li { animation: monter var(--d3) var(--ease) backwards; }
+.entre .choix .choisir:nth-child(2), .entre .gains li:nth-child(2), .entre .score li:nth-child(2) { animation-delay: .05s; }
+.entre .choix .choisir:nth-child(3), .entre .gains li:nth-child(3), .entre .score li:nth-child(3) { animation-delay: .1s; }
+.entre .choix .choisir:nth-child(n+4), .entre .gains li:nth-child(n+4), .entre .score li:nth-child(n+4) { animation-delay: .15s; }
+.podium .premier { animation-delay: .45s; } .podium .deuxieme { animation-delay: .25s; }
+.pastilles li { animation: arriver var(--d3) var(--ease) backwards; }
+/* Mimes et Petit bac */
+.j-mimes { --jeu: #A0522D; } .j-bac { --jeu: #2F6B3A; }
+.bac label { display: block; font-size: 15px; margin: 0 0 2px; } .bac.corps { gap: 8px; } .bac input[type=text] { min-height: 44px; } .bac .lettre { font-size: 26px; }
+.bacmots { display: grid; gap: 6px; } .bacmots.nombreux { grid-template-columns: 1fr 1fr; }
+.bacmot { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 6px; min-height: 48px; padding: 4px 12px; border: 0; border-radius: var(--radius); background: var(--surface); color: var(--text); text-align: left; font: inherit; min-width: 0; }
+.bacmot small { grid-column: 1; font-size: 13px; color: var(--text-2); } .bacmot span { grid-column: 1; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; } .bacmot b { grid-column: 2; grid-row: 1 / span 2; }
+.bacmot.non span { text-decoration: line-through; color: var(--text-2); }

@@ -32,6 +32,11 @@ function robot(A) {
   if (p.phase === 'indices' && P.parleur() === moi && P.mien.t !== p.t) P.jouer({ t: p.t });
   if (p.phase === 'vote' && p.ont.indexOf(moi) < 0 && !P.mien.v[p.vote]) { const l = p.votables.filter((x) => x !== moi).sort(() => Math.random() - 0.5).slice(0, p.sieges); if (l.length) P.jouer({ v: l, tour: p.vote }); }
   if (p.phase === 'devine' && p.pris.indexOf(moi) >= 0 && !P.mien.d) P.jouer({ d: p.choix[0] });
+  if (p.phase === 'jeu' && (p.jeu === 'bac' || p.jeu === 'mimes')) {
+    if (p.x.e !== 'q' || p.ont.indexOf(moi) >= 0 || P.mien.a !== undefined || p.doit.indexOf(moi) < 0) return;
+    P.jouer({ a: p.jeu === 'bac' ? p.x.cats.map((c, i) => p.x.l + ['ar', 'or', 'ir', 'ul'][(i + p.joueurs.findIndex((j) => j.id === moi) % 2) % 4]) : p.ordre.filter((i) => i !== moi)[0] });
+    return;
+  }
   if (p.phase === 'jeu' && p.jeu === 'dessin') { // écrit, dessine un gribouillis ou décrit, selon la carte reçue
     if (p.x.e !== 'q' || p.ont.indexOf(moi) >= 0 || P.mien.a !== undefined) return;
     const c = P.carte && P.carte.x, n = p.joueurs.findIndex((j) => j.id === moi);

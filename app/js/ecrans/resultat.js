@@ -75,6 +75,7 @@ App.fenetres.classement = function () {
       const d = jour(p.le), titre = d === dernier ? '' : '<p class="doux petit">' + d + '</p>'; dernier = d;
       return titre + '<div><dt>' + (App.nomJeu(p.g) || 'Partie') + '</dt><dd>' + p.j.slice().sort((a, b) => b[1] - a[1]).map((y) => App.ui.esc(y[0]) + ' ' + y[1]).join(' · ') + '</dd></div>';
     }).join('') + '</dl></div>' : '')
+    + (soir ? App.boutonPodium() : '')
     + (soir && App.partie.hote ? App.B('ui.ouvrir', 'Remettre la soirée à zéro', { a: 'soireeZero' }) : '')
     + (!soir && h.length ? App.B('ui.ouvrir', 'Effacer le palmarès', { c: 'btn-discret', a: 'palmaresZero' }) : '');
 };
@@ -93,7 +94,7 @@ App.ecrans.fin = function (p) {
     id: 'fin', son: 'fin', c: p.joueurs.length > 9 && p.soiree && p.soiree.n > 1 ? 'serre' : '', haut: '<span>' + (App.nomJeu(p.jeu) || 'Fin de la partie') + '</span><div class="confettis" aria-hidden="true">' + '<i></i>'.repeat(18) + '</div>' + App.boutonMenu(),
     corps: (p.joueurs.length > 9 ? '' : '<div class="trophee" aria-hidden="true">' + App.icon('trophy') + '<i></i><i></i><i></i><i></i><i></i><i></i></div>')
       + '<h1 class="centre">' + (!t.length ? 'Aucun point marqué' : t.length > 3 ? 'Égalité en tête' : t.length > 1 ? 'Égalité : ' + e(App.liste(t.map((j) => j.nom))) : e(App.avecNom('Victoire de {n}', t[0].nom))) + '</h1>' + App.scoresHTML(p),
-    pied: (p.soiree && p.soiree.n > 1 ? App.B('classement.voir', 'Scores de la soirée', { a: 'soir', i: 'trophy', k: 'soi' }) : '') + App.piedFin(p)
+    pied: (p.soiree && p.soiree.n > 1 ? '<div class="deux" data-k="soi">' + App.boutonPodium() + App.B('classement.voir', 'Scores', { a: 'soir', k: 'sco', l: 'Scores de la soirée' }) + '</div>' : '') + App.piedFin(p)
   };
 };
 App.actions['resultat.suite'] = () => App.partie.commander((m, S) => m.manche(S));

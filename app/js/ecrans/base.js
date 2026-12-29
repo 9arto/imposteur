@@ -51,6 +51,7 @@ App.ecranCourant = function () {
 App.render = function () {
   App.aide.suivre();
   App.roue.suivre();
+  App.podium.suivre();
   const e = App.ecranCourant();
   if (App.tenu && App._ecran !== e.id) return; // carte maintenue : l'écran change dès que le doigt la relâche
   const main = document.getElementById('main');

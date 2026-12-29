@@ -12,7 +12,7 @@
 - Complice (option, coupé au départ) : à partir de 6 joueurs, 9 avec deux imposteurs. Il a le mot, sait qui est l'imposteur et l'aide ; l'imposteur ne sait pas qui l'aide. 2 points si au moins un imposteur échappe au vote, 1 si tous sont pris mais que le mot est retrouvé, 0 sinon. Tous savent qu'il existe, son nom n'apparaît qu'au résultat.
 - Scores de la soirée (`S.soiree`) : somme des points et des victoires de chaque partie terminée ou arrêtée après au moins une manche. Égalité en tête : une victoire chacun. Les personnes parties y restent. Seul l'organisateur peut remettre à zéro.
 - Petits défis (`App.DEFIS`, `formes.js`) : au résultat, pour l'imposteur battu ou quelqu'un sans point ; jamais à la dernière manche.
-- 624 mots tout public en 24 thèmes (`app/js/jeu/mots.js`). « Les mots » : « En famille » (départ), « Entre amis » (marques, réseaux, séries, jeux vidéo, souvenirs 90-2000, soirées, boulot, plus stars et télé) ou « Tous » ; thèmes au détail possibles + mots de la famille ajoutés dans l'appli.
+- Environ 750 mots tout public en 28 thèmes (`app/js/jeu/mots.js`). « Les mots » : « En famille » (départ), « Entre amis » (marques, réseaux, séries, jeux vidéo, souvenirs 90-2000, soirées, boulot, plus stars et télé) ou « Tous » ; thèmes au détail possibles + mots de la famille ajoutés dans l'appli.
 
 ## Technique
 - Base : `/parties/CODE/` avec `salon` (visible de tous), `cartes/uid` (lisible par ce joueur seul), `coups/uid` (joueur et créateur), `secret` (créateur seul). Code de 5 caractères, lien `#p=CODE`.
@@ -39,8 +39,9 @@
 - Première partie d'un jeu sur un téléphone : ses règles s'ouvrent seules, une fois (Imposteur a son aide en trois pages).
 
 ## Contenu, thèmes et questions maison
+- Ambiance (`moteur.AMBIANCES`) : raccourci au salon qui règle `themes` et `themesQ`, rien d'autre de gardé ; départ = Famille. En Réveillon, longueur d'onde, Tu me connais et dessin sortent d'abord les listes `…Reveillon` (`table.piocherSoir`).
 - Le Débat (3 à 12, 6 questions) : vote secret, camps montrés, débat, revote ; le camp qui a grossi marque 1 point par membre. 30 % de débats sur quelqu'un de la table si « Débats sur vous ».
-- Thèmes (`reglages.themesQ`) : Famille (départ), Amis, Couple, Boulot, Souvenirs, Fêtes, pour « Qui de nous ? » et Le Débat.
+- Thèmes (`reglages.themesQ`) : Réveillon, Famille (départ), Amis, Couple, Boulot, Souvenirs, Fêtes, pour « Qui de nous ? » et Le Débat.
 - Contenu : `js/jeu/questions_plus.js` complète `questions.js`. Vos questions : 60 au plus, 140 caractères (`data.maison`).
 - Pas de redite : traces des questions posées (`data.posees`, 600 par liste), remises à zéro quand une liste est épuisée. SCHEMA 3.
 
@@ -49,7 +50,11 @@
 - Ce qui est secret (cible, réponses) reste chez l'organisateur jusqu'au dévoilement et ne passe que par la carte de la personne concernée.
 - Qui de nous ? : 8 questions, 1 point si on désigne la personne la plus citée ; si personne n'est cité deux fois, aucun point.
 - Même longueur d'onde : 4, 3 ou 2 points selon la distance ; le guide marque la moyenne. À deux : 6 manches, score commun sur 24.
-- Tu me connais ? : 10 questions, rôles échangés. Même mot : 12 essais ; accents, majuscules et pluriels ne comptent pas.
+- Tu me connais ? : 10 questions, rôles échangés. Même mot : 12 essais.
+- Mots tapés (Même mot, Petit bac), `App.pareil` : tolérer casse, accents, accords, petit mot devant et faute légère, **mais un mot ne doit jamais passer pour un autre** (demandes de Jérémy, 29/12) ; dans le doute, différents. Paires voisines à séparer : `App.FAUX_AMIS` ; chaque confusion signalée y va, avec un test.
+- Mimes (3 à 12) : seul le mime reçoit le mot (carte secrète) et désigne qui a trouvé. Petit bac (2 à 12) : étapes écrire, vérifier (une catégorie à la fois), points ; un article devant le mot est ignoré.
+- Programme : choix du jeu « Programme » = 5 jeux au plus dans l'ordre `table.ORDRE` selon le nombre ; un jeu à réglages attend au salon.
+- Podium : compteur `S.podium`, chaque téléphone ouvre la fenêtre quand il change. Minuit et podium : `app/js/ecrans/fete.js`.
 - Téléphone dessiné (`js/jeu/dessin.js`, `js/ecrans/dessin.js`) : phrase, dessin, description, dessin… Une phrase manquante est remplacée par une phrase toute prête, un dessin manquant est sauté. On continue à 2 si des joueurs partent. Un dessin fait au plus 16 000 signes ; brouillon gardé sur le téléphone (`imposteur_brouillon`).
 - Les jeux coopératifs à deux ne comptent pas dans les scores de la soirée.
 - Les questions restent jouables devant des enfants et sans méchanceté.

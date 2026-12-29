@@ -1,5 +1,9 @@
 # Décisions
 
+- **29/12/2026 — Tous les ajouts avant le 31** (Jérémy, risque de dernière minute accepté). Pas de blind test avec de vraies chansons (droits d'auteur).
+- 29/12/2026 (choix de Claude) : Petit bac = 3 lettres, 4 catégories, 90 s, 2 points pour un mot unique, 1 sinon, l'organisateur peut refuser un mot. Mimes = 2 points à qui trouve, 1 au mime.
+- 29/12/2026 (choix de Claude) : minuit selon l'horloge de chaque téléphone, sans réseau.
+
 - **27/12/2026 — Le Débat et 6 thèmes de questions** (plan validé par Jérémy : éviter les redites, plus personnel, des débats). Pas de politique ni de religion (choix de Claude, réunion de famille). Questions maison et questions déjà posées gardées sur le téléphone de l'organisateur, jamais dans le code public. « Qui de nous ? » passe par un écran de réglages (un appui de plus) pour pouvoir choisir les thèmes.
 - **27/12/2026 — Palmarès gardé sur chaque téléphone**, pas en ligne : pas de prénoms conservés sur un serveur, pas de règles à changer. Contrepartie : un téléphone ne connaît que les soirées où il a joué (plus les 12 dernières parties de la soirée en cours). Personnes reconnues par le prénom (accents et majuscules ignorés), classement par victoires car les points n'ont pas la même valeur d'un jeu à l'autre. Jeux coopératifs non comptés.
 - **27/12/2026 — Téléphone dessiné** (choix de Claude, à confirmer par Jérémy) : 3 à 12 joueurs, 6 étapes au plus (à 12, au-delà c'est trop long), pas de points, 90 s pour dessiner, pas de minuteur pour écrire. L'organisateur dévoile l'album pour que tout le monde regarde en même temps.
