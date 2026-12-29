@@ -39,3 +39,15 @@ But : faire rire et **faire raconter**. Une bonne question provoque « oh, tu te
 | fait toujours trop à manger ? | dit « il n'y a presque rien » devant un repas pour vingt ? |
 | La saison préférée de {n} ? | {n} casse un verre chez des amis : l'avoue, le cache, accuse le chat, en rachète six |
 | Les bonnes résolutions ne servent à rien. Pour / Contre | Résolution ratée le 3 janvier : on recommence, ou l'an prochain ? |
+
+## « Tu me connais ? » : erreurs déjà faites, à ne pas refaire (29/12/2026, remarques de Jérémy en jouant)
+| Problème vu | Règle |
+|---|---|
+| La personne concernée lisait son propre prénom (« … à Jérémy ? ») | Chaque question s'écrit deux fois : avec {n}, et en « tu » dans `app/js/jeu/questions_tu.js` |
+| « l'autre » au lieu du prénom | Dans ce jeu à deux, écrire {m} (« l'autre » est aussi remplacé à l'écran) |
+| Question sans contexte (« referait le même premier pas ? ») | Elle se lit seule : avec qui, de quoi, à quel moment. Jamais « cette histoire », « vous », « au départ » sans le dire |
+| Réponses accordées à « il » après « tu » (« Tu… Crie ») | Réponses à la 3e personne : les réécrire en « tu » |
+| Couple trop sage | Couple : aussi de l'intime (désir doux, séduction, gestes, aveux), jamais de sexe explicite |
+
+Avant de livrer : lire la question **des deux côtés** (la personne concernée et l'autre), comme à l'écran.
+

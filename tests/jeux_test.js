@@ -1,5 +1,5 @@
 // Les jeux de Ramdam : choix du jeu, règles, secret, départs, et ce que lisent les autres téléphones.
-const load = require('./load.js'), A = load(['js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/questions_lot1.js', 'js/jeu/jeux.js', 'js/jeu/table.js'], {}), M = A.moteur || A.App && A.App.moteur;
+const load = require('./load.js'), A = load(['js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/questions_lot1.js', 'js/jeu/questions_tu.js', 'js/jeu/jeux.js', 'js/jeu/table.js'], {}), M = A.moteur || A.App && A.App.moteur;
 const App = A.table ? A : A.App, T = App.table; let ko = 0;
 const ok = (n, v) => { if (!v) { ko++; console.log('ÉCHEC : ' + n); } };
 const partie = (n) => { const S = App.moteur.nouvelle({}, [], []), l = {}; for (let i = 0; i < n; i++) l['j' + i] = 'Joueur' + i; T.synchro(S, l); S._l = l; return S; };
@@ -121,4 +121,10 @@ ok('barème', [5, 6, 12, 13, 20, 21].map((e) => App.JEUX.onde.points(e)).join() 
 { const S = partie(5); S.reglages.choisit = 'programme'; ok('programme : démarre', T.programme(S) && S.prog.i === 1 && S.prog.l.length === T.PROG && S.jeu === S.prog.l[0]);
   ok('programme : public', T.vue(S).prog.l.length === T.PROG); ok('podium : rien sans scores', !T.podium(S));
   T.salon(S); T.programme(S); ok('programme : suite', S.prog.i === 2 && S.jeu === S.prog.l[1]); }
+// Tu me connais ? : chaque question a sa version « tu », clé sans collision, 4 réponses.
+{ const Q = App.QUESTIONS, t = new Set(); const voir = (o, c) => { if (Array.isArray(o)) { if (/connais/i.test(c)) o.forEach((x) => t.add(x)); } else if (o && typeof o === 'object') Object.keys(o).forEach((k) => voir(o[k], c + '.' + k)); }; voir(Q, 'Q');
+  const cles = [...t].map((x) => x.split('|')[0]), sans = cles.filter((c) => !App.TU[c]);
+  ok('tu : chaque question connais a sa version ' + sans.slice(0, 3).join(' / '), !sans.length);
+  ok('tu : pas deux fois la même question', new Set(cles).size === cles.length);
+  ok('tu : bonne forme', Object.keys(App.TU).every((k) => cles.indexOf(k) >= 0 && [1, 5].indexOf(App.TU[k].split('|').length) >= 0 && !App.TU[k].includes('{n}'))); }
 console.log(ko ? ko + ' échec(s)' : 'jeux : tout est bon'); process.exit(ko ? 1 : 0);

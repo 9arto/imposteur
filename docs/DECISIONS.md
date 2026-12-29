@@ -1,5 +1,6 @@
 # Décisions
 
+- **29/12/2026 — Pas de skill séparé pour les tests** (Jérémy) : la liste commune et la commande unique vivent dans `appli-iphone` (`verifs.md`, `outils/verifs.sh`) ; `docs/VERIFS.md` ne garde que ce qui est propre à Ramdam. Raison : un seul endroit à tenir à jour, essais plus rapides. Copie d'avant : `sauvegardes/skill-verifs-2026-12-29`.
 - **29/12/2026 — Tous les ajouts avant le 31** (Jérémy, risque de dernière minute accepté). Pas de blind test avec de vraies chansons (droits d'auteur).
 - 29/12/2026 (choix de Claude) : Petit bac = 3 lettres, 4 catégories, 90 s, 2 points pour un mot unique, 1 sinon, l'organisateur peut refuser un mot. Mimes = 2 points à qui trouve, 1 au mime.
 - 29/12/2026 (choix de Claude) : minuit selon l'horloge de chaque téléphone, sans réseau.
@@ -52,3 +53,4 @@
 - Qualité avant quantité (Jérémy : pas trop générique, étoffé et de qualité) : redites et questions gênantes retirées, situations précises à la place. Règles dans `docs/QUESTIONS_CHARTE.md`.
 - **Augmenter intelligemment** (Jérémy, 29/12 ; il a retiré l'idée du ×10) : contenu cohérent et varié pour enchaîner les parties, renforcé là où un jeu ou un mode s'épuise vite. Impératif : aucune redite, rien de plat, dans tous les modes de tous les jeux (`tests/redites_test.js`).
 - Les autres thèmes seront refaits un par un en janvier. Les anecdotes des proches vont dans « Vos questions », jamais dans le code public.
+- 29/12/2026 : « Tu me connais ? » : la personne concernée lit « tu » (version écrite à la main dans `questions_tu.js`, pas de conjugaison automatique), l'autre lit les prénoms. Couple : questions plus intimes, tendres et séductrices, sans sexe explicite.

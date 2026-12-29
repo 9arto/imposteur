@@ -1,5 +1,11 @@
 # Suivi
 
+## 29/12/2026 — 0.18.1 (publiée) : « Tu me connais ? » plus clair
+- La personne concernée lit « tu » (`js/jeu/questions_tu.js`), l'autre lit les prénoms ; « l'autre » remplacé par le prénom.
+- Questions de couple sans contexte réécrites ; 60 questions « connais », 28 « Qui de nous » et 16 débats de couple plus intimes.
+- Problèmes et règles notés dans `QUESTIONS_CHARTE.md`. Copie d'avant : `sauvegardes/app-2026-12-29-v0.18.0`.
+- À relire par Jérémy : les nouvelles questions intimes. Pas testé : vrais téléphones.
+
 ## 29/12/2026 — 0.18.0 (publiée) : qualité des questions
 - Mélange corrigé (`table.piocherSoir`) : avec Réveillon + Famille, le réveillon ne sortait jamais dans Qui de nous et Le Débat ; maintenant une question sur deux. Essai ajouté dans `jeux_test.js`.
 - Redites et questions gênantes retirées, situations précises écrites à la place ; lot 1 (`questions_lot1.js`) pour tous les jeux et tous les modes. Réveillon a maintenant ses mimes et ses catégories de Petit bac.

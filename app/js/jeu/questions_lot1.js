@@ -297,7 +297,7 @@
     L'autre part trois jours, {n}…|Mange du surgelé|Prend tout le lit|S'ennuie vite|Invite du monde
     {n} aimerait que l'autre apprenne à…|Cuisiner|Danser|Ranger|Se reposer
     Un dimanche de pluie, {n} propose…|Un film|Une sieste|Du tri|D'aller marcher
-    Pour se faire pardonner, {n}…|Cuisine|Écrit|Plaisante|Fait la vaisselle
+    Pour se faire pardonner de {m}, {n}…|Cuisine|Écrit|Plaisante|Fait la vaisselle
     {n} choisit un cadeau pour l'autre :|Des mois avant|La veille|Demande un indice|Achète pour soi
     La chanson dans la voiture, {n}…|Fait la deuxième voix|Change les paroles|Baisse le son|La remet dix fois
     {n} présente l'autre à un ancien camarade :|Avec fierté|Oublie de le faire|Raconte la rencontre|En rougissant
@@ -816,4 +816,116 @@
     On oublie l'anniversaire de {n} :|Le rappelle|Boude|S'en moque|L'a aussi oublié
     Pour ses cent ans, {n} voudrait…|Danser|Dormir|Un grand banquet|Sauter en parachute
     Le cadeau fait par {n} :|Très personnel|Très utile|Très en retard|Très drôle`);
+  /* Couple : questions plus intimes (tendre et séducteur, rien d'explicite). Leur version « tu » est dans questions_tu.js. */
+  mettre(Q.persoConnais, 'couple', `
+    Le geste de {m} qui donne des frissons à {n} ?|Un baiser dans le cou|Une main dans le dos|Un regard appuyé|Un mot à l'oreille
+    {n} craque le plus pour {m} quand {m}…|Rit aux éclats|Se concentre|Sort bien habillé|Se réveille à peine
+    Le baiser préféré de {n} avec {m} ?|Celui du réveil|Celui sous la pluie|Le tout premier|Celui qu'on vole en cachette
+    Une soirée en amoureux avec {m}, {n} choisit…|Bougies et bon plat|Bain à deux|Slow dans le salon|Couette et confidences
+    Ce que {n} aimerait entendre plus souvent de {m} ?|Tu me plais|Je suis fier de toi|Tu m'as manqué|Merci
+    Pour séduire {m}, l'arme secrète de {n} ?|Le sourire|La cuisine|L'humour|Les yeux doux
+    {n} tombe sous le charme de {m} surtout…|Le matin|Sur la piste de danse|Aux fourneaux|Quand {m} défend ses idées
+    La tenue de {m} que {n} préfère ?|Très chic|Le vieux tee-shirt|La tenue de sport|Le pyjama
+    Dans les bras de {m}, {n}…|S'endort|Parle sans fin|Demande un massage|Ne veut plus bouger
+    Quand {m} manque à {n}, c'est surtout…|Son odeur|Sa voix|Sa chaleur|Ses bêtises
+    Le petit mot que {n} aimerait trouver dans sa poche ?|J'ai envie de te voir|Tu es ma personne|Ce soir, je cuisine|Devine à quoi je pense
+    Le moment où {n} se sent le plus proche de {m} ?|Au lit, à discuter|En voiture|Après un fou rire|En se serrant sans rien dire
+    La surprise romantique que {n} rêve de recevoir ?|Une nuit ailleurs|Une lettre|Un dîner préparé|Un massage aux bougies
+    {n} avoue un faible chez {m} pour…|La voix|Les mains|Le regard|La nuque
+    Pour dire « viens près de moi », {n}…|Tapote le canapé|Fait les yeux doux|Vole la télécommande|Le dit tout net
+    Le secret d'un couple qui dure, pour {n} ?|Rire ensemble|Se parler|Se toucher souvent|Garder du mystère
+    Ce que {n} a gardé en secret de vos débuts ?|Un message|Un ticket|Une photo|Juste le souvenir
+    {n} voit {m} de l'autre côté d'une salle pleine :|Fait un clin d'œil|Fonce l'embrasser|Regarde sans rien dire|Envoie un message
+    Le week-end sans personne avec {m}, {n} veut…|Ne pas quitter le lit|Partir à la mer|Cuisiner à deux|Se promener main dans la main
+    Ce qui rend {n} un peu timide devant {m} ?|Un compliment|Un long regard|Danser|Dire ses sentiments
+    La façon préférée de {n} de s'endormir avec {m} ?|En cuillère|Une main posée|Les pieds mêlés|Chacun son côté
+    Si {n} n'avait qu'une phrase à dire à {m} ce soir ?|Je te choisirais encore|Tu me fais du bien|J'ai envie de toi près de moi|Merci d'être là
+    Le surnom tendre que {n} préfère entendre ?|Mon cœur|Chéri ou chérie|Un surnom ridicule|Juste le prénom, tout bas
+    Pour {n}, le plus sexy chez {m}, c'est…|L'assurance|L'humour|La douceur|La façon de regarder`);
+  mettre(Q.persoQui, 'couple', `
+    rougit encore d'un compliment de l'autre ?
+    réclame un massage et ne le rend jamais ?
+    a craqué en premier, même si l'autre jure le contraire ?
+    vole un baiser au milieu d'une dispute pour la finir ?
+    regarde l'autre dormir avec un sourire idiot ?
+    prépare un bain aux bougies pour se faire pardonner ?
+    fait semblant d'avoir froid pour se coller à l'autre ?
+    envoie « tu me manques » après deux heures ?
+    connaît l'endroit exact qui fait fondre l'autre ?
+    lance un slow dans la cuisine sans prévenir ?`);
+  mettre(Q.persoDebat, 'couple', `
+    Le plus beau des réveils à deux :|Un long câlin|Le petit déjeuner au lit
+    Pour dire je t'aime :|Avec des mots|Avec des gestes
+    Une soirée en amoureux réussie :|Sortir et se faire beaux|Rester collés à la maison
+    Dans la rue avec l'autre :|Main dans la main|Chacun ses mains
+    Après une dispute :|Le câlin d'abord|La discussion d'abord
+    Le plus romantique :|Une lettre écrite à la main|Une escapade surprise`);
+  mettre(Q.persoConnais, 'couple', `
+    Le moment de la journée où {n} a le plus envie d'un câlin de {m} ?|Au réveil|En rentrant|Devant un film|Juste avant de dormir
+    Quand {m} murmure à son oreille, {n}…|Frissonne|Rougit|Rit bêtement|En redemande
+    Le parfum ou l'odeur de {m} qui fait craquer {n} ?|Son parfum|Sa peau au réveil|Ses cheveux lavés|Son pull porté
+    Pour un tête-à-tête, l'endroit rêvé de {n} ?|Une cabane|Une plage le soir|Un bel hôtel|Le canapé sous un plaid
+    Quand {m} se fait beau ou belle, {n}…|Le dit tout de suite|Regarde en douce|Propose de rester là|Se change aussi
+    Le geste discret de {n} pour dire « je t'aime » ?|Serrer la main|Un café apporté|Un regard|Trois petites pressions
+    La chanson lente démarre : {n}…|Attrape {m} par la taille|Attend qu'on l'invite|Chante à son oreille|Marche sur ses pieds
+    Ce que {n} trouve irrésistible chez {m} au réveil ?|Les cheveux en bataille|La voix endormie|Le premier sourire|La chaleur
+    La déclaration qui ferait le plus d'effet à {n} ?|Devant tout le monde|Tout bas, au lit|Écrite à la main|Sans un mot
+    Pour réchauffer une soirée avec {m}, {n} commence par…|Éteindre les téléphones|Mettre de la musique|Proposer un massage|Ouvrir une bouteille
+    Le baiser que {n} ne refuse jamais à {m} ?|Dans le cou|Sur le front|Sur la main|Volé entre deux portes
+    Loin de {m} un soir, {n} envoie…|Un message tendre|Une photo souriante|Un message vocal|Juste un cœur
+    Ce qui fait battre le cœur de {n} comme au début ?|Une surprise|Un long regard|Se retrouver après une absence|Un compliment inattendu
+    Le jeu de séduction préféré de {n} ?|Faire durer le suspense|Taquiner|Les yeux dans les yeux|Aller droit au but
+    Au premier baiser avec {m}, {n} avait surtout…|Le cœur qui cogne|Peur de rater|Un grand calme|Envie de recommencer
+    La grasse matinée idéale de {n} avec {m} ?|Des câlins sans fin|Le petit déjeuner au lit|Des confidences|Se rendormir enlacés
+    Un compliment de {m} sur son charme, et {n}…|Fond|Fait le modeste|En rajoute|Rend la pareille
+    Ce que {n} voudrait ralentir pour mieux savourer avec {m} ?|Les matins|Les dîners|Les câlins|Les vacances
+    La petite attention de {m} qui fait le plus d'effet à {n} ?|Un bain qui coule|Un mot sur le miroir|Le plat préféré|Un massage des pieds`);
+  mettre(Q.persoQui, 'couple', `
+    demande un dernier câlin et fait arriver tout le monde en retard ?
+    écrit les messages les plus tendres ?
+    fait les yeux doux pour obtenir ce qu'il veut ?
+    garde en mémoire chaque détail du premier baiser ?
+    propose un massage avec une idée derrière la tête ?
+    met un parfum spécialement pour l'autre ?
+    s'endort en tenant la main de l'autre ?
+    invente une excuse pour rentrer plus tôt à deux ?
+    rougit quand on raconte leur rencontre ?
+    dit « cinq minutes de câlin » et en prend soixante ?`);
+  mettre(Q.persoDebat, 'couple', `
+    Le meilleur moment pour un câlin :|Le matin|Le soir
+    Pour se séduire à nouveau :|Un dîner habillés chic|Une soirée en pyjama
+    Le plus troublant :|Un long regard|Un mot à l'oreille
+    Se retrouver après une absence :|Se jeter dans les bras|Faire durer le plaisir
+    La surprise la plus tendre :|Préparée pendant des semaines|Improvisée ce soir
+    En amoureux :|Danser serrés|Marcher sous les étoiles`);
+  mettre(Q.persoConnais, 'couple', `
+    Ce que {m} fait sans le savoir et qui charme {n} ?|Fredonner|Froncer les sourcils|Se passer la main dans les cheveux|Parler avec passion
+    Quand {m} pose la tête sur son épaule, {n}…|Ne bouge plus d'un millimètre|Embrasse ses cheveux|Passe un bras autour|Parle tout bas
+    La saison où {n} se sent le plus amoureux de {m} ?|Sous la neige|Au printemps|En plein été|Sous la pluie d'automne
+    Le rendez-vous surprise que {n} organiserait pour {m} ?|Pique-nique au coucher du soleil|Dîner aux chandelles|Nuit sous les étoiles|Retour sur le lieu du premier
+    Ce que {n} aime sentir quand {m} dort tout près ?|Son souffle|Sa main|La chaleur|Ses pieds froids
+    Pour se réconcilier avec {m}, le geste de {n} ?|Ouvrir les bras|Embrasser sans prévenir|Glisser un mot doux|Préparer un café
+    Le slow parfait avec {m}, pour {n}, c'est…|Dans la cuisine|Sur une terrasse|À un mariage|Pieds nus dans le salon
+    Ce que {m} porte et qui fait tourner la tête à {n} ?|Du rouge|Une chemise|Un vêtement emprunté|Rien de spécial, juste le sourire
+    Si la lumière s'éteint pendant le dîner avec {m}, {n}…|Cherche sa main|Vole un baiser|Allume des bougies|Raconte un secret
+    L'aveu que {n} ferait plus facilement à {m} dans le noir ?|Tu me rends fou de joie|J'ai peur sans toi|Je te regarde souvent|J'ai encore le trac
+    La photo de {m} que {n} regarde en secret ?|Un fou rire|Un portrait endormi|Une tenue de fête|Un souvenir de vacances
+    Le « bonne nuit » idéal de {n} avec {m} ?|Un long baiser|Des confidences|Une caresse dans les cheveux|S'endormir enlacés
+    Au milieu d'une foule, {n} garde le contact avec {m} par…|La main|La taille|Des regards|Des messages
+    Ce qui a le plus de charme chez {m} quand personne ne regarde ?|Sa façon de chanter|Sa tendresse|Ses grimaces|Son calme
+    Pour une nuit d'hôtel avec {m}, {n} emporte d'abord…|Une belle tenue|Des bougies|De quoi grignoter au lit|Une playlist`);
+  mettre(Q.persoQui, 'couple', `
+    embrasse l'autre au moindre feu rouge ?
+    relit les vieux messages tendres le soir ?
+    demande « tu m'aimes ? » juste pour l'entendre ?
+    pique le pull de l'autre pour garder son odeur ?
+    prépare une surprise et vend la mèche d'excitation ?
+    fait le premier pas pour se réconcilier sous la couette ?
+    dit « reste encore un peu » chaque matin ?
+    drague l'autre comme au premier jour ?`);
+  mettre(Q.persoDebat, 'couple', `
+    Un mot doux :|Dans la poche|Sur le téléphone
+    La plus belle preuve de tendresse :|Un massage sans rien demander|Un petit déjeuner surprise
+    Pour les retrouvailles du soir :|D'abord un baiser|D'abord raconter la journée
+    Le rendez-vous idéal :|Prévu et attendu|Décidé à la dernière minute`);
 })(window.App.QUESTIONS);

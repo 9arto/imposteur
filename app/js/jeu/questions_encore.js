@@ -646,12 +646,12 @@
   /* ---------- Couple : le grand stock ---------- */
   plus(Q.persoConnais, 'couple', `
     Le premier détail que {n} a remarqué chez l'autre ?|Les yeux|Les mains|La démarche|La tenue
-    Au début, {n} pensait que cette histoire…|Durerait|Serait brève|Irait doucement|N'arriverait pas
-    Qui était au courant en premier, côté {n} ?|Un ami|Un parent|Un collègue|Personne
-    Le premier « je t'aime », {n} l'a…|Dit d'abord|Attendu|Murmuré|Écrit
+    Au début avec {m}, {n} pensait que ça…|Durerait|Serait brève|Irait doucement|N'arriverait pas
+    Côté {n}, qui a su en premier pour {m} ?|Un ami|Un parent|Un collègue|Personne
+    Le premier « je t'aime » à {m}, {n} l'a…|Dit en premier|Fait attendre|Murmuré|Écrit
     Le souvenir de vos débuts préféré de {n} ?|Les messages|Les sorties|Les nuits blanches|La timidité
     À vos débuts, {n} faisait semblant d'aimer…|Un film|Un sport|Un plat|Une musique
-    Ce qui a fait hésiter {n} au départ ?|La distance|Le caractère|Le passé|Rien du tout
+    Avant de se lancer avec {m}, qu'est-ce qui a fait hésiter {n} ?|La distance|Le caractère|Le passé|Rien du tout
     Le geste de l'autre qui fait fondre {n} ?|Une main tenue|Un café apporté|Un mot laissé|Un regard
     Quand {n} boude, ça dure…|Cinq minutes|Une heure|Jusqu'au soir|Deux jours
     Pour se faire pardonner, {n}…|Cuisine|Plaisante|S'excuse|Attend
@@ -664,12 +664,12 @@
     Ce que {n} a appris grâce à l'autre ?|La patience|La cuisine|La confiance|Le lâcher-prise
     La jalousie chez {n} ?|Aucune|Une pointe|Bien cachée|Très visible
     En l'absence de l'autre, {n}…|Dort mal|Profite|Écrit sans cesse|Mange n'importe quoi
-    Ce qui manque en premier à {n} quand on se sépare ?|La voix|Les câlins|Les discussions|Les repas à deux
+    Quand {m} n'est pas là, qu'est-ce qui manque en premier à {n} ?|La voix|Les câlins|Les discussions|Les repas à deux
     La photo de vous que {n} préfère ?|En voyage|Une fête|Toute simple|Nos débuts
     L'endroit « à vous » selon {n} ?|La maison|Un restaurant|Un coin de nature|La voiture
     Le petit déjeuner au lit, pour {n} ?|Un rêve|Des miettes|Une fois par an|Déjà fait
     Si l'autre propose de danser, {n}…|Se lève|Rit|Refuse|Attend un slow
-    Au restaurant, {n}…|Partage tout|Protège son plat|Choisit pour deux|Hésite longtemps
+    Au restaurant en tête-à-tête, {n}…|Partage tout|Protège son plat|Choisit pour deux|Hésite longtemps
     En voiture à deux, {n}…|Chante|Dort|Critique|Raconte
     En vacances, {n} veut surtout…|Ne rien faire|Tout visiter|Bien manger|Bouger
     Qui décide de la destination, selon {n} ?|Moi|L'autre|Nous deux|Le budget

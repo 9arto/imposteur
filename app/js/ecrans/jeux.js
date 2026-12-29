@@ -84,6 +84,13 @@ App.gainsJeu = (p, g, ini) => { const l = p.ordre.filter((id) => g[id] != null).
 /* « de Emma » → « d'Emma », « que Emma » → « qu'Emma ». Le nom n'est pas encore protégé : passer le résultat dans esc(). */
 App.avecNom = (q, nom) => { const v = /^[aeiouy]/i.test(nom.normalize('NFD')); return q.replace(/\b([dD]|[qQ]u)e \{n\}/g, (_, d) => (v ? d + '\'' : d + 'e ') + nom).split('{n}').join(nom); };
 
+/* Tu me connais ? : la personne concernée lit « tu », l'autre lit son prénom ; « l'autre » et {m} = le deuxième prénom.
+   Une question maison, sans version « tu », garde le prénom. */
+App.lireConnais = (x, aMoi, nom, autre) => {
+  const t = aMoi && App.TU[x.q] ? App.TU[x.q].split('|') : [], nommer = (s) => App.avecNom(App.avecNom(s, nom).replace(/\{m\}|l'autre/gi, '{n}'), autre);
+  return { q: nommer(t[0] || x.q), o: (t.length > 1 ? t.slice(1) : x.o).map((o) => (!aMoi && o === 'Moi' ? nom : nommer(o))) };
+};
+
 /* Deux lettres par personne, jamais deux fois les mêmes à la même table : « Marie-Christine » → MC, « Papi » → Pa. */
 App.initiales = function (joueurs) {
   const vues = {}, r = {};
@@ -236,15 +243,15 @@ App.JEU = {
   },
 
   connais(p, x, id) {
-    const moi = App.partie.moi(), e = App.ui.esc, nom = App.vraiNom(x.sujet), q = '<h1 class="centre">' + App.fin(App.avecNom(x.q, nom)) + '</h1>', juste = x.vrai === x.dit;
+    const moi = App.partie.moi(), e = App.ui.esc, nom = App.vraiNom(x.sujet), lu = App.lireConnais(x, moi === x.sujet, nom, App.vraiNom(p.ordre.find((i) => i !== x.sujet))), q = '<h1 class="centre">' + App.fin(e(lu.q)) + '</h1>', juste = x.vrai === x.dit;
     if (x.e === 'fin') return { id, son: 'fin', corps: '<div class="titre"><p class="doux">Votre score</p><h1 class="grand-score">' + x.total + ' sur ' + x.tot + '</h1><p>' + (x.total >= 8 ? 'Plus aucun secret entre vous.' : x.total >= 5 ? 'Vous vous connaissez bien, avec encore des surprises.' : 'Il vous reste plein de choses à vous raconter.') + '</p></div>', pied: App.piedFin(p) };
     if (x.e === 'b') return {
-      id, son: juste ? 'resultat' : 'revele', corps: q + '<div class="mot"><small>La réponse de ' + e(nom) + '</small><strong>' + e(x.o[x.vrai] || '') + '</strong></div><p class="centre">' + (juste ? 'Bien deviné !' : (x.sujet === moi ? e(App.vraiNom(p.ordre.find((i) => i !== moi))) + ' avait dit : ' : 'Raté, tu avais dit : ') + e(x.o[x.dit] || '')) + '</p><p class="doux centre petit">' + x.total + ' sur ' + x.n + ' pour l\'instant</p>', pied: App.suivantJeu(p, 'Voir le score')
+      id, son: juste ? 'resultat' : 'revele', corps: q + '<div class="mot"><small>' + (x.sujet === moi ? 'Ta réponse' : e(App.avecNom('La réponse de {n}', nom))) + '</small><strong>' + e(lu.o[x.vrai] || '') + '</strong></div><p class="centre">' + (juste ? 'Bien deviné !' : (x.sujet === moi ? e(App.vraiNom(p.ordre.find((i) => i !== moi))) + ' avait dit : ' : 'Raté, tu avais dit : ') + e(lu.o[x.dit] || '')) + '</p><p class="doux centre petit">' + x.total + ' sur ' + x.n + ' pour l\'instant</p>', pied: App.suivantJeu(p, 'Voir le score')
     };
     const sur = '<p class="doux centre">' + (x.sujet === moi ? 'Réponds pour de vrai' : 'Que va répondre ' + e(nom) + ' ?') + '</p>';
     if (App.repondu(p)) return { id: id + 'a', corps: q + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)) };
     App.nbChoix = 1; const l = x.o.map((_, i) => String(i)), s = App.selection(id, l);
-    return { id, son: 'cartes', corps: '<div class="titre">' + sur + q + '</div>' + App.dejaOnt(p) + App.rappelJeu(p) + App.listeChoix(l, s, (i) => x.o[+i]), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) };
+    return { id, son: 'cartes', corps: '<div class="titre">' + sur + q + '</div>' + App.dejaOnt(p) + App.rappelJeu(p) + App.listeChoix(l, s, (i) => lu.o[+i]), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) };
   },
 
   meme(p, x, id) {

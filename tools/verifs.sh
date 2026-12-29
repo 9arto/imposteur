@@ -4,6 +4,18 @@
 # Les suites puis les deux parties filmées tournent en même temps. Les pannes passent ensuite,
 # l'une après l'autre et seules : un Mac chargé donne de faux soucis (voir docs/VERIFS.md).
 cd "$(dirname "$0")/.." || exit 1
+# Verrou commun à toutes les applis : un seul contrôle à la fois sur le Mac (le même que dans le skill appli-iphone, outils/verifs.sh).
+# Déjà posé par ce même processus si le script commun nous a lancé ; repris tout seul si son propriétaire est arrêté.
+VERROU="${VERROU:-/private/tmp/verifs-appli.verrou}"; ATTENTE_MAX="${ATTENTE_MAX:-480}"; attendu=0
+a_moi() { [ "$(tr -d ' ' <"$VERROU" 2>/dev/null)" = "$$" ]; }
+until a_moi || shlock -f "$VERROU" -p $$; do
+  [ $attendu -eq 0 ] && echo "Un autre contrôle tourne déjà sur ce Mac : j'attends mon tour."
+  [ $attendu -ge "$ATTENTE_MAX" ] && { echo "NON LANCÉ : un autre contrôle occupe le Mac depuis plus de $((ATTENTE_MAX / 60)) min. Relancer plus tard."; exit 3; }
+  sleep 3; attendu=$((attendu + 3))
+done
+trap 'a_moi && rm -f "$VERROU"' EXIT
+[ $attendu -eq 0 ] || echo "attente : ${attendu} s"
+
 L="$(mktemp -d)"; SECONDS=0
 
 # Mode rapide : refusé si l'appli diffère de la version publiée ailleurs que dans les mots, les questions et le numéro de version.
