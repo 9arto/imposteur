@@ -27,7 +27,6 @@
     appelle ses parents devant une panne ?
     propose un animal de plus à la maison ?
     danse dans la cuisine sans prévenir ?
-    pleure le premier devant un film ?
     organise les vacances à la minute ?
     perd les clés et accuse l'autre ?`);
   qui('amis', `
@@ -35,9 +34,7 @@
     raconte sa vie au chauffeur de taxi ?
     arrive les mains vides et repart avec les restes ?
     a déjà dormi habillé après une fête ?
-    envoie des vocaux de quatre minutes ?
     a le plus de photos floues de nos soirées ?
-    pourrait survivre une semaine sans téléphone ?
     dit « je suis en route » depuis son canapé ?
     tenterait un saut en parachute sur un pari ?
     connaît tous les potins avant tout le monde ?
@@ -49,17 +46,14 @@
     finirait ami avec son contrôleur ?
     a déjà oublié où était garée sa voiture ?
     lancerait une entreprise impossible ?
-    change de coupe de cheveux après chaque rupture ?
-    mettrait le feu en faisant des pâtes ?`);
+    change de coupe de cheveux après chaque rupture ?`);
   qui('reveillon', `
     tiendra le moins longtemps après minuit ?
     a la résolution la plus improbable pour l'an prochain ?
-    embrassera le plus de monde à minuit ?
     lancera la chenille ?
     ratera le décompte ?
     mangera encore à trois heures du matin ?
-    enverra le même message de vœux à tout le monde ?
-    a vécu la plus belle année ?`);
+    enverra le même message de vœux à tout le monde ?`);
   qui('boulot', `
     ferait une sieste au bureau sans se faire prendre ?
     répond à ses mails en vacances ?
@@ -72,7 +66,6 @@
     pourrait tout plaquer pour ouvrir un gîte ?
     connaît la machine à café mieux que son métier ?`);
   qui('souvenirs', `
-    avait la chambre couverte de posters ?
     faisait semblant d'être malade avant un contrôle ?
     a gardé son doudou le plus longtemps ?
     se perdait dans les magasins étant petit ?
@@ -84,20 +77,17 @@
     écrivait un journal intime ?`);
   qui('fetes', `
     ouvre ses cadeaux avec le plus de soin ?
-    a déjà revendu un cadeau ?
     commence les courses de Noël le 24 ?
     met un pull de fête toute la journée ?
     mange les chocolats du calendrier d'avance ?
     chante les chansons de Noël dès novembre ?
     a cru le plus longtemps au Père Noël ?
     fait la sieste après la bûche ?
-    décore le plus la maison ?
-    triche aux jeux de société des fêtes ?`);
+    décore le plus la maison ?`);
   qui('ete', `
     revient avec un coup de soleil ?
     oublie la crème puis la réclame à tout le monde ?
     remplit la valise trois fois trop ?
-    se baigne même dans l'eau glacée ?
     se perd en randonnée ?
     ramène du sable jusque dans son lit ?
     fait la sieste à l'ombre tout l'après-midi ?
@@ -126,15 +116,12 @@
     Il faut connaître le code du téléphone de l'autre.
     Les petits gestes comptent plus que les grands cadeaux.
     On peut dormir dans deux chambres et s'aimer très fort.
-    Celui qui cuisine ne fait pas la vaisselle.
     Tu préfères : un dîner aux chandelles ou une soirée plateau télé ?|Chandelles|Plateau
     Chacun doit avoir des sorties sans l'autre.
     Il vaut mieux régler une dispute tout de suite.|Tout de suite|Demain
     Les opposés s'attirent vraiment.
     Tu préfères : des mots doux tous les jours ou une grande surprise par an ?|Les mots|La surprise
-    Faire les courses à deux, c'est un bon moment.
     On peut tout pardonner par amour.
-    Tu préfères : la mer à deux ou la montagne à deux ?|La mer|La montagne
     Un couple doit avoir des projets pour durer.
     Les surnoms en public, c'est permis.
     Il faut présenter ses comptes à l'autre.`);
@@ -154,7 +141,6 @@
   debat('famille', `
     Tu préfères : un repas de fête à la maison ou au restaurant ?|Maison|Restaurant
     Les enfants devraient choisir le menu une fois par semaine.
-    Les écrans à table sont à interdire à tous les âges.
     C'est au plus jeune de débarrasser.
     Tu préfères : des vacances toute la famille ou en petit comité ?|Tous|Petit comité
     Les bulletins de notes d'autrefois, on peut les ressortir.
@@ -164,12 +150,10 @@
     Ranger sa chambre, ça ne sert à rien si on la referme.`);
   debat('reveillon', `
     Le réveillon doit se fêter jusqu'au petit matin.
-    Les bonnes résolutions ne servent à rien.
     Tu préfères : un réveillon déguisé ou très chic ?|Déguisé|Chic
     Il faut des feux d'artifice à minuit.
     Le repas du réveillon est trop long.
     Tu préfères : danser toute la nuit ou jouer toute la nuit ?|Danser|Jouer
-    Le 1er janvier doit rester un jour en pyjama.
     Les messages de vœux peuvent attendre fin janvier.`);
   debat('boulot', `
     Le télétravail vaut mieux que le bureau.
@@ -180,8 +164,6 @@
     Tu préfères : commencer à 6 h ou finir à 21 h ?|Tôt|Tard`);
   debat('souvenirs', `
     L'enfance d'avant était plus libre.
-    Les photos imprimées valent mieux que celles du téléphone.
-    Tu préfères : revivre tes 10 ans ou tes 20 ans ?|10 ans|20 ans
     Les dessins animés d'avant étaient meilleurs.
     Il faut garder ses vieux jouets.
     La colonie de vacances, c'est un souvenir à vivre.`);
@@ -193,10 +175,8 @@
     Ouvrir les cadeaux le soir vaut mieux que le matin.|Le soir|Le matin
     Le calendrier de l'Avent, c'est aussi pour les adultes.`);
   debat('ete', `
-    La sieste d'été devrait être obligatoire.
     Tu préfères : camping ou hôtel ?|Camping|Hôtel
     Le barbecue est une affaire de spécialiste.
-    Tu préfères : piscine ou mer ?|Piscine|Mer
     Les vacances sans programme sont les meilleures.
     Lire à la plage, c'est mieux que se baigner.`);
   debat('halloween', `
@@ -207,7 +187,6 @@
     Faire peur aux autres, c'est de bonne guerre.`);
   debat('anniversaire', `
     Une fête surprise, c'est toujours une bonne idée.
-    Tu préfères : gâteau au chocolat ou aux fruits ?|Chocolat|Fruits
     Il faut fêter tous les anniversaires en grand.
     On devrait cacher son âge après quarante ans.
     Le cadeau compte plus que la fête.|Le cadeau|La fête`);
@@ -223,9 +202,7 @@
     Vieux comme le monde|Dernier cri
     Animal mignon|Animal inquiétant
     Métier tranquille|Métier stressant
-    Sent bon|Sent mauvais
     Facile à cuisiner|Plat de chef
-    Vacances reposantes|Vacances épuisantes
     Musique pour dormir|Musique pour danser
     Habit du dimanche|Habit de jardin
     Bruit agréable|Bruit insupportable
@@ -236,17 +213,14 @@
     Se fait en silence|Se fait en chantant
     Mode réussie|Mode à oublier
     Petite peur|Grosse frayeur
-    Cadeau pour enfant|Cadeau pour grand
     Courage|Pure folie
     Politesse|Excès de politesse
     Ville calme|Ville qui ne dort pas
     Odeur d'enfance|Odeur d'hôpital
     Qu'on garde|Qu'on jette
     Surestimé|Sous-estimé
-    Bon pour la santé|Mauvais pour la santé
     Se rate souvent|Toujours réussi
     Démodé|Indémodable
-    Doux au toucher|Qui gratte
     Héros|Méchant
     Matin difficile|Matin parfait
     Secret sans importance|Secret énorme
@@ -255,9 +229,9 @@
     Temps de canapé|Temps de sortie
     Objet de riche|Objet de tous les jours
     Talent utile|Talent pour épater`, vusOnde);
-  const onde = { Reveillon: ['Vœu raisonnable|Vœu impossible', 'Danse chic|Danse ridicule', 'Plat de fête|Plat de tous les jours', 'Minuit réussi|Minuit raté', 'Bonne résolution|Résolution oubliée'],
+  const onde = { Reveillon: ['Plat de fête|Plat de tous les jours', 'Minuit réussi|Minuit raté', ],
     Ete: ['Baignade idéale|Eau glacée', 'Valise légère|Déménagement', 'Plage de rêve|Plage bondée', 'Glace classique|Glace bizarre', 'Coup de chaud|Petite brise'],
-    Halloween: ['Déguisement mignon|Terrifiant', 'Bonbon adoré|Bonbon détesté', 'Maison accueillante|Maison hantée', 'Petit frisson|Cauchemar', 'Citrouille ratée|Œuvre d\'art'],
+    Halloween: ['Bonbon adoré|Bonbon détesté', 'Maison accueillante|Maison hantée', 'Petit frisson|Cauchemar', 'Citrouille ratée|Œuvre d\'art'],
     Anniversaire: ['Fête intime|Fête géante', 'Gâteau maison|Pièce montée', 'Cadeau attendu|Vraie surprise', 'Âge qu\'on crie|Âge qu\'on cache', 'Discours court|Discours sans fin'] };
   Object.keys(onde).forEach((k) => { Q['onde' + k].push(...onde[k].filter((x) => Q['onde' + k].indexOf(x) < 0)); });
 
@@ -337,7 +311,6 @@
     Peur d'enfant
     Odeur
     Matière
-    Forme de transport drôle
     Chose qui se plie
     Chose qui s'ouvre`, vusBac);
 
@@ -374,7 +347,6 @@
     Un facteur
     Un dentiste
     Un policier qui fait la circulation
-    Un photographe de mariage
     Un jardinier
     Un plombier
     Un serveur débordé
@@ -469,7 +441,6 @@
     Un ballon qui se dégonfle
     Une plante qui pousse
     Un glaçon qui fond
-    Un chat devant un concombre
     Un voleur de bonbons
     Un GPS perdu`, vusMimes);
 
@@ -484,7 +455,6 @@
     Un dragon enrhumé
     Un poisson qui promène son humain
     Un pirate chez le dentiste
-    Une tortue très pressée
     Un escargot facteur
     Un ours qui fait du yoga
     Une poule qui conduit un tracteur
@@ -510,7 +480,6 @@
     Un chevalier qui fait la vaisselle
     Un lapin magicien qui rate son tour
     Une araignée qui fait du crochet
-    Un père qui monte un meuble
     Toute la famille dans une petite voiture
     Un chien qui attend le facteur
     Une pizza qui s'enfuit
@@ -553,7 +522,6 @@
       Mamie qui cherche ses lunettes
       Un enfant qui ne veut pas se coucher
       Découper le gâteau en parts égales
-      Ouvrir un cadeau qui ne plaît pas
       La photo de famille qui n'en finit pas
       Faire la bise à tout le monde
       Ramener les restes à la maison
@@ -569,7 +537,6 @@
     couple: L(`Notre premier rendez-vous vu par un chat
       Une demande en mariage qui tourne mal
       Les deux amoureux sur une île déserte
-      Une dispute pour la dernière part de pizza
       Un dîner romantique envahi par les canards
       Nous deux dans cinquante ans
       Le voyage de noces sur la Lune
@@ -582,7 +549,6 @@
       Le pire karaoké de l'histoire
       Des amis perdus en forêt avec une seule frite
       Celui qui arrive toujours en retard
-      La photo de groupe ratée
       Un déménagement par la fenêtre
       Une soirée qui réveille le voisin
       Quatre amis sur une trottinette
@@ -675,7 +641,6 @@
     avait un ami imaginaire ou aurait pu en avoir un ?
     a le même caractère que ses parents sans le voir ?
     sait réparer n'importe quoi ?
-    fait toujours trop à manger ?
     a le plus voyagé dans sa jeunesse ?`);
 
   /* ---------- Couple : le grand stock ---------- */
@@ -694,17 +659,14 @@
     La phrase de l'autre qui agace {n} ?|Calme-toi|Comme tu veux|Tu exagères|On verra
     Dans une dispute, {n}…|Argumente|Se ferme|S'emporte|Lâche vite
     Le sujet que {n} évite avec l'autre ?|L'argent|La famille|Le passé|L'avenir
-    Ce que {n} n'ose pas demander ?|Plus de temps|Plus de mots|Plus d'aide|Plus de calme
     {n} se sent le plus aimé quand l'autre…|Écoute|Aide|Câline|Surprend
     La preuve d'amour préférée de {n} ?|Du temps|Des gestes|Des mots|Des cadeaux
-    Ce que {n} admire le plus chez l'autre ?|Le courage|La douceur|L'énergie|L'intelligence
     Ce que {n} a appris grâce à l'autre ?|La patience|La cuisine|La confiance|Le lâcher-prise
     La jalousie chez {n} ?|Aucune|Une pointe|Bien cachée|Très visible
     En l'absence de l'autre, {n}…|Dort mal|Profite|Écrit sans cesse|Mange n'importe quoi
     Ce qui manque en premier à {n} quand on se sépare ?|La voix|Les câlins|Les discussions|Les repas à deux
     La photo de vous que {n} préfère ?|En voyage|Une fête|Toute simple|Nos débuts
     L'endroit « à vous » selon {n} ?|La maison|Un restaurant|Un coin de nature|La voiture
-    La soirée idéale de {n} avec l'autre ?|Sortie chic|Canapé|Jeux|Balade
     Le petit déjeuner au lit, pour {n} ?|Un rêve|Des miettes|Une fois par an|Déjà fait
     Si l'autre propose de danser, {n}…|Se lève|Rit|Refuse|Attend un slow
     Au restaurant, {n}…|Partage tout|Protège son plat|Choisit pour deux|Hésite longtemps
@@ -712,8 +674,7 @@
     En vacances, {n} veut surtout…|Ne rien faire|Tout visiter|Bien manger|Bouger
     Qui décide de la destination, selon {n} ?|Moi|L'autre|Nous deux|Le budget
     Si vous gagniez au loto, {n} d'abord…|Voyage|Achète une maison|Aide la famille|Arrête de travailler
-    Le projet que {n} repousse ?|Des travaux|Un voyage|Un enfant ou animal|Un déménagement
-    Dans dix ans, {n} vous voit…|Au même endroit|Ailleurs|En famille|En vadrouille
+    Le projet que {n} repousse ?|Des travaux|Un voyage|Une grande fête|Un déménagement
     La retraite à deux, pour {n} ?|Jardin|Voyages|Petits-enfants|Grasse matinée
     Un animal ensemble, {n} choisirait…|Un chien|Un chat|Des poules|Aucun
     La tâche que {n} fait en râlant ?|Linge|Vaisselle|Poubelles|Courses
@@ -738,7 +699,6 @@
     L'habitude de l'autre que {n} a attrapée ?|Une expression|Un plat|Un horaire|Une manie
     Ce que {n} ferait pour l'autre sans hésiter ?|Déménager|Changer de métier|Veiller la nuit|Tout à la fois
     La pire sortie de vos débuts, pour {n} ?|Un film raté|Un repas gênant|Une panne|Aucune
-    La peur secrète de {n} pour vous deux ?|La routine|La maladie|La distance|L'argent
     Ce que {n} voudrait faire plus souvent à deux ?|Sortir|Parler|Rire|Ne rien faire
     Ce que {n} voudrait faire moins souvent ?|Courses|Disputes|Écrans|Repas de famille
     Le meilleur talent de l'autre selon {n} ?|Cuisiner|Réparer|Écouter|Faire rire
@@ -777,7 +737,6 @@
     perd son sang-froid avec le GPS ?
     fait rire l'autre même fâché ?
     pense le plus à votre avenir ?
-    ferait le discours le plus émouvant sur l'autre ?
     supporte le mieux la belle-famille ?
     a gardé un secret pour une belle surprise ?
     réclame le plus d'attention ?
@@ -795,10 +754,8 @@
     tiendrait le mieux un mois sans l'autre ?
     referait tout pareil sans hésiter ?
     connaît le mieux les goûts de l'autre ?
-    a le plus fière allure sur vos photos ?
     garde son calme quand tout va de travers ?
     a le plus envie de repartir en voyage de noces ?
-    parle à l'autre comme à son enfant malade ?
     a les meilleures excuses pour la vaisselle ?
     serait perdu sans l'agenda de l'autre ?
     embrasse l'autre sans raison ?
@@ -857,16 +814,13 @@
     Comment {n} se fait des amis ?|Par le travail|En soirée|Par d'autres amis|Difficilement
     L'ami idéal, pour {n}, c'est celui qui…|Écoute|Fait rire|Dépanne|Dit vrai
     Quand un ami va mal, {n}…|Appelle|Débarque|Envoie un message|Attend un signe
-    Quand {n} va mal…|Le dit|Plaisante|Disparaît|S'occupe
     Une brouille avec un ami, {n}…|Fait le premier pas|Attend|Oublie|Coupe les ponts
     Le secret d'un autre, {n}…|Le garde|Le dit à une personne|A du mal|Préfère ne rien savoir
-    La soirée préférée de {n} ?|Jeux|Danse|Grand repas|Discussion
     En soirée, {n} finit souvent…|Sur la piste|Dans la cuisine|Endormi|À refaire le monde
     {n} rentre de soirée…|Le premier|Au milieu|Le dernier|Reste dormir
     Au karaoké, {n}…|Se jette|Chante en groupe|Filme|S'enfuit
     En groupe, {n} choisit le resto…|Toujours|Parfois|Jamais|Et se plaint après
     Pour l'addition, {n} préfère…|Parts égales|Chacun son dû|Offrir|Calculer au centime
-    Prêter de l'argent à un ami, {n}…|Oui sans compter|Oui, noté|Avec gêne|Jamais
     Un ami demande un avis sur son couple…|Franc|Prudent|Évasif|Dit ce qu'il veut entendre
     La vérité qui blesse, {n}…|La dit|L'enrobe|La tait|La fait dire
     Ce que {n} déteste en soirée ?|Les téléphones|La musique forte|Les retards|Les départs
@@ -902,7 +856,7 @@
     Recevoir chez soi, pour {n} ?|Un bonheur|Du stress|Selon les gens|Plutôt ailleurs
     Invité, {n} apporte…|Un plat maison|Une bouteille|Des chips|Sa bonne humeur
     Le plat que {n} réussit pour les amis ?|Des pâtes|Un plat mijoté|Un gâteau|Il commande
-    La soirée annulée, {n}…|Est déçu|Est soulagé|Reorganise|S'en va ailleurs
+    La soirée annulée, {n}…|Boude un peu|Respire enfin|Réorganise|S'en va ailleurs
     Le défi entre amis que {n} accepte ?|Sportif|Culinaire|Ridicule|Aucun
     Aux jeux de société, {n}…|Veut gagner|Joue pour rire|Triche un peu|Explique les règles
     La mauvaise foi de {n}, c'est…|Au jeu|En débat|Sur les retards|Inexistante
@@ -914,7 +868,6 @@
     La personne que {n} admire le plus ?|Un parent|Un ami|Un ancien prof|Un inconnu courageux
     Ce que {n} envierait à une célébrité ?|L'argent|Le talent|Les voyages|Rien du tout
     Le pouvoir que {n} voudrait ?|Lire les pensées|Voler|Arrêter le temps|Guérir
-    Une île déserte : {n} emporte…|Un ami|Un livre|Des outils|De la musique
     Seul au cinéma, pour {n} ?|Un plaisir|Déjà fait|Jamais|Seulement si obligé
     Le premier geste de {n} au réveil ?|Téléphone|Café|Douche|Se rendormir
     La chose que {n} fait seul en chantant ?|Conduire|La douche|La cuisine|Le ménage
@@ -953,7 +906,6 @@
     serait le meilleur témoin de mariage ?
     ferait le pire témoin mais le plus drôle ?
     se sacrifierait pour le dernier siège inconfortable ?
-    mange le plus sans grossir d'un gramme ?
     a toujours froid quand les autres ont chaud ?
     raconte ses rêves en détail ?
     transforme tout en compétition ?
@@ -967,7 +919,6 @@
     a le plus manqué à quelqu'un d'ici ?
     ferait un discours à la fin de la soirée ?
     a le plus souvent raison au final ?
-    oublie son anniversaire de rencontre avec nous ?
     serait notre porte-parole à la télé ?
     accepterait un pari à la seconde ?
     vivrait le mieux sans confort ?
@@ -981,7 +932,6 @@
     Retard acceptable|Retard impardonnable
     Blague fine|Blague lourde
     Soirée calme|Soirée légendaire
-    Excuse crédible|Excuse énorme
     Franchise utile|Franchise blessante
     Cadeau entre amis|Cadeau empoisonné
     Dépense normale|Folie
@@ -998,13 +948,11 @@
     Courage|Inconscience
     Talent réel|Talent imaginaire
     Sujet de soirée léger|Sujet qui plombe
-    Se pardonne|Met fin à l'amitié
     Chanson de groupe|Chanson à bannir`);
   plus(Q.persoDebat, 'amis', `
     Un ami doit venir au déménagement.|Obligé|Au choix
     Lire sans répondre, c'est vexant.|Vexant|Normal
     On peut dire à un ami qu'on n'aime pas son conjoint.|On le dit|On se tait
-    Partager l'addition au centime près.|Au centime|Grosso modo
     Tu préfères : un ami drôle ou un ami sage ?|Drôle|Sage
     Annuler au dernier moment, ça passe.|Ça passe|Non
     On garde un secret même face à son couple.|Oui|Pas face au couple
@@ -1014,7 +962,6 @@
     Un ami peut aussi être un collègue.|Sans souci|À éviter
     Rendre un objet prêté, c'est facultatif au bout d'un an.|Facultatif|Jamais
     Tu préfères : savoir ce qu'on dit de toi ou non ?|Savoir|Ignorer
-    On adore être surpris le jour J.|Oui|Au secours
     Le groupe de discussion doit avoir des règles.|Des règles|Liberté
     Filmer les amis en soirée, c'est permis.|Permis|Interdit
     Tu préfères : week-end improvisé ou prévu un an avant ?|Improvisé|Prévu
@@ -1038,7 +985,6 @@
     La télé chez {n} enfant ?|Rare|Le soir seulement|Toujours allumée|Pas de télé
     Le Noël d'enfance de {n}, c'était…|Grande tablée|En petit comité|Chez les aînés|Très simple
     Le cadeau d'enfance inoubliable de {n} ?|Un vélo|Une poupée ou robot|Un animal|Un jeu
-    Ce que {n} voulait devenir ?|Enseigner|Soigner|Conduire des engins|Être célèbre
     L'adolescent que {n} a été ?|Calme|Rebelle|Sportif|Amoureux
     La première musique aimée de {n} ?|Variété|Rock|Danse|Ce qui passait
     La première sortie de {n} sans adultes ?|Le bal|Le cinéma|La fête foraine|La ville
@@ -1046,7 +992,7 @@
     Le premier véhicule de {n} ?|Vélo|Mobylette|Petite voiture|Aucun
     Quitter la maison, pour {n}, c'était…|Une joie|Un déchirement|Naturel|Très tardif
     Comment {n} a appris à cuisiner ?|Avec sa mère|Avec son père|Tout seul|Pas encore
-    Le rôle de {n} dans la fratrie ?|Chef|Médiateur|Chouchou|Tête de turc
+    Le rôle de {n} dans la fratrie ?|Chef|Casque bleu|Chouchou|Enfant unique
     Ce que {n} a gardé de ses parents ?|Des expressions|Des recettes|Le caractère|Des valeurs
     La phrase de parents que {n} répète ?|Fais attention|Range ta chambre|Mange d'abord|On verra
     La règle de maison chez {n} ?|Les horaires|La politesse|Finir son assiette|Peu de règles
@@ -1059,51 +1005,37 @@
     Après le repas de famille, {n}…|Fait la vaisselle|Fait la sieste|Joue|Marche un peu
     La tradition que {n} veut garder ?|Noël ensemble|Une recette|Les anniversaires|Les vacances
     Pour {n}, la famille, c'est d'abord…|Un refuge|Une fête|Du travail|Des liens
-    {n} appelle la famille…|Chaque jour|Chaque semaine|Aux fêtes|Attend l'appel
     Un proche a un souci, {n}…|Accourt|Appelle|Aide en argent|S'inquiète en silence
     {n} montre son affection en…|Cuisinant|Aidant|Parlant|Embrassant
     Ce qui émeut le plus {n} ?|Les enfants|Les photos|Les chansons|Les retrouvailles
     Ce qui inquiète {n} pour la famille ?|La santé|La distance|L'argent|Les disputes
-    La plus grande fierté familiale de {n} ?|Les enfants|La maison|Le travail|L'entente
     Ce que {n} voudrait transmettre ?|Une valeur|Un savoir-faire|Des recettes|Des histoires
     L'enfant de la famille et {n}, c'est…|Jeux|Histoires|Gâteries|Conseils
     Garder les petits une semaine, {n}…|Enchanté|Vite épuisé|Très organisé|Cède à tout
     La technologie et {n} :|À l'aise|Demande de l'aide|S'énerve|S'en passe
     Quand {n} raconte sa jeunesse, c'est…|Toujours la même|Embelli|Rare|Passionnant
     Ce que {n} regrette d'autrefois ?|La simplicité|Les voisins|La nature|Rien
-    Ce que {n} préfère aujourd'hui ?|Le confort|La santé|La liberté|Les voyages
-    Le voyage en famille dont {n} rêve ?|À la mer|Aux origines|Loin|Un tour de France
     La maison idéale de {n} ?|Grand jardin|Vue sur mer|Près des siens|Petite et pratique
     L'activité de {n} quand personne ne regarde ?|Sieste|Grignoter|Chanter|Feuilleter des photos
     Le trésor que {n} conserve ?|Des lettres|Des dessins d'enfants|Un bijou|Des outils
     La chanson qui rappelle sa jeunesse à {n} ?|Une valse|Un tube|Une chanson d'amour|Une comptine
-    Le métier de {n}, pour les enfants…|Mystérieux|Admiré|Fatigant|Amusant
     La chose que {n} sait faire mieux que tous ?|Cuisiner|Réparer|Jardiner|Consoler
     Ce que {n} n'a jamais su faire ?|Nager|Chanter juste|Cuisiner|Dire non
-    La peur de {n} aujourd'hui ?|L'orage|La hauteur|L'hôpital|La solitude
     Le petit plaisir quotidien de {n} ?|Café|Journal ou écran|Jardin|Sieste
-    La saison préférée de {n} ?|Printemps|Été|Automne|Hiver
     {n} et les animaux de la maison…|Les gâte|Les tolère|Leur parle|Refuse d'en avoir
     Le dimanche en famille rêvé par {n} ?|Grand repas|Balade|Jeux|Chacun se repose
     Le cadeau qui plaît vraiment à {n} ?|Une visite|Des fleurs|Un objet utile|Une photo
-    Au volant, {n} est…|Prudent|Pressé|Râleur|Passager, merci
     Malade, {n}…|Ne dit rien|Se plaint|Se soigne seul|Appelle vite
     L'ordre chez {n}, c'est…|Maniaque|Correct|Organisé à sa façon|Joyeux bazar
     Le conseil que {n} donnerait aux jeunes ?|Travaillez|Profitez|Soyez prudents|Restez unis`);
   plus(Q.persoQui, 'famille', `
     avait les meilleures notes à l'école ?
     faisait le mur ou en rêvait ?
-    a fait la plus grosse bêtise étant petit ?
     mangeait en cachette les gâteaux ?
     dénonçait les autres sans pitié ?
     avait droit à tout parce que c'était le plus jeune ?
-    a le plus donné de fil à retordre à l'école ?
     a la plus belle histoire de rencontre ?
     a connu les métiers les plus variés ?
-    garde toutes les vieilles photos ?
-    connaît les histoires de toute la famille ?
-    mélange les prénoms de tout le monde ?
-    raconte toujours la même anecdote ?
     donne des bonbons en douce aux enfants ?
     s'endort devant la télé en disant qu'il regarde ?
     monte le son parce qu'il n'entend rien ?
@@ -1111,7 +1043,6 @@
     décide vraiment à la maison ?
     a la patience la plus courte ?
     console le mieux les chagrins ?
-    viendrait en pleine nuit sans râler ?
     s'inquiète dès qu'on ne répond pas ?
     prépare des restes pour tout le monde ?
     se perd avec la télécommande ?
@@ -1124,23 +1055,18 @@
     pense toujours à remercier ?
     a le jardin ou les plantes les plus soignés ?
     bricole sans jamais demander d'aide ?
-    garde tout « au cas où » ?
     part le plus tôt de chaque fête ?
     dit « de mon temps » le plus souvent ?
     ferait rire un enfant qui pleure ?
-    a le caractère le plus têtu ?
     a le plus grand cœur sans le montrer ?
-    mériterait une médaille pour sa famille ?
     a le plus voyagé par amour ?
-    ressemble le plus à un aïeul ?
     a les mains les plus adroites ?
     réunit tout le monde quand il y a des tensions ?
     connaît un remède de grand-mère pour tout ?
     a la conduite la plus sportive ?
     ferait le meilleur maire du village ?
     garde les enfants comme personne ?
-    a toujours un billet à glisser aux jeunes ?
-    nous manquerait le plus à un repas ?`);
+    a toujours un billet à glisser aux jeunes ?`);
   plus(Q.persoOnde, 'famille', `
     Petite bêtise|Grosse bêtise
     Règle normale|Règle trop sévère
@@ -1165,14 +1091,12 @@
     Fierté discrète|Vantardise
     Coup de main|Envahissement
     Odeur de la maison|Odeur de dehors
-    Chanson d'autrefois|Chanson d'aujourd'hui
-    Sagesse|Têtu comme une mule`);
+    Chanson d'autrefois|Chanson d'aujourd'hui`);
   plus(Q.persoDebat, 'famille', `
     On mange tous à table, sans exception.|Obligatoire|Libre
     Les grands-parents peuvent gâter sans limite.|Sans limite|Avec règles
     Le plus grand doit montrer l'exemple.|Normal|Injuste
     Tu préfères : Noël chez soi ou chez les autres ?|Chez soi|Chez les autres
-    Une petite fessée d'autrefois, c'était mieux que crier.|Aucune des deux|Parler
     Les enfants doivent aider dès cinq ans.|Dès cinq ans|Plus tard
     Tu préfères : une famille nombreuse ou une petite ?|Nombreuse|Petite
     Il faut s'appeler au moins une fois par semaine.|Oui|Quand on veut
@@ -1185,7 +1109,6 @@
     La sieste après le repas, c'est sacré.|Sacré|Perte de temps
     Un animal fait partie de la famille.|Bien sûr|C'est un animal
     Les jeunes devraient apprendre à coudre et bricoler.|Oui|Pas utile
-    Tu préfères : une maison qui reste ou des voyages à offrir ?|La maison|Les voyages
     Le portable à table, même pour les adultes : interdit.|Interdit|Toléré
     Chacun son tour pour recevoir la famille.|À tour de rôle|Qui veut`);
 
@@ -1196,7 +1119,6 @@
     remarque le premier une nouvelle coupe de cheveux ?
     tient le mieux ses promesses à l'autre ?
     ferait une déclaration devant tout le monde ?
-    a gardé le plus longtemps une rancune sur une broutille ?
     s'endort toujours en premier ?
     prend le plus soin de l'autre au quotidien ?
     a des souvenirs de vous que l'autre a oubliés ?
@@ -1252,10 +1174,8 @@
     Sortie tranquille|Expédition
     Ami fiable|Ami imprévisible`);
   ajouter(Q.mimes, `
-    Faire du repassage
     Pousser une brouette
     Un boulanger
-    Un violoniste
     Gonfler un ballon
     Faire du trampoline
     Ramasser des champignons
@@ -1268,4 +1188,203 @@
   plus(Q.persoDebat, 'amis', `
     Un ami doit aimer les mêmes choses que nous.|Ça aide|Inutile
     Tu préfères : une soirée sans téléphone ou sans musique ?|Sans téléphone|Sans musique`);
+  /* ---------- Réveillon et Famille : des situations précises, qui font raconter (charte : docs/QUESTIONS_CHARTE.md) ---------- */
+  qui('reveillon', `
+    dira « allez, une dernière » au moins quatre fois ?
+    racontera demain une soirée bien plus folle que la vraie ?
+    fera semblant de connaître les paroles à minuit ?
+    repartira avec le manteau de quelqu'un d'autre ?
+    gardera son manteau une heure en disant « je ne reste pas » ?
+    téléphonera à minuit cinq sans entendre un seul mot ?
+    fera un discours « très court » de douze minutes ?
+    dira « demain je ne mange rien » en reprenant du dessert ?
+    retrouvera un confetti dans ses affaires au mois de mars ?
+    souhaitera la bonne année au voisin, au livreur et au chien ?
+    enverra ses vœux le 15 janvier en accusant le réseau ?
+    s'inscrira au sport en janvier et ira deux fois ?
+    parlera encore de ce réveillon dans dix ans ?
+    aura des courbatures demain d'avoir trop dansé ?
+    demandera « c'est de qui, ça ? » à chaque chanson ?
+    surveillera le four comme une fusée au décollage ?
+    proposera un jeu pile quand tout le monde veut partir ?
+    regardera l'heure en cachette dès 23 heures ?
+    prendra la même résolution pour la troisième année de suite ?
+    a eu la meilleure excuse de l'année pour un retard ?
+    a le plus râlé cette année pour des choses minuscules ?
+    a vécu l'anecdote la plus incroyable de l'année ?
+    repartira avec la moitié du buffet dans une boîte ?
+    cherchera son téléphone en le tenant à la main ?`);
+  plus(Q.persoQui, 'famille', `
+    refuserait le GPS et nous ferait visiter trois villages ?
+    dit « il n'y a presque rien » devant un repas pour vingt ?
+    coupe une part « toute petite » et revient trois fois ?
+    essaie tous les prénoms de la famille avant le bon ?
+    plie le papier cadeau pour l'an prochain ?
+    dit « on y va » puis parle encore une heure dans l'entrée ?
+    téléphone pour dire qu'il vient d'envoyer un message ?
+    apporte un plat quand on lui a dit de venir les mains vides ?
+    a un tiroir où l'on trouve vraiment de tout ?
+    freine avec le pied depuis la place du passager ?
+    ouvre la fenêtre quand tout le monde a froid ?
+    resale la sauce des autres en douce ?
+    connaît le cousin du voisin de n'importe qui ?
+    fait mettre un pull aux autres parce qu'il a froid ?
+    explique un jeu en oubliant la règle la plus importante ?
+    invente une règle au moment où il perd ?
+    a sa place à table et ne la cède à personne ?
+    ressort nos bêtises d'enfants devant les invités ?
+    imprime encore ses billets et ses itinéraires ?
+    boucle sa valise trois minutes avant de partir ?
+    a déjà grondé le mauvais enfant ?
+    cache si bien les cadeaux qu'il ne les retrouve plus ?
+    prend des nouvelles de l'un en appelant l'autre ?
+    donne sa recette en oubliant exprès un ingrédient ?
+    croit chuchoter alors que toute la table entend ?
+    commence par « ça ne me regarde pas, mais… » ?`);
+  debat('reveillon', `
+    Résolution ratée le 3 janvier : on recommence ou on attend l'an prochain ?|On recommence|L'an prochain
+    Un invité dort à 23 h 45 : on le réveille pour minuit ?|On le réveille|Il dort
+    La dernière part de dessert : au plus rapide ou coupée en huit ?|Au plus rapide|En huit
+    Plus de réseau à minuit : panique ou soulagement ?|Panique|Soulagement
+    L'invité qui part à minuit dix est…|Raisonnable|Un lâcheur
+    La musique du 31 : une seule personne décide ou chacun son tour ?|Une seule|Chacun son tour
+    La vaisselle du réveillon se fait…|Le soir même|Le 2 janvier
+    Resservir le même menu que l'an dernier, c'est…|Une tradition|De la flemme
+    À minuit, on embrasse même les gens qu'on connaît à peine.|Tout le monde|Un signe suffit
+    Tu préfères : relire tous tes messages de l'année ou revoir toutes tes photos ?|Les messages|Les photos
+    Tu préfères : effacer ta pire gaffe de l'année ou revivre ton meilleur jour ?|Effacer|Revivre
+    Tu préfères : tout savoir de l'an prochain ou n'avoir aucun indice ?|Tout savoir|Aucun indice
+    Un vœu, ça se garde secret ou ça se dit à table ?|Secret|À table
+    Celui qui reçoit le 31 a le droit d'aller dormir avant ses invités.|Bien sûr|Jamais
+    À minuit, on filme ou on laisse le téléphone dans la poche ?|On filme|Dans la poche
+    Tu arrives déguisé et personne ne l'est : tu assumes ou tu te changes ?|J'assume|Je me change`);
+  plus(Q.persoDebat, 'famille', `
+    Tonton refait la même blague : on rit ou on le lui dit ?|On rit|On le dit
+    Un cadeau raté de la famille : on l'avoue ou on le range ?|On l'avoue|Au placard
+    Vacances tous ensemble : une seule maison ou chacun la sienne ?|Une maison|Chacun la sienne
+    La recette de mamie, on a le droit de l'améliorer ?|On peut|On n'y touche pas
+    Un enfant perd au jeu : on le laisse gagner la suivante ?|On le laisse|Il apprend
+    Un invité a une heure de retard au repas :|On l'attend|On commence
+    Le plat est raté. Le dire au cuisinier ?|Avec tact|On se ressert
+    Passer à l'improviste un dimanche, c'est…|Une bonne surprise|Un piège
+    L'ado reste dans sa chambre pendant le repas :|On insiste|On le laisse
+    Suivre ses enfants adultes sur les réseaux ?|Normal|Surtout pas
+    Le groupe de messages de la famille :|Indispensable|En silencieux
+    Tout le monde parle en même temps à table :|C'est la vie|Chacun son tour
+    Le prénom du futur bébé ne plaît pas :|On le dit|On sourit
+    Le chien réclame à table :|On cède|On résiste
+    Prêter sa voiture à quelqu'un de la famille :|Sans hésiter|Avec conditions
+    Le dernier morceau de fromage revient…|Au plus âgé|Au plus rapide
+    Tu préfères : un an sans les plats ou sans les histoires de la famille ?|Sans plats|Sans histoires`);
+  plus(Q, 'connaisReveillon', `
+    La dernière minute de l'année, {n}…|Compte|Cherche son verre|Cherche du réseau|Est aux toilettes
+    À minuit, {n} peut gagner une seule chose :|Du temps|De l'argent|Un voyage|Le silence
+    Les huîtres sont à ouvrir, {n}…|S'en charge|Regarde un tuto|Disparaît|N'en mange pas
+    La résolution de {n} tiendra jusqu'au…|2 janvier|31 janvier|Printemps|Prochain 31
+    Sur la photo de groupe, {n}…|Tient l'appareil|Ferme les yeux|Se cache derrière|La refait dix fois
+    On passe la chanson préférée de {n} :|Hurle les paroles|Danse aussitôt|Filme|Monte le son
+    À deux heures du matin, on trouve {n}…|Au lit|Sur la piste|Près du buffet|En grand débat
+    {n} doit apporter quelque chose le 31 :|Un plat maison|Un plat acheté|Des boissons|Sa bonne humeur
+    Quelqu'un que {n} ne connaît pas l'embrasse à minuit :|Rend la bise|Recule|Fait connaissance|Fait semblant
+    L'excuse de {n} pour ne pas danser ?|Mal au dos|Mauvaise chanson|Finit son verre|Aucune, ça danse
+    Si l'année de {n} était un film :|Une comédie|De l'action|Une enquête|Un film muet
+    L'objet que {n} a le plus utilisé cette année ?|La cafetière|Le canapé|La voiture|La télécommande
+    Pour faire partir les derniers invités, {n}…|Bâille fort|Range autour|Va se coucher|Sert un café
+    {n} retrouve ses résolutions de l'an dernier :|En rigole|Les recopie|Les jette|A tout réussi
+    Le premier mot de {n} le 1er janvier ?|Café|Quelle heure ?|Chut|Bonne année`);
+  plus(Q.persoConnais, 'famille', `
+    {n} casse un verre chez des amis :|L'avoue|Le cache|Accuse le chat|En rachète six
+    {n} reçoit un cadeau qui ne plaît pas :|Sourit trop|Le dit|L'offre ailleurs|Le met une fois
+    Quand {n} perd son chemin…|Demande|S'entête|Appelle|Visite le coin
+    Personne n'ose la dernière part. {n}…|Se dévoue|La coupe en deux|La repropose|La cache
+    On appelle {n} pendant la sieste :|Répond quand même|Fait semblant|Rappelle le soir|Râle
+    {n} trouve un billet par terre :|Cherche à qui|L'empoche|Paie sa tournée|Le laisse
+    Le frigo de {n} contient toujours…|Du fromage|Des restes|Un dessert|De quoi nourrir dix
+    {n} prépare le pique-nique :|Trois fois trop|Des chips|Tout maison|Oublie le pain
+    Un enfant pose une question gênante à {n} :|Répond|Change de sujet|Rougit|Envoie ailleurs
+    {n} perd aux cartes :|Veut une revanche|Accuse les cartes|Boude un peu|Félicite
+    {n} aide à un déménagement :|Porte le lourd|Donne les ordres|Apporte à manger|A mal au dos
+    Le repas chez les autres s'éternise, {n}…|Aide à ranger|S'endort|Relance un café|File
+    {n} retombe sur son bulletin d'école :|Le montre|Le cache|Accuse le prof|Éclate de rire
+    Où {n} cacherait un trésor ?|Au grenier|Dans la cuisine|Au jardin|Oublierait où
+    Dans la valise de {n}, toujours en trop :|Des pulls|Des chaussures|Des livres|Des médicaments
+    {n} rencontre un ancêtre. On parle de…|Ses amours|Ses recettes|Ses secrets|Ses journées
+    Au téléphone, {n}…|Raccroche vite|Parle du temps|Dure une heure|Crie
+    {n} garde un enfant qui ne veut pas dormir :|Une histoire|Une chanson|Négocie|S'endort avant
+    Une araignée dans la salle de bain de {n} :|La sort|Crie|La laisse vivre|Change de pièce
+    {n} doit chanter devant la famille :|Fonce|Veut un duo|Fuit|Fait semblant
+    {n} cuisine et ça brûle :|Gratte le dessus|Commande|Dit « exprès »|Recommence
+    {n} retourne une journée à l'école. Où ?|À la cantine|Au fond|Au premier rang|Dans la cour
+    {n} a la télécommande :|Zappe sans fin|Garde sa chaîne|La perd|S'endort avec
+    La phrase de {n} en partant ?|Je file|On s'appelle|J'oublie rien ?|Encore un mot
+    Quelqu'un raconte une histoire déjà connue. {n}…|Écoute|Dit la fin|Corrige|Rit quand même
+    {n} arrive avec dix minutes d'avance :|Attend dehors|Sonne|Fait le tour|Ça n'arrive pas
+    Le chat dort sur la chaise de {n} :|Reste debout|Le pousse|Partage|Le photographie
+    {n} apprend un secret de famille :|Le garde|Le dit à un seul|Le savait déjà|Se trahit
+    La famille ouvre un restaurant. {n} est…|En cuisine|En salle|À la caisse|À table
+    {n} retrouve un vieux jouet :|Y joue|Le garde|Le donne|Le répare`);
+  plus(Q.persoOnde, 'famille', `
+    Se dit à table|Se dit en cuisine
+    Cadeau exposé|Cadeau caché
+    Excuse valable|Excuse de tonton
+    Repas pour deux|Repas pour vingt
+    Bêtise racontée|Bêtise niée
+    Règle respectée|Règle oubliée
+    Se répare|Se rachète
+    Facile à avouer|Dur à avouer`);
+  plus(Q, 'ondeReveillon', `
+    Se dit à minuit|Se dit le lendemain
+    Résolution d'un jour|D'une vie
+    Se mange debout|Se mange assis
+    Fait fuir les invités|Les fait rester
+    Vœu classique|Vœu jamais entendu
+    À garder de l'année|À oublier vite
+    Vœu pour soi|Vœu pour les autres
+    Bruit discret|Réveille le voisin`);
+  /* Remplacent des redites retirées. */
+  qui('anniversaire', `
+    dit « il ne fallait pas » en ouvrant déjà le paquet ?
+    ajoute des bougies jusqu'à déclencher l'alarme ?`);
+  debat('anniversaire', `
+    Ta part de gâteau : le coin avec la crème ou le milieu bien moelleux ?|Le coin|Le milieu
+    On oublie ton anniversaire : tu le dis ou tu attends de voir ?|Je le dis|J'attends`);
+  debat('souvenirs', `
+    On retrouve ton journal intime : tu le lis à table ou tu le brûles ?|Je le lis|Je le brûle
+    Revoir son premier amour vingt ans après, c'est…|Une belle idée|Une erreur
+    Tu préfères : retrouver ton vieux cartable ou ta vieille chambre ?|Le cartable|La chambre`);
+  plus(Q.persoConnais, 'couple', `
+    La dernière part du plat, {n}…|La laisse|La prend|La partage|La cache
+    L'autre ronfle, {n}…|Pousse du coude|Migre au salon|Enregistre|Dort quand même
+    L'autre veut repeindre le salon, {n}…|Prend un pinceau|Choisit la couleur|Négocie|Disparaît
+    On monte un meuble à deux. {n}…|Dirige|Tient la lampe|Perd une vis|Fait le café
+    L'autre demande « ça me va ? ». {n}…|Dit vrai|Dit toujours oui|Hésite trop|Fuit
+    Le chauffage, pour {n}…|Plus chaud|Plus froid|Change en douce|Laisse l'autre`);
+  plus(Q.persoConnais, 'amis', `
+    {n} reçoit « on peut parler ? » :|Appelle aussitôt|Panique|Répond demain|Imagine le pire
+    L'addition arrive, {n}…|Divise|Compte au centime|Invite|Va aux toilettes
+    {n} connaît le secret d'un ami :|Ne dit rien|Le dit à un seul|Fait des allusions|Se trahit
+    On part en week-end dans une heure. {n}…|A tout prêt|Cherche son sac|Dort encore|Avait oublié
+    Une photo affreuse de {n} circule :|En rit|La fait effacer|Se venge|En fait son profil
+    {n} croise un ex en soirée :|Salue|Se cache|Discute une heure|S'en va`);
+  ajouter(Q.onde, `
+    Se répare soi-même|Demande un expert
+    Se remarque de suite|Passe inaperçu
+    Bruit agréable|Bruit insupportable
+    Vaut son prix|Hors de prix
+    Se fait en pyjama|Demande un costume
+    S'apprend en une heure|En une vie
+    Bon premier métier|Métier de rêve
+    Rentre dans une poche|Dans un camion
+    Se raconte à un enfant|Pas avant 18 ans
+    Fait dormir|Empêche de dormir
+    Invention utile|Invention inutile`, new Set(Q.onde));
+  ajouter(Q.mimes, `
+    Porter trop de sacs de courses
+    Chercher du réseau
+    Marcher sur une brique de jouet
+    Rater la dernière marche
+    Goûter un plat trop pimenté
+    Suivre un cours de yoga trop dur
+    Ouvrir un bocal récalcitrant
+    Rentrer sans réveiller la maison`, vusMimes);
 })(window.App.QUESTIONS);

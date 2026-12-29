@@ -9,14 +9,14 @@ L="$(mktemp -d)"; SECONDS=0
 # Mode rapide : refusé si l'appli diffère de la version publiée ailleurs que dans les mots, les questions et le numéro de version.
 if [ "$1" = mots ]; then
   git rev-parse -q --verify origin/main >/dev/null || { echo "Mode rapide impossible : version publiée inconnue."; exit 1; }
-  autres="$( { git diff --name-only origin/main -- app; git ls-files --others --exclude-standard -- app; } | grep -vE '^app/(js/jeu/(mots|questions|questions_plus|questions_perso|questions_encore)\.js|sw\.js|js/app\.js)$')"
+  autres="$( { git diff --name-only origin/main -- app; git ls-files --others --exclude-standard -- app; } | grep -vE '^app/(js/jeu/(mots|questions|questions_plus|questions_perso|questions_encore|questions_lot[0-9]+)\.js|sw\.js|js/app\.js)$')"
   lignes="$(git diff -U0 origin/main -- app/sw.js app/js/app.js | grep -E '^[+-]' | grep -vE "^(\+\+\+|---)|^[+-](const VERSION = 'imposteur-v|App\.VERSION = ')")"
   if [ -n "$autres$lignes" ]; then echo "Mode rapide refusé, autre chose a changé : lancer bash tools/verifs.sh"; printf '%s\n' "$autres" "$lignes"; exit 1; fi
 fi
 
 pids=()
 for t in tests/*_test.js; do node "$t" >"$L/$(basename "$t" .js).log" 2>&1 & pids+=("$!:$(basename "$t" .js)"); done
-for f in app/sw.js $(find app/js tests tools -name '*.js'); do node --check "$f" || echo "ÉCHEC syntaxe $f" >>"$L/echecs"; done
+{ echo app/sw.js; find app/js tests tools -name '*.js'; } | xargs -P 3 -I{} sh -c 'node --check "$1" || echo "ÉCHEC syntaxe $1" >>"$2/echecs"' _ {} "$L"
 for p in "${pids[@]}"; do wait "${p%%:*}" || { echo "ÉCHEC ${p#*:}" >>"$L/echecs"; }; done
 echo "suites et syntaxe : ${SECONDS} s"
 if [ "$1" = mots ]; then

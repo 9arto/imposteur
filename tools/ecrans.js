@@ -23,7 +23,7 @@ const alerte = (x) => { if (!alertes.includes(x)) { alertes.push(x); console.log
     return p;
   };
   let n = 0;
-  let enPhoto = 0; const voir = async (p, id) => { enPhoto++; await dodo(250); await p.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'), null, { polling: 60 }); const f = String(++n).padStart(2, '0') + '-' + p.qui + '-' + id;
+  let enPhoto = 0; const voir = async (p, id) => { enPhoto++; await dodo(250); await p.waitForFunction(() => document.getAnimations().every((x) => x.playState !== 'running'), null, { polling: 60 }); await p.waitForFunction(() => Date.now() - App._neufA >= 700, null, { polling: 60, timeout: 3000 }).catch(() => {}); const f = String(++n).padStart(2, '0') + '-' + p.qui + '-' + id;
     for (let e = 0; e < 3; e++) { // l'écran a changé pendant la photo (arrivée du réseau) : on attend la fin de l'animation et on recommence
       const avant = await p.evaluate(() => App._neufA); await p.screenshot({ path: path.join(dossier, f + '.png') }); const x = await p.evaluate(controle);
       if (e < 2 && avant !== await p.evaluate(() => App._neufA) || e < 2 && await p.evaluate(() => Date.now() - App._neufA < 700)) { console.log('écran changé pendant la photo', f); await dodo(900); continue; }

@@ -11,24 +11,24 @@
       'oserait tout quitter pour suivre l\'autre ?', 'pense déjà à notre vie dans vingt ans ?', 'fait la tête quand l\'autre rentre tard sans prévenir ?', 'a le plus souvent raison, même si l\'autre refuse de l\'admettre ?'
     ],
     amis: [
-      'connaît le plus de secrets sur les autres ?', 'appellerait-on en pleine nuit en cas de gros problème ?', 'a le plus changé depuis qu\'on se connaît ?', 'ressort toujours la même vieille anecdote ?',
+      'appellerait-on en pleine nuit en cas de gros problème ?', 'a le plus changé depuis qu\'on se connaît ?', 'ressort toujours la même vieille anecdote ?',
       'a la pire histoire d\'amour à raconter ?', 'disparaît dès qu\'il est en couple ?', 'organise tout et râle que personne n\'aide ?', 'a la dette la plus vieille envers quelqu\'un ici ?',
       'a déjà menti à quelqu\'un du groupe pour rester au lit ?', 'finit la soirée à refaire sa vie avec un inconnu ?', 'se souvient de notre toute première rencontre ?', 'lit les messages du groupe sans jamais répondre ?',
-      'défendrait un ami même quand il a tort ?', 'serait témoin au mariage de tout le monde ?', 'a le plus gros dossier en photo sur quelqu\'un d\'ici ?', 'a déjà craqué pour la même personne qu\'un autre ici ?',
+      'défendrait un ami même quand il a tort ?', 'a le plus gros dossier en photo sur quelqu\'un d\'ici ?', 'a déjà craqué pour la même personne qu\'un autre ici ?',
       'cache le mieux quand ça ne va pas ?', 'partirait vivre loin sans prévenir personne ?', 'dit la vérité même quand personne ne la demande ?', 'a le plus de chances de nous présenter quelqu\'un d\'improbable ?'
     ],
     famille: [
       'était le plus difficile quand il était petit ?', 'a fait la plus grosse bêtise d\'enfance ?', 'connaît toutes les histoires de la famille ?', 'ressemble le plus à un grand-parent ?',
       'a été le chouchou, même si personne ne l\'avoue ?', 'garde les vieilles photos et les dessins d\'enfants ?', 'prend des nouvelles de tout le monde ?', 'raconte à chaque repas le même souvenir de vacances ?',
-      'a hérité du caractère le plus têtu ?', 'cuisine comme on le faisait avant ?', 'réconcilie tout le monde après une dispute ?', 'fait semblant d\'aimer un cadeau sans que ça se voie ?',
+      'cuisine comme on le faisait avant ?', 'réconcilie tout le monde après une dispute ?', 'fait semblant d\'aimer un cadeau sans que ça se voie ?',
       'sait ce que les autres cachent avant qu\'ils le disent ?', 'a changé de vie le plus courageusement ?', 'viendrait chercher n\'importe qui à trois heures du matin ?', 'dit « de mon temps » le plus souvent ?',
-      'avait le look le plus étonnant à 16 ans ?', 'reste à table le plus longtemps pour discuter ?', 'donne les conseils qu\'on finit par suivre ?', 'manque le plus quand il n\'est pas là ?'
+      'avait le look le plus étonnant à 16 ans ?', 'reste à table le plus longtemps pour discuter ?', 'donne les conseils qu\'on finit par suivre ?', 
     ]
   };
   Q.persoConnais = {
     couple: [
       'Ce que {n} préfère chez l\'autre ?|Son humour|Sa douceur|Son regard|Sa franchise', 'Le plus beau moment à deux, pour {n} ?|La rencontre|Un voyage|Un soir ordinaire|Il reste à venir',
-      '{n} se sent aimé quand l\'autre…|Le dit|Le montre|Prend du temps|Fait un cadeau', 'Ce qui manque le plus à {n} en ce moment ?|Du temps à deux|Des sorties|Du calme|De la surprise',
+      'Ce qui manque le plus à {n} en ce moment ?|Du temps à deux|Des sorties|Du calme|De la surprise',
       'Après une dispute, {n} a besoin…|D\'un câlin|D\'en parler|D\'être seul|D\'un fou rire', 'La plus grande peur de {n} pour vous deux ?|La routine|La distance|Le manque d\'argent|Ne plus se parler',
       'Au premier rendez-vous, {n} a pensé…|C\'est la bonne|À voir|Quel stress|Pas gagné', 'Le défaut de l\'autre que {n} supporte le moins ?|Le retard|Le désordre|Le téléphone|La mauvaise foi',
       'Dans dix ans, {n} vous voit…|Au même endroit|À la campagne|Au bord de la mer|En grand voyage', 'La surprise qui ferait fondre {n} ?|Un week-end|Une lettre|Un dîner maison|Une fête',
@@ -46,7 +46,7 @@
       'Ce que les amis disent de vous, selon {n} ?|Inséparables|Explosifs|Très différents|Un vieux couple'
     ],
     amis: [
-      'Ce que {n} attend d\'un ami ?|La franchise|La présence|Le rire|La discrétion', 'La plus grande peur de {n} ?|Finir seul|Rater sa vie|La maladie|Perdre ses proches',
+      'Ce que {n} attend d\'un ami ?|La franchise|La présence|Le rire|La discrétion', 
       'Quand ça ne va pas, {n}…|Appelle un ami|Se renferme|Sort faire la fête|Fait du sport', '{n} regrette le plus…|Des études|Une histoire d\'amour|Un voyage raté|Rien du tout',
       'Le rêve secret de {n} ?|Changer de métier|Partir loin|Fonder une famille|Devenir connu', 'Un ami trahit {n}. Ensuite ?|C\'est fini|Explication|Pardon rapide|Vengeance douce',
       'Ce qui rend {n} le plus fier ?|Son travail|Ses proches|Son caractère|Une épreuve passée', 'En soirée, au fond, {n} préfère…|Parler à deux|Faire le show|Danser|Rentrer tôt',
@@ -60,20 +60,20 @@
       '{n} à 20 ans, c\'était plutôt…|Timide|Fêtard|Studieux|Rebelle', 'La qualité que {n} cherche chez les gens ?|L\'humour|La loyauté|La simplicité|L\'audace',
       'Quand {n} tombe amoureux…|Le dit à tous|Le cache bien|Disparaît|Demande conseil', 'Un service que {n} refuserait à un ami ?|Déménager|Mentir pour lui|Héberger un mois|Aucun',
       'Ce que {n} voudrait changer chez soi ?|La confiance|La patience|L\'organisation|Rien de grave', 'La nuit, {n} repense surtout…|Au travail|À l\'amour|À la famille|À de vieilles gaffes',
-      'Le compliment qui touche {n} ?|Sur son physique|Sur son travail|Sur son cœur|Sur son humour', 'Le groupe se sépare. {n}…|Relance tout le monde|Garde un ou deux|Attend|Se refait des amis'
+      'Le groupe se sépare. {n}…|Relance tout le monde|Garde un ou deux|Attend|Se refait des amis'
     ],
     famille: [
       'Le meilleur souvenir d\'enfance de {n} ?|Les vacances|Les fêtes|Les grands-parents|Les bêtises', 'Petit, {n} voulait devenir…|Vétérinaire|Artiste|Pompier ou pilote|Maîtresse ou maître',
-      'Le plat de famille préféré de {n} ?|Un gâteau|Un plat mijoté|Les crêpes|Le repas de fête', 'Ce que {n} voudrait transmettre ?|La gentillesse|Le courage|Les recettes|L\'humour',
+      
       'À l\'école, {n} était plutôt…|Sage|Bavard|Rêveur|Turbulent', 'Ce qui rend {n} le plus heureux ?|Tous réunis|Des nouvelles|Un coup de main|Du calme',
-      'La grande fierté de {n} ?|Ses enfants|Son travail|Sa maison|Son parcours', 'Si {n} revivait un âge ?|L\'enfance|Vingt ans|Trente ans|Maintenant, très bien',
-      'Face à un souci de famille, {n}…|Agit tout de suite|Écoute|S\'inquiète la nuit|Dédramatise', 'La tradition à garder, pour {n} ?|Le repas de fête|Les cadeaux|Les jeux|Les photos',
+      'Si {n} revivait un âge ?|L\'enfance|Vingt ans|Trente ans|Maintenant, très bien',
+      'Face à un souci de famille, {n}…|Agit tout de suite|Écoute|S\'inquiète la nuit|Dédramatise', 
       'Le voyage en famille rêvé par {n} ?|La mer|La montagne|Un pays lointain|La maison suffit', 'Ce que {n} a appris de ses parents ?|Travailler dur|Partager|Se débrouiller|Rire de tout',
       'Le surnom ou souvenir qui gêne {n} ?|Un surnom|Une photo|Une bêtise|Un vieux look', 'Petit, qu\'est-ce qui faisait peur à {n} ?|Le noir|Les chiens|L\'école|Rien du tout',
       'La personne de la famille que {n} appelle ?|Un parent|Un frère ou sœur|Un grand-parent|Un cousin', 'Ce que {n} regrette de ne pas avoir appris ?|Une recette|Un instrument|Une langue|Le bricolage',
       'La punition que {n} connaissait le mieux ?|La chambre|Plus de télé|La grosse voix|Jamais puni', 'Ce que {n} aime le plus aux réunions ?|Le repas|Les discussions|Les enfants|Le départ',
-      'L\'objet de famille que {n} garderait ?|Les photos|Un bijou|Un meuble|Un carnet de recettes', 'Ce qui a le plus marqué la vie de {n} ?|Une naissance|Un départ|Une rencontre|Un métier',
-      'De qui {n} tient son caractère ?|Sa mère|Son père|Un grand-parent|De personne', 'Le moment de vie le plus fort de {n} ?|Un mariage|Une naissance|Un diplôme|Un voyage',
+      'L\'objet de famille que {n} garderait ?|Les photos|Un bijou|Un meuble|Un carnet de recettes', 
+      'De qui {n} tient son caractère ?|Sa mère|Son père|Un grand-parent|De personne', 
       'Ce que {n} faisait en cachette, enfant ?|Manger des bonbons|Lire tard|Sortir|Fouiller', 'Enfant, {n} se disputait surtout pour…|La télé|La place|Les jouets|La salle de bain',
       'Le bruit ou l\'odeur d\'enfance de {n} ?|La cuisine|Le jardin|La mer|La maison des aînés', 'Ce que {n} voudrait dire plus souvent ?|Je t\'aime|Merci|Pardon|Viens me voir',
       'Le premier métier ou petit boulot de {n} ?|Vente|Restauration|Travaux des champs|Bureau ou atelier', 'Quand la famille se dispute, {n}…|Calme le jeu|Donne son avis|Se tait|Change de sujet',
@@ -91,14 +91,14 @@
     ],
     famille: [
       'Tradition sacrée|On peut s\'en passer', 'Souvenir tendre|Souvenir de honte', 'Bêtise pardonnée|Encore reprochée', 'Recette de famille|Plat raté', 'Conseil à suivre|Conseil à oublier',
-      'Vacances de rêve|Vacances galère', 'Très de notre famille|Pas du tout nous', 'Cadeau gardé à vie|Cadeau au grenier', 'Vie d\'enfant facile|Vie d\'enfant sévère', 'Sujet de table|Sujet à éviter'
+      'Vacances de rêve|Vacances galère', 'Très de notre famille|Pas du tout nous', 'Cadeau gardé à vie|Cadeau au grenier', 'Vie d\'enfant facile|Vie d\'enfant sévère', 
     ]
   };
   Q.persoDebat = {
     couple: [
       'On devrait avoir une soirée à deux chaque semaine, sans écran.|Pour|Contre', 'Dire un mensonge pour ne pas blesser l\'autre, c\'est acceptable.|Pour|Contre',
       'L\'amour, ça se voit dans les gestes plus que dans les mots.|Les gestes|Les mots', 'Tu préfères : revivre notre rencontre ou voir notre futur ?|La rencontre|Le futur',
-      'Chacun devrait garder son jardin secret.|Pour|Contre', 'Une dispute de temps en temps, c\'est bon signe.|Pour|Contre',
+      'Une dispute de temps en temps, c\'est bon signe.|Pour|Contre',
       'Tu préfères : déménager pour l\'autre ou vivre un an à distance ?|Déménager|La distance', 'On se connaît mieux après un voyage qu\'après un an ensemble.|Pour|Contre'
     ],
     amis: [
@@ -107,9 +107,9 @@
       'Travailler avec ses amis, c\'est une bonne idée.|Pour|Contre', 'Tu préfères : connaître tous les secrets du groupe ou aucun ?|Tous|Aucun'
     ],
     famille: [
-      'On élevait mieux les enfants avant.|Pour|Contre', 'Les grands-parents ont le droit de gâter sans limite.|Pour|Contre',
+      'On élevait mieux les enfants avant.|Pour|Contre', 
       'L\'aîné a la vie plus dure que le dernier.|Pour|Contre', 'On devrait se réunir en famille au moins une fois par mois.|Pour|Contre',
-      'Tu préfères : revivre ton enfance ou voir tes petits-enfants grands ?|L\'enfance|L\'avenir', 'Il faut finir son assiette, comme avant.|Pour|Contre'
+      
     ]
   };
 })(window.App.QUESTIONS);

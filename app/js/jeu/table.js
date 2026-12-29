@@ -88,16 +88,28 @@ App.table = {
     S.faites = S.faites || {};
     let vues = (S.faites[cle] || []).filter((v) => typeof v === 'string'), l = liste.filter((t) => vues.indexOf(this.trace(t)) < 0);
     if (!l.length) { const ici = new Set(liste.map((t) => this.trace(t))); vues = vues.filter((v) => !ici.has(v)); l = liste; }
-    const t = App.moteur.tirer(l); S.faites[cle] = vues.concat(this.trace(t)).slice(-600);
+    const t = App.moteur.tirer(l); S.faites[cle] = vues.concat(this.trace(t));
+    this.alleger(S.faites);
     return t;
   },
-  /* Les questions personnelles du mode (couple, amis, famille), les questions maison et celles du thème (réveillon, été…) sortent d'abord, puis les habituelles. */
+  /* Cette mémoire part avec l'état de la partie, que le serveur refuse au-delà de 60 000 caractères : au-delà de MEMOIRE, on oublie les plus anciennes de la liste la plus longue. */
+  MEMOIRE: 25000,
+  alleger(f) {
+    let trop = JSON.stringify(f).length - this.MEMOIRE;
+    while (trop > 0) { const k = Object.keys(f).filter((x) => Array.isArray(f[x]) && f[x].length > 1).sort((a, b) => f[b].length - f[a].length)[0]; if (!k) return; trop -= String(f[k][0]).length + 3; f[k] = f[k].slice(1); }
+  },
+  /* Trois sources sortent d'abord : les questions personnelles du mode (couple, amis, famille), celles de l'occasion (réveillon, été…), les questions maison.
+     On tire la source au hasard, à chances égales, pour qu'aucune ne cache les autres ; ensuite viennent les habituelles. */
+  OCCASIONS: ['fetes', 'reveillon', 'ete', 'halloween', 'anniversaire'],
   piocherSoir(S, cle, liste) {
-    const Q = App.QUESTIONS, th = S.reglages.themesQ || ['famille'], perso = Q['perso' + cle[0].toUpperCase() + cle.slice(1)] || {};
-    const maison = (S.maison || []).filter((m) => m.j === cle).map((m) => (cle === 'debat' ? m.q + '|Pour|Contre' : m.q));
-    const sp = [].concat(...th.map((t) => (perso[t] || []).concat(Q[cle + t[0].toUpperCase() + t.slice(1)] || [])), maison), vues = (S.faites || {})[cle] || [];
-    const neuves = sp.filter((t) => vues.indexOf(this.trace(t)) < 0);
-    return this.piocher(S, cle, neuves.length ? neuves : liste);
+    const Q = App.QUESTIONS, th = S.reglages.themesQ || ['famille'], perso = Q['perso' + cle[0].toUpperCase() + cle.slice(1)] || {}, vues = new Set((S.faites || {})[cle] || []);
+    const occ = (t) => (this.OCCASIONS.indexOf(t) >= 0 && Q.paquets[t] && Q.paquets[t][cle]) || [];
+    const sources = [
+      [].concat(...th.map((t) => perso[t] || [])),
+      [].concat(...th.map((t) => (Q[cle + t[0].toUpperCase() + t.slice(1)] || []).concat(occ(t)))),
+      (S.maison || []).filter((m) => m.j === cle).map((m) => (cle === 'debat' ? m.q + '|Pour|Contre' : m.q))
+    ].map((l) => l.filter((t) => !vues.has(this.trace(t)))).filter((l) => l.length);
+    return this.piocher(S, cle, sources.length ? App.moteur.tirer(sources) : liste);
   },
   /* Les questions des thèmes choisis, plus celles écrites par la famille. */
   paquet(S, jeu) {

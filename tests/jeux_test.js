@@ -1,5 +1,5 @@
 // Les jeux de Ramdam : choix du jeu, règles, secret, départs, et ce que lisent les autres téléphones.
-const load = require('./load.js'), A = load(['js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/jeux.js', 'js/jeu/table.js'], {}), M = A.moteur || A.App && A.App.moteur;
+const load = require('./load.js'), A = load(['js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/questions_lot1.js', 'js/jeu/jeux.js', 'js/jeu/table.js'], {}), M = A.moteur || A.App && A.App.moteur;
 const App = A.table ? A : A.App, T = App.table; let ko = 0;
 const ok = (n, v) => { if (!v) { ko++; console.log('ÉCHEC : ' + n); } };
 const partie = (n) => { const S = App.moteur.nouvelle({}, [], []), l = {}; for (let i = 0; i < n; i++) l['j' + i] = 'Joueur' + i; T.synchro(S, l); S._l = l; return S; };
@@ -103,6 +103,16 @@ ok('barème', [5, 6, 12, 13, 20, 21].map((e) => App.JEUX.onde.points(e)).join() 
 }));
 { const Q = App.QUESTIONS, tout = [].concat(...['persoQui', 'persoConnais', 'persoOnde', 'persoDebat'].map((k) => [].concat(...Object.values(Q[k])))); ok('questions personnelles : aucun doublon', new Set(tout).size === tout.length);
   ok('questions personnelles : bien formées', Object.values(Q.persoConnais).every((l) => l.every((x) => x.split('|').length === 5)) && Object.values(Q.persoOnde).every((l) => l.every((x) => x.split('|').length === 2)) && Object.values(Q.persoDebat).every((l) => l.every((x) => x.split('|').length === 3))); }
+// Mémoire des questions : plafonnée (l'état envoyé au serveur doit rester sous 60 000 caractères), les plus récentes gardées
+{ const S = partie(3); S.faites = {}; ['qui', 'debat', 'connais', 'onde', 'mimes', 'dessin', 'bac'].forEach((k) => { S.faites[k] = Array.from({ length: 1500 }, (_, i) => T.trace(k + i)); });
+  const q = T.piocher(S, 'qui', ['toute nouvelle ?']); ok('mémoire des questions plafonnée', JSON.stringify(S.faites).length <= T.MEMOIRE && S.faites.qui[S.faites.qui.length - 1] === T.trace(q) && S.faites.bac[S.faites.bac.length - 1] === T.trace('bac1499') && Object.values(S.faites).every((l) => l.length > 200)); }
+// Réveillon + Famille : ni les questions du mode ni celles de l'occasion ne cachent les autres
+['qui', 'debat', 'connais', 'onde'].forEach((k) => {
+  const Q = App.QUESTIONS, K = k[0].toUpperCase() + k.slice(1), n = { p: 0, o: 0 }, occ = new Set([].concat(Q[k + 'Reveillon'] || [], Q[k + 'Fetes'] || [], ...['reveillon', 'fetes'].map((t) => Q.paquets[t][k] || []))), perso = new Set(Q['perso' + K].famille);
+  for (let i = 0; i < 60; i++) { const S = partie(3); S.reglages.themesQ = ['famille', 'fetes', 'reveillon']; for (let j = 0; j < 8; j++) { const q = T.piocherSoir(S, k, ['générale']); if (perso.has(q)) n.p++; else if (occ.has(q)) n.o++; } }
+  ok('réveillon + famille, mélange : ' + k + ' ' + JSON.stringify(n), n.p + n.o === 480 && n.p > 160 && n.o > 160);
+  const S = partie(3); S.reglages.themesQ = ['famille']; S.maison = [{ j: k, q: 'maison ?' }]; const l = []; for (let j = 0; j < 40; j++) l.push(T.piocherSoir(S, k, ['générale'])); if (k === 'qui' || k === 'debat') ok('questions maison : elles sortent vite : ' + k, l.some((q) => q.startsWith('maison')));
+});
 // Assez de stock pour enchaîner les parties
 { const Q = App.QUESTIONS; ok('stock', Q.bac.length >= 100 && Q.mimes.length >= 130 && Q.mimesFacile.length >= 55 && Q.mimesDifficile.length >= 55 && Q.dessin.length >= 200 && Q.onde.length >= 140 && Object.values(Q.paquets).every((p) => p.debat.length >= 11 && p.qui.length >= 19) && ['couple', 'amis', 'famille'].every((m) => Q.persoMimes[m].length >= 15 && Q.persoDessin[m].length >= 12 && Q.persoBac[m].length >= 12));
   ['bac', 'mimes', 'dessin', 'qui', 'debat', 'onde', 'mimesFacile', 'mimesDifficile'].forEach((k) => { const l = k === 'qui' || k === 'debat' ? [].concat(...Object.values(Q.paquets).map((p) => p[k])) : Q[k]; ok('sans doublon : ' + k, new Set(l).size === l.length); }); }

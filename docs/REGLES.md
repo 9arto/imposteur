@@ -12,7 +12,7 @@
 - Complice (option, coupé au départ) : à partir de 6 joueurs, 9 avec deux imposteurs. Il a le mot, sait qui est l'imposteur et l'aide ; l'imposteur ne sait pas qui l'aide. 2 points si au moins un imposteur échappe au vote, 1 si tous sont pris mais que le mot est retrouvé, 0 sinon. Tous savent qu'il existe, son nom n'apparaît qu'au résultat.
 - Scores de la soirée (`S.soiree`) : somme des points et des victoires de chaque partie terminée ou arrêtée après au moins une manche. Égalité en tête : une victoire chacun. Les personnes parties y restent. Seul l'organisateur peut remettre à zéro.
 - Petits défis (`App.DEFIS`, `formes.js`) : au résultat, pour l'imposteur battu ou quelqu'un sans point ; jamais à la dernière manche.
-- Environ 750 mots tout public en 28 thèmes (`app/js/jeu/mots.js`). « Les mots » : « En famille » (départ), « Entre amis » (marques, réseaux, séries, jeux vidéo, souvenirs 90-2000, soirées, boulot, plus stars et télé) ou « Tous » ; thèmes au détail possibles + mots de la famille ajoutés dans l'appli.
+- Environ 920 mots tout public en 28 thèmes (`app/js/jeu/mots.js`). « Les mots » : « En famille » (départ), « Entre amis » (marques, réseaux, séries, jeux vidéo, souvenirs 90-2000, soirées, boulot, plus stars et télé) ou « Tous » ; thèmes au détail possibles + mots de la famille ajoutés dans l'appli.
 
 ## Technique
 - Base : `/parties/CODE/` avec `salon` (visible de tous), `cartes/uid` (lisible par ce joueur seul), `coups/uid` (joueur et créateur), `secret` (créateur seul). Code de 5 caractères, lien `#p=CODE`.
@@ -39,11 +39,11 @@
 - Première partie d'un jeu sur un téléphone : ses règles s'ouvrent seules, une fois (Imposteur a son aide en trois pages).
 
 ## Contenu, thèmes et questions maison
-- Ambiance (`moteur.AMBIANCES`) : raccourci au salon qui règle `themes` et `themesQ`, rien d'autre de gardé ; départ = Famille. En Réveillon, longueur d'onde, Tu me connais et dessin sortent d'abord les listes `…Reveillon` (`table.piocherSoir`).
+- Ambiance (`moteur.AMBIANCES`) : raccourci au salon qui règle `themes` et `themesQ`, rien d'autre de gardé ; départ = Famille. Ce qui sort d'abord (`table.piocherSoir`) : une source tirée au hasard, à chances égales, parmi les questions du mode (couple, amis, famille), celles de l'occasion (réveillon, fêtes, été, Halloween, anniversaire) et les questions maison ; puis les listes générales.
 - Le Débat (3 à 12, 6 questions) : vote secret, camps montrés, débat, revote ; le camp qui a grossi marque 1 point par membre. 30 % de débats sur quelqu'un de la table si « Débats sur vous ».
-- Thèmes (`reglages.themesQ`) : Réveillon, Famille (départ), Amis, Couple, Boulot, Souvenirs, Fêtes, pour « Qui de nous ? » et Le Débat.
-- Contenu : `js/jeu/questions_plus.js` complète `questions.js`. Vos questions : 60 au plus, 140 caractères (`data.maison`).
-- Pas de redite : traces des questions posées (`data.posees`, 600 par liste), remises à zéro quand une liste est épuisée. SCHEMA 3.
+- Thèmes (`reglages.themesQ`) : Réveillon, Famille (départ), Amis, Couple, Boulot, Souvenirs, Fêtes, Été, Halloween, Anniversaire, pour « Qui de nous ? » et Le Débat.
+- Contenu : `questions.js`, complété par `questions_plus.js`, `questions_perso.js` (modes) et `questions_encore.js` (grand stock) et `questions_lot1.js` (un fichier par lot ; nouveau lot = l'ajouter dans `index.html`, `sw.js` et les tests). `tests/redites_test.js` bloque les redites. Avant d'en écrire : `docs/QUESTIONS_CHARTE.md`. Vos questions : 60 au plus, 140 caractères (`data.maison`).
+- Pas de redite : traces des questions posées (`data.posees`, 25 000 caractères en tout, limite du serveur : 60 000), remises à zéro quand une liste est épuisée. SCHEMA 3.
 
 ## Les jeux de Ramdam
 - Un jeu = ses règles dans `app/js/jeu/jeux.js` (`App.JEUX`), ses textes dans `App.FICHES`, son écran dans `App.JEU` (`app/js/ecrans/jeux.js`), ses questions dans `questions.js`, ses essais dans `tests/jeux_test.js`.
@@ -71,4 +71,4 @@
 Fixée au lancement du jeu (`S.x.niv`). Imposteur, Qui de nous, Le Débat, Tu me connais : sans difficulté.
 
 ## Questions personnelles
-Modes Couple, Amis, Famille : `questions_perso.js` sort avant les listes générales. Jérémy ne veut pas de banalités : du vécu, qui fait raconter. Rien d'explicite ni de méchant.
+Modes Couple, Amis, Famille : `questions_perso.js` et la fin de `questions_encore.js`. Ton et interdits : `docs/QUESTIONS_CHARTE.md`.

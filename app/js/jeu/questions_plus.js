@@ -6,7 +6,7 @@
     "parle à son chien comme à une vraie personne ?",
     "garde les boîtes « au cas où » ?",
     "dit « j'arrive » alors qu'il n'est pas encore habillé ?",
-    "se souvient de tous les anniversaires ?",
+    
     "oublie le prénom de quelqu'un juste après l'avoir entendu ?",
     "ferait demi-tour pour vérifier que la porte est fermée ?",
     "lit le menu en ligne avant d'aller au restaurant ?",
@@ -26,7 +26,7 @@
     "lance les disputes puis regarde les autres ?",
     "se vexe le plus vite ?",
     "pardonne le plus facilement ?",
-    "remarque une nouvelle coupe de cheveux en premier ?",
+    
     "ne remarquerait pas que le salon a été repeint ?",
     "achète un appareil de sport et ne s'en sert qu'une fois ?",
     "se lancerait dans un marathon sur un pari ?",
@@ -52,7 +52,7 @@
     "goûte dans les casseroles ?",
     "finit les assiettes des autres ?",
     "cache des réserves de bonbons ?",
-    "serait le meilleur détective ?",
+    
     "croirait le plus facilement à une histoire inventée ?",
     "mentirait le mieux au poker ?",
     "ne sait absolument pas mentir ?",
@@ -77,7 +77,7 @@
     "répond seulement avec un pouce ?",
     "prend cinquante photos et n'en garde aucune ?",
     "ferait la meilleure photo de vacances ?",
-    "a les photos les plus floues ?",
+    
     "raconterait un rêve pendant un quart d'heure ?",
     "est superstitieux sans l'avouer ?",
     "lirait son horoscope et y croirait un peu ?",
@@ -86,7 +86,7 @@
     "ferait une bataille d'eau à soixante-dix ans ?"
   ]);
   Q.onde.push(...[
-    "Sent bon|Sent mauvais",
+    
     "Utile|Totalement inutile",
     "Démodé|Indémodable",
     "Plat d'hiver|Plat d'été",
@@ -101,8 +101,8 @@
     "Poli|Malpoli",
     "Courant|Très rare",
     "Vacances de rêve|Vacances pourries",
-    "Bon pour la santé|Mauvais pour la santé",
-    "Enfantin|Réservé aux adultes",
+    
+    
     "Invention géniale|Invention ratée",
     "Personne n'en veut|Tout le monde le veut",
     "Vite appris|Appris en toute une vie",
@@ -110,7 +110,7 @@
     "Excuse crédible|Excuse grotesque",
     "Se pardonne|Impardonnable",
     "Gênant|Pas gênant du tout",
-    "Surcoté|Sous-coté",
+    
     "Objet de grand-mère|Objet du futur",
     "Bonne idée|Très mauvaise idée",
     "Rapide|Interminable",
@@ -122,8 +122,8 @@
     "Qu'on garde|Qu'on jette",
     "Matinal|Noctambule",
     "Courageux|Peureux",
-    "Romantique le matin|Romantique le soir",
-    "Nourriture de fête|Nourriture de tous les jours",
+    
+    
     "Ça se prête|Ça ne se prête jamais",
     "Cadeau pour enfant|Cadeau pour grand-père",
     "Mot joli|Mot moche",
@@ -131,7 +131,7 @@
     "Fatigant|Reposant",
     "Se fait en cachette|Se fait devant tout le monde",
     "Film qui fait pleurer|Film qui fait rire",
-    "Prénom ancien|Prénom moderne",
+    
     "Passe-temps de jeune|Passe-temps de retraité",
     "Se mange chaud|Se mange glacé",
     "Passe inaperçu|Attire tous les regards",
@@ -149,7 +149,7 @@
     "Pour les jours de pluie|Pour les grands soleils"
   ]);
   Q.connais.push(...[
-    "Au restaurant, {n} commande…|La même chose que d'habitude|La spécialité du chef|Comme son voisin|Le moins cher",
+    
     "Devant une araignée, {n}…|Hurle|La sort gentiment|Appelle au secours|Fait semblant de ne rien voir",
     "Le matin, {n} a d'abord besoin de…|Café|Silence|Douche|Téléphone",
     "{n} préfère recevoir…|Un objet|Une sortie|Un repas|Un mot écrit à la main",
@@ -162,16 +162,16 @@
     "Le plat réconfort de {n}|Pâtes|Raclette|Chocolat|Soupe",
     "Avec un million, {n} commence par…|Une maison|Un grand voyage|Tout mettre de côté|Gâter les proches",
     "Dans une soirée, {n}…|Danse|Discute en cuisine|S'occupe de la musique|Regarde l'heure",
-    "Le plus grand défaut avoué de {n}|Têtu|En retard|Désordonné|Râleur",
+    
     "La saison préférée de {n}|Printemps|Été|Automne|Hiver",
     "Pour une panne à la maison, {n}…|Répare|Regarde une vidéo|Appelle quelqu'un|Attend que ça passe",
     "{n} serait le plus heureux avec…|Un jardin|Un atelier|Une grande cuisine|Une bibliothèque",
     "Au cinéma, {n} choisit…|Comédie|Action|Frisson|Film qui fait pleurer",
-    "{n} garde en souvenir…|Des photos|Des billets et tickets|Des cadeaux|Rien du tout",
-    "Quand le réveil sonne, {n}…|Se lève aussitôt|Repousse une fois|Repousse cinq fois|Était déjà réveillé",
+    
+    
     "Le métier que {n} aurait aimé faire|Artiste|Explorateur|Vétérinaire|Chef cuisinier",
     "Si {n} devait vivre ailleurs|Au bord de la mer|À la montagne|À la campagne|Dans une grande ville",
-    "{n} perd le plus souvent…|Ses clés|Son téléphone|Ses lunettes|Son calme",
+    
     "Le compliment qui touche le plus {n}|Tu es drôle|Tu es gentil|Tu es doué|Tu as bon goût",
     "En randonnée, {n}…|Marche devant|Traîne derrière|Prend des photos|Demande quand on arrive",
     "Ce que {n} ne prête jamais|Sa voiture|Son chargeur|Ses outils|Ses livres",
@@ -182,7 +182,7 @@
     "Ce qui énerve le plus {n}|Attendre|Le bruit|Le désordre|La mauvaise foi",
     "Sur une île, {n} emporte…|Un couteau|Un livre|De la musique|Un oreiller",
     "{n} est plus doué pour…|Parler|Écouter|Fabriquer|Organiser",
-    "Quand {n} a une heure libre…|Dort|Regarde son téléphone|Sort prendre l'air|Range ou bricole",
+    
     "La boisson du matin de {n}|Café|Thé|Chocolat|Jus",
     "Pour son anniversaire, {n} rêve…|D'une grande fête|D'un petit dîner|D'un voyage|Qu'on l'oublie",
     "{n} se décrit comme…|Calme|Énergique|Rêveur|Organisé",
@@ -201,13 +201,13 @@
     "Un astronaute qui jardine sur la Lune",
     "Un facteur poursuivi par une oie",
     "Un requin chez le dentiste",
-    "Un bonhomme de neige à la plage",
+    
     "Une sorcière en trottinette",
     "Un éléphant dans une baignoire",
     "Une raclette géante",
     "Un mariage de grenouilles",
     "Un chevalier qui fait la vaisselle",
-    "Un lapin magicien",
+    
     "Un boulanger endormi sur son pain",
     "Une poule qui pond une boule de Noël",
     "Un renne en panne sur l'autoroute",
@@ -231,12 +231,12 @@
     "Un chat caché dans le sapin",
     "Une grand-mère en skateboard",
     "Un poisson qui fait du vélo",
-    "Une araignée qui tricote une écharpe",
+    
     "Un père Noël en maillot de bain",
     "Un chien astronaute",
     "Une carotte qui fait de la musculation",
     "Un voleur poursuivi par une saucisse",
-    "Un hibou qui ne trouve pas le sommeil",
+    
     "Une tortue pressée",
     "Un magicien qui a perdu son lapin",
     "Un homme qui parle à son frigo",
@@ -338,9 +338,9 @@
     "Se coucher tôt|Se coucher à l'aube",
     "Danse élégante|Danse gênante",
     "Musique d'ambiance|Musique qui fait lever",
-    "Plat du quotidien|Plat de fête",
+    
     "Projet raisonnable|Projet fou",
-    "Souvenir flou|Souvenir gravé",
+    
     "Surprise décevante|Surprise géniale",
     "Traditionnel|Original",
     "Cadeau oublié|Cadeau adoré",
@@ -387,7 +387,7 @@
     "Une bûche de Noël volcan",
     "Un robot qui lance des confettis",
     "Un lendemain de fête",
-    "Une course à la dernière part de gâteau",
+    
     "Un hibou qui n'arrive pas à veiller",
     "Des vaches qui fêtent minuit",
     "Un astronaute qui trinque",
@@ -403,7 +403,7 @@
   Q.ondeEte = [
     "Plage de rêve|Plage à fuir",
     "Frais|Caniculaire",
-    "Vacances reposantes|Vacances épuisantes",
+    
     "Bon pour l'apéro|Mauvais pour l'apéro",
     "Valise légère|Valise énorme",
     "Coin secret|Coin à touristes",
@@ -458,7 +458,7 @@
     "Devant un film d'horreur, {n}…|Regarde tout|Se cache les yeux|Rigole|S'en va",
     "Le déguisement de {n}|Sorcière ou vampire|Fantôme improvisé|Un truc original|Aucun",
     "La grande peur de {n}|Les araignées|Le noir|Le vide|Le dentiste",
-    "Un bruit la nuit, {n}…|Va voir|Se cache sous la couette|Réveille quelqu'un|Dort toujours",
+    
     "Le bonbon de {n}|Acide|Réglisse|Chocolat|Guimauve",
     "Dans un manoir, {n}…|Explore la cave|Reste à l'entrée|Fait des blagues|Rentre à la maison",
     "La citrouille de {n}|Sculptée avec soin|Ratée|Achetée toute faite|Mise en soupe",
@@ -531,7 +531,7 @@
     "Animal",
     "Pays ou ville",
     "Métier",
-    "Fruit ou légume",
+    
     "Objet de la maison",
     "Plat ou dessert",
     "Marque",
@@ -558,7 +558,7 @@
     "À la fête",
     "Prénom d'autrefois"
   ];
-  Q.mimesFacile = ['Un chat', 'Un chien', 'Un éléphant', 'Un singe', 'Un serpent', 'Un oiseau', 'Un poisson', 'Une grenouille', 'Un lapin', 'Un cheval', 'Dormir', 'Manger une glace', 'Boire un café', 'Jouer au foot', 'Nager', 'Courir', 'Pleurer', 'Téléphoner', 'Conduire une voiture', 'Faire du vélo', 'Se coiffer', 'Prendre une douche', 'Lire un journal', 'Balayer', 'Un bébé', 'Danser', 'Sauter à la corde', 'Jouer de la guitare', 'Souffler des bougies', 'Ouvrir un cadeau'];
+  Q.mimesFacile = ['Un chat', 'Un chien', 'Un serpent', 'Un oiseau', 'Un poisson', 'Une grenouille', 'Un lapin', 'Un cheval', 'Dormir', 'Manger une glace', 'Boire un café', 'Jouer au foot', 'Nager', 'Courir', 'Pleurer', 'Téléphoner', 'Conduire une voiture', 'Faire du vélo', 'Se coiffer', 'Prendre une douche', 'Lire un journal', 'Balayer', 'Un bébé', 'Danser', 'Sauter à la corde', 'Jouer de la guitare', 'Souffler des bougies', 'Ouvrir un cadeau'];
   Q.mimesDifficile = ['Un embouteillage', 'La patience', 'Un souvenir d\'enfance', 'Perdre ses clés', 'Rater son train', 'Un déménagement', 'Le mal de mer', 'Une panne de courant', 'Monter un meuble sans notice', 'Un somnambule', 'La météo à la télé', 'Un horloger', 'Une tortue sur le dos', 'Un sculpteur', 'Un dompteur de lions', 'Faire un créneau', 'Une crêpe qu\'on retourne', 'Un marionnettiste', 'Chercher du réseau', 'Une statue qui éternue', 'Un funambule', 'Essayer un jean trop petit', 'Un apiculteur', 'Traverser une rivière', 'Un bouchon de champagne', 'Une porte automatique', 'Le vertige', 'Un aspirateur', 'Un parapluie par grand vent', 'Démêler une guirlande'];
   Q.mimes = [
     "Faire des crêpes",
@@ -648,8 +648,8 @@
     "se plaindra d'avoir trop mangé ?",
     "gardera les cotillons pour l'an prochain ?",
     "fera le discours le plus émouvant ?",
-    "commencera le régime le 1er janvier ?",
-    "a le mieux réussi son année ?",
+    
+    
     "a le plus changé cette année ?",
     "partira le plus loin l'an prochain ?",
     "rangera tout avant que la soirée soit finie ?",
@@ -694,9 +694,9 @@
     "Tu préfères : toujours dire la vérité ou toujours la deviner chez les autres ?|La dire|La deviner",
     "Tu préfères : passer le réveillon à dix ou à cinquante ?|À dix|À cinquante",
     "L'ananas sur la pizza, c'est permis.|Pour|Contre",
-    "On peut mettre les décorations de Noël dès novembre.|Pour|Contre",
+    
     "Le petit déjeuner au lit, c'est surcoté.|Pour|Contre",
-    "Il faut interdire les téléphones à table.|Pour|Contre",
+    
     "Regarder un film doublé, c'est aussi bien qu'en version originale.|Pour|Contre",
     "On a le droit de revendre un cadeau.|Pour|Contre",
     "Les chaussettes dans les sandales, on laisse faire.|Pour|Contre",
@@ -705,7 +705,7 @@
     "Les animaux devraient pouvoir dormir sur le lit.|Pour|Contre",
     "On devrait tous faire la sieste au travail.|Pour|Contre",
     "Arriver à l'heure pile à une invitation, c'est trop tôt.|Pour|Contre",
-    "Les bonnes résolutions ne servent à rien.|Pour|Contre",
+    
     "Il faut finir son assiette, toujours.|Pour|Contre",
     "Les enfants devraient choisir le menu une fois par semaine.|Pour|Contre",
     "C'était mieux avant.|Pour|Contre",
@@ -739,10 +739,10 @@
     "prêterait de l'argent sans jamais le réclamer ?",
     "réclame les deux euros qu'on lui doit ?",
     "finirait la soirée en chantant debout sur une chaise ?",
-    "s'endormirait sur le canapé avant minuit un 31 ?",
+    
     "raconterait un secret après deux verres ?",
     "serait le pire colocataire ?",
-    "serait le meilleur témoin de mariage ?",
+    
     "ferait une crise de jalousie pour un « j'aime » ?",
     "partirait en voyage seul sans prévenir personne ?",
     "a le plus changé depuis dix ans ?",
@@ -754,14 +754,14 @@
     "Partir en vacances sans son conjoint, c'est sain.|Pour|Contre",
     "Un « j'aime » sur la photo d'un ex, ça compte.|Pour|Contre",
     "L'amitié entre deux personnes qui se plaisent, ça existe.|Pour|Contre",
-    "Il faut dire à un ami qu'on n'aime pas son conjoint.|Pour|Contre",
+    
     "Au restaurant entre amis, on divise toujours en parts égales.|Pour|Contre",
     "Faire chambre à part sauve les couples.|Pour|Contre",
     "Annuler le jour même parce qu'on est fatigué, ça se fait.|Pour|Contre",
     "Parler de son salaire entre amis, c'est normal.|Pour|Contre",
     "Le coup de foudre existe vraiment.|Pour|Contre",
     "Tu préfères : savoir tout ce que tes amis pensent de toi ou ne jamais le savoir ?|Tout savoir|Ne rien savoir",
-    "Tu préfères : un métier passionnant mal payé ou ennuyeux très bien payé ?|Passionnant|Bien payé",
+    
     "Tu préfères : retrouver ton premier amour ou ton premier salaire multiplié par cent ?|L'amour|L'argent",
     "Tu préfères : que tes messages soient lus à voix haute ou tes recherches affichées ?|Messages|Recherches"
   ] },
@@ -780,7 +780,7 @@
     "range tout derrière l'autre ?",
     "laisse le tube de dentifrice ouvert ?",
     "serait perdu sans sa moitié au bout d'une journée ?",
-    "envoie le plus de petits messages dans la journée ?"
+    
   ], debat: [
     "Il faut tout se dire dans un couple.|Pour|Contre",
     "La Saint-Valentin, c'est indispensable.|Pour|Contre",
@@ -788,11 +788,11 @@
     "Une surprise vaut mieux qu'un cadeau choisi ensemble.|Pour|Contre",
     "Il faut avoir chacun ses amis à soi.|Pour|Contre",
     "Tu préfères : un conjoint qui cuisine ou un conjoint qui fait le ménage ?|Qui cuisine|Qui range",
-    "Tu préfères : une grande demande en public ou toute simple à la maison ?|En public|À la maison"
+    
   ] },
   boulot: { qui: [
     "serait élu délégué sans avoir voulu se présenter ?",
-    "répond aux mails le dimanche ?",
+    
     "a le bureau le plus en désordre ?",
     "dirige la machine à café ?",
     "part à l'heure pile, quoi qu'il arrive ?",
@@ -819,7 +819,7 @@
     "a porté la coupe de cheveux la plus discutable ?",
     "se souvient du numéro de téléphone de son enfance ?",
     "avait la chambre couverte d'affiches ?",
-    "a gardé son doudou ?",
+    
     "a été le chouchou d'un professeur ?",
     "se cachait pour lire ou jouer après l'extinction des feux ?",
     "raconte ses exploits de jeunesse en les améliorant ?",
@@ -904,19 +904,19 @@
   anniversaire: { qui: [
     "cache son âge ?",
     "oublie les anniversaires des autres ?",
-    "offre toujours le meilleur cadeau ?",
+    
     "devine son cadeau avant de l'ouvrir ?",
     "pleurerait pendant une fête surprise ?",
     "gâcherait la surprise sans le vouloir ?",
-    "souffle les bougies des autres ?",
-    "chante le plus fort ?",
+    
+    
     "fête son anniversaire pendant une semaine ?",
     "déteste qu'on lui chante la chanson ?",
     "réutilise les papiers cadeau ?",
     "a le plus de souvenirs d'enfance à raconter ?"
   ], debat: [
     "Un anniversaire, ça se fête en grand.|Pour|Contre",
-    "La fête surprise est une bonne idée.|Pour|Contre",
+    
     "On peut offrir un cadeau déjà reçu.|Pour|Contre",
     "L'âge n'a aucune importance.|Pour|Contre",
     "Tu préfères : un gâteau au chocolat ou aux fruits ?|Chocolat|Fruits",

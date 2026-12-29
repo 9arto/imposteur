@@ -12,12 +12,13 @@ Suivre le skill `appli-iphone` (règles, vérifications, leçons).
 - Publier seulement quand Jérémy écrit « publie ». Changer un réglage de son compte Firebase : lui demander avant.
 
 ## Index
-- `app/` : l'appli, version 0.17.0 (publiée le 29/12/2026) (`js/jeu/` = `moteur.js` règles d'Imposteur, `table.js` choix et déroulé des jeux, `jeux.js` règles des autres jeux, `questions.js`, `questions_plus.js`, réseau, partie ; `dessin.js` Téléphone dessiné ; `js/ecrans/` = écrans, `jeux.js` pour les nouveaux jeux, `dessin.js` ; `js/son.js` = sons).
+- `app/` : l'appli, version 0.18.0 (en ligne) (`js/jeu/` = `moteur.js` règles d'Imposteur, `table.js` choix et déroulé des jeux, `jeux.js` règles des autres jeux, `questions.js`, `questions_plus.js`, `questions_perso.js`, `questions_encore.js`, `questions_lot1.js` = tout le contenu, réseau, partie ; `dessin.js` Téléphone dessiné ; `js/ecrans/` = écrans, `jeux.js` pour les nouveaux jeux, `dessin.js` ; `js/son.js` = sons).
 - `tests/` : suites `*_test.js`, lancées avant chaque publication.
 - `tools/` : `verifs.sh` (toutes les vérifications automatiques d'un coup), `serveur_essai.js` (faux Firebase local), `ecrans.js` (partie d'Imposteur filmée), `soiree.js` (soirée avec les autres jeux, filmée), `pannes.js` (essais de panne A à L), `essai_reel.js` (partie d'essai sur la vraie base).
 - `docs/SUIVI.md` : avancement daté, testé / non testé.
 - `docs/DECISIONS.md` : décisions et raisons.
 - `docs/REGLES.md` : règles du jeu et conventions techniques.
+- `docs/QUESTIONS_CHARTE.md` : **à lire avant d'écrire une question ou un mot** (ton par thème, interdits, exemples).
 - `docs/FIREBASE.md` : la base en ligne, ce qui est fait et à faire ; `docs/firebase-regles.json` : ses règles.
 - `docs/VERIFS.md` : vérifications avant publication.
 - `docs/QUESTIONS.md` : questions ouvertes.

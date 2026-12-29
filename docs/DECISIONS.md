@@ -46,3 +46,9 @@
 ## 29/12/2026 — 0.17.0
 - Couple, Amis, Famille sont de vrais modes : environ 300 textes personnels chacun, tirés avant les listes générales. Raison : questions jugées trop générales, et pouvoir enchaîner sans redite.
 - Plusieurs ambiances à la fois, 3 niveaux de difficulté, « a déjà répondu » affiché (jamais la réponse).
+
+## 29/12/2026 — 0.18.0
+- Réveillon et Famille cochés ensemble : questions mélangées à parts égales. Raison : les questions du mode cachaient celles du réveillon.
+- Qualité avant quantité (Jérémy : pas trop générique, étoffé et de qualité) : redites et questions gênantes retirées, situations précises à la place. Règles dans `docs/QUESTIONS_CHARTE.md`.
+- **Augmenter intelligemment** (Jérémy, 29/12 ; il a retiré l'idée du ×10) : contenu cohérent et varié pour enchaîner les parties, renforcé là où un jeu ou un mode s'épuise vite. Impératif : aucune redite, rien de plat, dans tous les modes de tous les jeux (`tests/redites_test.js`).
+- Les autres thèmes seront refaits un par un en janvier. Les anecdotes des proches vont dans « Vos questions », jamais dans le code public.

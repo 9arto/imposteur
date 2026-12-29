@@ -263,7 +263,7 @@ input[type=range]::-moz-range-thumb { width: 36px; height: 36px; border-radius: 
 .feuille.vide { display: flex; align-items: center; justify-content: center; padding: 20px; color: #56635C; text-align: center; }
 canvas.feuille { width: min(100%, calc(100dvh - 380px)); touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: crosshair; }
 .corps.dessiner { gap: 10px; }
-@media (max-height: 700px) { canvas.feuille { width: min(100%, calc(100dvh - 390px)); } } /* place pour « X a déjà répondu » */
+@media (max-height: 700px) { canvas.feuille { width: min(100%, calc(100dvh - 408px)); } } /* place pour une phrase sur deux lignes et « X a déjà répondu » */
 .consigne { display: flex; align-items: center; justify-content: space-between; gap: 14px; } .consigne h1 { font-size: 21px; line-height: 1.2; text-align: left; min-width: 0; overflow-wrap: anywhere; }
 #chrono { flex: none; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
 .outils { display: grid; gap: 6px; } .outils > div { display: flex; justify-content: center; gap: 4px; }
