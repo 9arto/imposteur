@@ -87,7 +87,7 @@ App.avecNom = (q, nom) => { const v = /^[aeiouy]/i.test(nom.normalize('NFD')); r
 /* Tu me connais ? : la personne concernée lit « tu », l'autre lit son prénom ; « l'autre » et {m} = le deuxième prénom.
    Une question maison, sans version « tu », garde le prénom. */
 App.lireConnais = (x, aMoi, nom, autre) => {
-  const t = aMoi && App.TU[x.q] ? App.TU[x.q].split('|') : [], nommer = (s) => App.avecNom(App.avecNom(s, nom).replace(/\{m\}|l'autre/gi, '{n}'), autre);
+  const t = aMoi && App.TU[x.q] ? App.TU[x.q].split('|') : [], nommer = (s) => App.avecNom(App.avecNom(s, nom).replace(/\{m\}|l'autre(?! côté)/gi, '{n}'), autre);
   return { q: nommer(t[0] || x.q), o: (t.length > 1 ? t.slice(1) : x.o).map((o) => (!aMoi && o === 'Moi' ? nom : nommer(o))) };
 };
 
@@ -243,7 +243,7 @@ App.JEU = {
   },
 
   connais(p, x, id) {
-    const moi = App.partie.moi(), e = App.ui.esc, nom = App.vraiNom(x.sujet), lu = App.lireConnais(x, moi === x.sujet, nom, App.vraiNom(p.ordre.find((i) => i !== x.sujet))), q = '<h1 class="centre">' + App.fin(e(lu.q)) + '</h1>', juste = x.vrai === x.dit;
+    const moi = App.partie.moi(), e = App.ui.esc, nom = App.vraiNom(x.sujet), lu = App.lireConnais(x, moi === x.sujet, nom, App.vraiNom(p.ordre.find((i) => i !== x.sujet))), q = '<h1 class="centre">' + App.fin(lu.q) + '</h1>', juste = x.vrai === x.dit;
     if (x.e === 'fin') return { id, son: 'fin', corps: '<div class="titre"><p class="doux">Votre score</p><h1 class="grand-score">' + x.total + ' sur ' + x.tot + '</h1><p>' + (x.total >= 8 ? 'Plus aucun secret entre vous.' : x.total >= 5 ? 'Vous vous connaissez bien, avec encore des surprises.' : 'Il vous reste plein de choses à vous raconter.') + '</p></div>', pied: App.piedFin(p) };
     if (x.e === 'b') return {
       id, son: juste ? 'resultat' : 'revele', corps: q + '<div class="mot"><small>' + (x.sujet === moi ? 'Ta réponse' : e(App.avecNom('La réponse de {n}', nom))) + '</small><strong>' + e(lu.o[x.vrai] || '') + '</strong></div><p class="centre">' + (juste ? 'Bien deviné !' : (x.sujet === moi ? e(App.vraiNom(p.ordre.find((i) => i !== moi))) + ' avait dit : ' : 'Raté, tu avais dit : ') + e(lu.o[x.dit] || '')) + '</p><p class="doux centre petit">' + x.total + ' sur ' + x.n + ' pour l\'instant</p>', pied: App.suivantJeu(p, 'Voir le score')

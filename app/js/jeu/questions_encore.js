@@ -646,7 +646,7 @@
   /* ---------- Couple : le grand stock ---------- */
   plus(Q.persoConnais, 'couple', `
     Le premier détail que {n} a remarqué chez l'autre ?|Les yeux|Les mains|La démarche|La tenue
-    Au début avec {m}, {n} pensait que ça…|Durerait|Serait brève|Irait doucement|N'arriverait pas
+    Au début avec {m}, {n} pensait que ça…|Durerait|Ne durerait pas|Irait doucement|N'arriverait pas
     Côté {n}, qui a su en premier pour {m} ?|Un ami|Un parent|Un collègue|Personne
     Le premier « je t'aime » à {m}, {n} l'a…|Dit en premier|Fait attendre|Murmuré|Écrit
     Le souvenir de vos débuts préféré de {n} ?|Les messages|Les sorties|Les nuits blanches|La timidité
@@ -659,7 +659,7 @@
     La phrase de l'autre qui agace {n} ?|Calme-toi|Comme tu veux|Tu exagères|On verra
     Dans une dispute, {n}…|Argumente|Se ferme|S'emporte|Lâche vite
     Le sujet que {n} évite avec l'autre ?|L'argent|La famille|Le passé|L'avenir
-    {n} se sent le plus aimé quand l'autre…|Écoute|Aide|Câline|Surprend
+    {n} se sent vraiment aimé par {m} quand {m}…|Écoute|Aide|Câline|Surprend
     La preuve d'amour préférée de {n} ?|Du temps|Des gestes|Des mots|Des cadeaux
     Ce que {n} a appris grâce à l'autre ?|La patience|La cuisine|La confiance|Le lâcher-prise
     La jalousie chez {n} ?|Aucune|Une pointe|Bien cachée|Très visible
@@ -710,7 +710,7 @@
     L'objet de l'autre que {n} garderait toujours ?|Un pull|Une lettre|Une photo|Un bijou
     Quand l'autre raconte une histoire connue, {n}…|Écoute encore|Souffle la fin|Lève les yeux|Corrige les détails
     L'argent du ménage, pour {n} ?|Tout commun|Chacun le sien|Un mélange|L'autre gère
-    Une soirée chacun de son côté, {n}…|Ravi|Ça va|Envoie des messages|S'ennuie
+    Une soirée chacun de son côté, pour {n}…|C'est parfait|Ça va|Des messages sans arrêt|L'ennui
     La promesse que {n} tient le mieux ?|Fidélité|Soutien|Ponctualité|Patience`);
   plus(Q.persoQui, 'couple', `
     a fait le plus d'efforts pour plaire au début ?
@@ -810,14 +810,14 @@
 
   /* ---------- Amis : le grand stock ---------- */
   plus(Q.persoConnais, 'amis', `
-    La première impression que {n} donne ?|Réservé|Sympa|Hautain|Bruyant
+    La première impression que {n} donne ?|De la réserve|De la sympathie|De la froideur|Du bruit
     Comment {n} se fait des amis ?|Par le travail|En soirée|Par d'autres amis|Difficilement
     L'ami idéal, pour {n}, c'est celui qui…|Écoute|Fait rire|Dépanne|Dit vrai
     Quand un ami va mal, {n}…|Appelle|Débarque|Envoie un message|Attend un signe
     Une brouille avec un ami, {n}…|Fait le premier pas|Attend|Oublie|Coupe les ponts
     Le secret d'un autre, {n}…|Le garde|Le dit à une personne|A du mal|Préfère ne rien savoir
-    En soirée, {n} finit souvent…|Sur la piste|Dans la cuisine|Endormi|À refaire le monde
-    {n} rentre de soirée…|Le premier|Au milieu|Le dernier|Reste dormir
+    En soirée, {n} finit souvent…|Sur la piste|Dans la cuisine|Sur le canapé|À refaire le monde
+    {n} rentre de soirée…|En premier|Au milieu|En dernier|Le lendemain
     Au karaoké, {n}…|Se jette|Chante en groupe|Filme|S'enfuit
     En groupe, {n} choisit le resto…|Toujours|Parfois|Jamais|Et se plaint après
     Pour l'addition, {n} préfère…|Parts égales|Chacun son dû|Offrir|Calculer au centime
@@ -842,7 +842,7 @@
     La grande addiction de {n} ?|Téléphone|Sucre|Café|Séries
     Ce que {n} remet toujours à demain ?|Les papiers|Le sport|Le rangement|Un appel
     Le pire achat de {n} ?|Un appareil|Un vêtement|Un abonnement|Un gadget
-    {n} et la franchise sur soi…|Très ouvert|Choisit à qui|Secret|Tout en blague
+    Pour parler de soi, {n}…|S'ouvre facilement|Choisit à qui|Garde tout|Tourne en blague
     Ce qui vexe {n} sans qu'on le voie ?|Un oubli|Une moquerie|Un refus|Être interrompu
     Le compliment que {n} ne sait pas recevoir ?|Physique|Talent|Gentillesse|Aucun souci
     Quand {n} a tort…|L'admet|Plaisante|Argumente|Change de sujet
@@ -854,7 +854,7 @@
     L'anniversaire d'un ami, {n}…|Prépare|Se souvient à temps|Se rattrape|Compte sur les rappels
     Le cadeau de {n}, c'est plutôt…|Utile|Drôle|Sentimental|Une enveloppe
     Recevoir chez soi, pour {n} ?|Un bonheur|Du stress|Selon les gens|Plutôt ailleurs
-    Invité, {n} apporte…|Un plat maison|Une bouteille|Des chips|Sa bonne humeur
+    Chez des amis, {n} apporte…|Un plat maison|Une bouteille|Des chips|Sa bonne humeur
     Le plat que {n} réussit pour les amis ?|Des pâtes|Un plat mijoté|Un gâteau|Il commande
     La soirée annulée, {n}…|Boude un peu|Respire enfin|Réorganise|S'en va ailleurs
     Le défi entre amis que {n} accepte ?|Sportif|Culinaire|Ridicule|Aucun
@@ -868,9 +868,9 @@
     La personne que {n} admire le plus ?|Un parent|Un ami|Un ancien prof|Un inconnu courageux
     Ce que {n} envierait à une célébrité ?|L'argent|Le talent|Les voyages|Rien du tout
     Le pouvoir que {n} voudrait ?|Lire les pensées|Voler|Arrêter le temps|Guérir
-    Seul au cinéma, pour {n} ?|Un plaisir|Déjà fait|Jamais|Seulement si obligé
+    Aller au cinéma sans personne, pour {n} ?|Un plaisir|Déjà fait|Jamais|Seulement si obligé
     Le premier geste de {n} au réveil ?|Téléphone|Café|Douche|Se rendormir
-    La chose que {n} fait seul en chantant ?|Conduire|La douche|La cuisine|Le ménage
+    {n} chante à tue-tête surtout…|Au volant|Sous la douche|En cuisinant|En faisant le ménage
     L'excuse favorite de {n} ?|Fatigue|Travail|Famille|Mal à la tête
     Le talent de {n} que le groupe ignore ?|Chanter|Dessiner|Réparer|Imiter
     Ce que le groupe apporte à {n} ?|Du rire|Du soutien|De l'élan|Une famille
@@ -973,7 +973,7 @@
   plus(Q.persoConnais, 'famille', `
     Le plat d'enfance préféré de {n} ?|Gratin|Poulet rôti|Crêpes|Soupe maison
     Le plat que {n} détestait petit ?|Épinards|Choux|Foie|Poisson
-    À l'école, {n} était plutôt…|Sage|Bavard|Rêveur|Turbulent
+    À l'école, {n}, c'était plutôt…|La sagesse|Le bavardage|La rêverie|Les bêtises
     La matière préférée de {n} ?|Maths|Français|Sport|La récré
     Le jeu préféré de {n} enfant ?|Dehors|Poupées ou figurines|Billes ou cartes|Construction
     Le trajet pour l'école de {n} ?|À pied|À vélo|En car|En voiture
@@ -985,13 +985,13 @@
     La télé chez {n} enfant ?|Rare|Le soir seulement|Toujours allumée|Pas de télé
     Le Noël d'enfance de {n}, c'était…|Grande tablée|En petit comité|Chez les aînés|Très simple
     Le cadeau d'enfance inoubliable de {n} ?|Un vélo|Une poupée ou robot|Un animal|Un jeu
-    L'adolescent que {n} a été ?|Calme|Rebelle|Sportif|Amoureux
+    L'adolescence de {n}, c'était…|Calme|Rebelle|Sportive|Romantique
     La première musique aimée de {n} ?|Variété|Rock|Danse|Ce qui passait
     La première sortie de {n} sans adultes ?|Le bal|Le cinéma|La fête foraine|La ville
     Le premier salaire de {n} est parti…|En économies|En vêtements|Pour la famille|En loisirs
     Le premier véhicule de {n} ?|Vélo|Mobylette|Petite voiture|Aucun
     Quitter la maison, pour {n}, c'était…|Une joie|Un déchirement|Naturel|Très tardif
-    Comment {n} a appris à cuisiner ?|Avec sa mère|Avec son père|Tout seul|Pas encore
+    Comment {n} a appris à cuisiner ?|Avec sa mère|Avec son père|Sans aide|Pas encore
     Le rôle de {n} dans la fratrie ?|Chef|Casque bleu|Chouchou|Enfant unique
     Ce que {n} a gardé de ses parents ?|Des expressions|Des recettes|Le caractère|Des valeurs
     La phrase de parents que {n} répète ?|Fais attention|Range ta chambre|Mange d'abord|On verra
@@ -999,7 +999,7 @@
     Ce que {n} ferait autrement que ses parents ?|Plus de temps|Plus de mots|Moins sévère|Rien
     Ce que {n} admire chez les anciens ?|Le courage|La patience|Le savoir-faire|La joie
     La qualité de famille que {n} revendique ?|Travail|Générosité|Humour|Entraide
-    Le défaut de famille que {n} reconnaît ?|Têtu|Bavard|Râleur|Inquiet
+    Le défaut de famille que {n} reconnaît ?|L'entêtement|Le bavardage|La râlerie|L'inquiétude
     Aux repas de famille, {n}…|Cuisine|Raconte|Sert|Écoute
     Le sujet que {n} relance à table ?|La santé|Les souvenirs|La nourriture|Les nouvelles de chacun
     Après le repas de famille, {n}…|Fait la vaisselle|Fait la sieste|Joue|Marche un peu
@@ -1011,7 +1011,7 @@
     Ce qui inquiète {n} pour la famille ?|La santé|La distance|L'argent|Les disputes
     Ce que {n} voudrait transmettre ?|Une valeur|Un savoir-faire|Des recettes|Des histoires
     L'enfant de la famille et {n}, c'est…|Jeux|Histoires|Gâteries|Conseils
-    Garder les petits une semaine, {n}…|Enchanté|Vite épuisé|Très organisé|Cède à tout
+    Garder les petits une semaine, {n}…|Adore ça|S'épuise vite|Organise tout|Cède à tout
     La technologie et {n} :|À l'aise|Demande de l'aide|S'énerve|S'en passe
     Quand {n} raconte sa jeunesse, c'est…|Toujours la même|Embelli|Rare|Passionnant
     Ce que {n} regrette d'autrefois ?|La simplicité|Les voisins|La nature|Rien
@@ -1140,10 +1140,10 @@
     a le courage de partir seul en voyage ?
     fait le premier signe après un long silence ?`);
   plus(Q.persoConnais, 'amis', `
-    Ce qui manquerait à {n} sans le groupe ?|Les fous rires|Les conseils|Les sorties|Se sentir compris
-    La qualité que {n} pense avoir ?|Fidèle|Drôle|Généreux|À l'écoute
+    Ce qui manquerait à {n} sans le groupe ?|Les fous rires|Les conseils|Les sorties|La complicité
+    La qualité que {n} pense avoir ?|La fidélité|L'humour|La générosité|L'écoute
     Ce que {n} dirait à son moi de 15 ans ?|Détends-toi|Ose|Travaille|Choisis tes amis
-    Quand {n} est jaloux d'un ami…|Le dit|Plaisante|Se compare|Ne l'est jamais`);
+    Quand {n} envie un peu un ami…|Le dit|Plaisante|Se compare|N'envie personne`);
   plus(Q.persoQui, 'famille', `
     a le plus de souvenirs de la maison d'enfance ?
     ressemble le plus à un personnage de série ?

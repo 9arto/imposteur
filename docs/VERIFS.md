@@ -12,6 +12,9 @@
 `node tools/ecrans.js <webkit|chromium> <petit|grand> <clair|sombre> joueurs=N [nb=2] [proche] [forme=mots|questions|mime|histoire]` joue une partie complète contre la fausse base, photographie chaque écran et contrôle contraste, tailles, zones à toucher et débordements. Objectif : 0 alerte, au moins une passe claire et une sombre, petit et grand écran, dont une à 12 joueurs.
 Relire les planches à l'œil : « 0 alerte » ne dit pas que l'écran est le bon.
 
+## Ce qui ne doit plus jamais passer (30/12/2026)
+`verifs.sh` bloque : un trou `{n}`/`{m}`, `&#39;`, `undefined` à l'écran (`controle.js`, sur chaque écran filmé, soirées comprises) ; une question à prénom accordée au masculin, une phrase cassée, un mot répété (`tests/francais_test.js`). Nouvelle faute trouvée en jouant = d'abord l'ajouter au contrôle, puis corriger.
+
 ## 3 bis. Pannes propres à ce jeu
 `node tools/pannes.js <webkit|chromium>` (essais A à L ; un seul : `seul=C`). À faire dans les deux moteurs, l'un après l'autre et sans autre essai en même temps : un Mac chargé donne de faux soucis (délais dépassés). Les essais passent par groupes de 4 (`ensemble=4`) : les 12 à la fois prenaient deux fois plus de temps. **Un souci intermittent n'est pas forcément faux** : ouvrir la capture avant de conclure.
 

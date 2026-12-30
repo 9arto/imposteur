@@ -34,6 +34,18 @@ App.update = {
     }).catch(() => {});
   },
   show() { this.prete = true; this.montrer(); },
+  /* L'organisateur a une version plus récente : sans elle, ce téléphone afficherait mal la partie
+     (questions à trous non remplis). On recharge une seule fois par version ; la partie reprend toute seule. */
+  suivre(texte) {
+    let v; try { v = JSON.parse(texte).v; } catch (e) { return; }
+    if (typeof v !== 'string' || !/^\d{1,3}(\.\d{1,3}){2}$/.test(v) || !this.plusRecente(v, App.VERSION)) return;
+    try { if (sessionStorage.getItem('ramdam_maj') === v) return; sessionStorage.setItem('ramdam_maj', v); } catch (e) { return; }
+    this.apply();
+  },
+  plusRecente(a, b) {
+    const x = a.split('.').map(Number), y = b.split('.').map(Number), i = x.findIndex((n, k) => n !== y[k]);
+    return i >= 0 && x[i] > y[i];
+  },
   montrer() {
     const la = document.getElementById('updateBar');
     if (la && this.busy()) { la.remove(); return; }

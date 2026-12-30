@@ -20,6 +20,11 @@ const controle = () => {
     }
   });
   if (!fen && c && (!c.textContent.trim() || +getComputedStyle(c).opacity < .99 || +getComputedStyle(document.getElementById('main')).opacity < .99)) r.push('écran vide ou à moitié affiché');
+  // Jamais de code à l'écran : trou non rempli, apostrophe protégée deux fois, valeur absente.
+  // Les prénoms tapés par les joueurs sont montrés tels quels : on les retire avant de chercher.
+  const prenoms = ((window.App && App.partie && App.partie.pub && App.partie.pub.joueurs) || []).map((j) => String(j.nom || '')).filter(Boolean);
+  const brut = prenoms.reduce((t, n) => t.split(n).join(''), zone.innerText || '').match(/\{[a-z]\}|&#?\w+;|\bundefined\b|\bNaN\b|\[object|\bnull\b/);
+  if (brut) r.push('texte brut à l\'écran : ' + brut[0]);
   return [...new Set(r)];
 };
 const pw = require(process.env.PLAYWRIGHT || ['../../', '../../../../../'].map((x) => path.join(__dirname, x, 'Kinetiks/tools/audit/node_modules/playwright')).find((x) => fs.existsSync(x)));

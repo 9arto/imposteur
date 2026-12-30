@@ -153,8 +153,8 @@
     "Devant une araignée, {n}…|Hurle|La sort gentiment|Appelle au secours|Fait semblant de ne rien voir",
     "Le matin, {n} a d'abord besoin de…|Café|Silence|Douche|Téléphone",
     "{n} préfère recevoir…|Un objet|Une sortie|Un repas|Un mot écrit à la main",
-    "En voiture, {n} est plutôt…|Au volant|Copilote bavard|DJ|Endormi",
-    "Quand {n} est contrarié…|Se tait|Parle beaucoup|Range tout|Mange",
+    "En voiture, le rôle préféré de {n}|Au volant|La pipelette|DJ|La sieste",
+    "Quand quelque chose contrarie {n}…|Se tait|Parle beaucoup|Range tout|Mange",
     "Le superpouvoir que {n} choisirait|Voler|Être invisible|Lire les pensées|Arrêter le temps",
     "L'animal qui ressemble le plus à {n}|Le chat|Le chien|La marmotte|L'écureuil",
     "En vacances, {n} veut avant tout…|Dormir|Visiter|Bien manger|Se baigner",
@@ -165,14 +165,14 @@
     
     "La saison préférée de {n}|Printemps|Été|Automne|Hiver",
     "Pour une panne à la maison, {n}…|Répare|Regarde une vidéo|Appelle quelqu'un|Attend que ça passe",
-    "{n} serait le plus heureux avec…|Un jardin|Un atelier|Une grande cuisine|Une bibliothèque",
+    "Pour son bonheur, il faudrait à {n}…|Un jardin|Un atelier|Une grande cuisine|Une bibliothèque",
     "Au cinéma, {n} choisit…|Comédie|Action|Frisson|Film qui fait pleurer",
     
     
     "Le métier que {n} aurait aimé faire|Artiste|Explorateur|Vétérinaire|Chef cuisinier",
     "Si {n} devait vivre ailleurs|Au bord de la mer|À la montagne|À la campagne|Dans une grande ville",
     
-    "Le compliment qui touche le plus {n}|Tu es drôle|Tu es gentil|Tu es doué|Tu as bon goût",
+    "Le compliment qui touche le plus {n}|Sur son humour|Sur sa gentillesse|Sur son talent|Sur son bon goût",
     "En randonnée, {n}…|Marche devant|Traîne derrière|Prend des photos|Demande quand on arrive",
     "Ce que {n} ne prête jamais|Sa voiture|Son chargeur|Ses outils|Ses livres",
     "{n} boit le plus volontiers…|De l'eau|Du soda|Un jus|Un bon verre",
@@ -181,11 +181,11 @@
     "Devant un buffet, {n} fonce sur…|Le salé|Le sucré|Le fromage|Tout à la fois",
     "Ce qui énerve le plus {n}|Attendre|Le bruit|Le désordre|La mauvaise foi",
     "Sur une île, {n} emporte…|Un couteau|Un livre|De la musique|Un oreiller",
-    "{n} est plus doué pour…|Parler|Écouter|Fabriquer|Organiser",
+    "Le point fort de {n}|Parler|Écouter|Fabriquer|Organiser",
     
     "La boisson du matin de {n}|Café|Thé|Chocolat|Jus",
     "Pour son anniversaire, {n} rêve…|D'une grande fête|D'un petit dîner|D'un voyage|Qu'on l'oublie",
-    "{n} se décrit comme…|Calme|Énergique|Rêveur|Organisé",
+    "La qualité que {n} met en avant|Le calme|L'énergie|L'imagination|L'organisation",
     "Face à une file d'attente, {n}…|Patiente|Râle|Revient plus tard|Discute avec les gens",
     "Le genre de musique de {n} sous la douche|Variété|Rock|Rap|Disney",
     "{n} achèterait en premier…|Des chaussures|Un gadget|Un livre ou un jeu|De quoi manger",
@@ -310,7 +310,7 @@
     "Raisonnable|Achat de crise de la trentaine"
   ];
   Q.connaisAmis = [
-    "En amour, {n} est plutôt…|Fleur bleue|Pudique|Jaloux|Indépendant",
+    "En amour, ce qui définit le plus {n}|Le romantisme|La pudeur|La jalousie|La liberté",
     "Après une dispute, {n}…|Revient en premier|Attend des excuses|Fait comme si de rien n'était|Boude longtemps",
     "Le premier rendez-vous idéal de {n}|Un bar|Un restaurant|Une balade|Une soirée à la maison",
     "La vraie priorité de {n} en ce moment|Le travail|L'amour|La santé|Le repos"

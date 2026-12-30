@@ -125,6 +125,7 @@ App.partie = {
     if (d.meta.hote === moi) { if (!this.hote) this._devenirHote(null); else this._synchro(); }
     else {
       if (this.hote) { this._plusHote(); this.pub = null; }
+      if (App.update) App.update.suivre(d.pub);
       const p = this.lirePub(d.pub);
       if (p) this._pubRecue(p);
     }
@@ -301,7 +302,7 @@ App.partie = {
     clearTimeout(this._tPub);
     if (!this.hote || !this._sale) return;
     const S = this.S, code = this.code, corps = { 'salon/meta/vu': App.reseau.HEURE };
-    if (this._revPublie !== S.rev + code) { corps['salon/pub'] = JSON.stringify(App.table.vue(S)); corps.secret = JSON.stringify(S); }
+    if (this._revPublie !== S.rev + code) { corps['salon/pub'] = JSON.stringify(Object.assign(App.table.vue(S), { v: App.VERSION })); corps.secret = JSON.stringify(S); }
     if (this._rPublie !== S.r) { corps.cartes = {}; S.ordre.forEach((id) => { corps.cartes[id] = JSON.stringify(App.table.carte(S, id)); }); }
     if (S.phase === 'jeu' && App.JEUX[S.jeu].toiles && this._rPublie !== S.r) {
       const l = App.JEUX[S.jeu].toiles(S); corps.toiles = Object.keys(l).length ? l : null;

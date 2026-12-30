@@ -279,7 +279,7 @@
     Un inconnu s'assoit à côté de {n} dans le train :|Casque|Bavardage|Faux sommeil|Change de place
     La recherche internet la plus honteuse de {n} ?|Un symptôme|Un ex|Une recette simple|Son propre nom
     Le réflexe de {n} dans un ascenseur en panne ?|Appuie partout|Raconte sa vie|Compte l'air|S'assoit
-    {n} découvre un nouveau sport :|Achète tout|Essaie une fois|Devient expert|Regarde à la télé
+    {n} découvre un nouveau sport :|Achète tout|Essaie une fois|S'entraîne à fond|Regarde à la télé
     La note vocale de {n} dure…|Dix secondes|Une minute|Un podcast|Jamais de vocal
     {n} se retrouve dans un film policier :|L'enquête|Le suspect|Le témoin bavard|Le chien
     {n} perd un pari :|Paie de suite|Négocie|L'oublie|Double la mise
@@ -793,9 +793,9 @@
   mettre(Q, 'connaisEte', `
     À la plage, {n} s'installe…|Près de l'eau|À l'ombre|Loin des gens|Au bar
     Le coup de soleil de {n} :|Chaque année|Jamais|Un seul bras|En forme de lunettes
-    {n} au camping :|Comme un poisson|Dort dans la voiture|Range tout|Part à l'hôtel
+    {n} au camping :|Comme un poisson dans l'eau|Dort dans la voiture|Range tout|Part à l'hôtel
     La glace de {n} fond, alors…|Lèche plus vite|En met partout|La donne|En reprend une
-    {n} joue sur la plage :|Aux raquettes|Au château|Aux cartes|À la sieste
+    Sur la plage, {n} choisit…|Les raquettes|Le château de sable|Les cartes|La sieste
     Le souvenir que {n} rapporte ?|Un aimant|Un caillou|Un plat du coin|Un gros rhume
     {n} entend un moustique la nuit :|Le chasse|Se couvre|Allume tout|Lui parle`);
   mettre(Q, 'connaisHalloween', `
@@ -804,7 +804,7 @@
     Le costume fait par {n} :|Une œuvre|Un drap|Acheté|Un chapeau et voilà
     Des enfants sonnent chez {n} :|Bonbons à volonté|Leur fait peur|Éteint la lumière|Se sert aussi
     {n} rencontre un fantôme :|Discute|Court|Lui vend l'appartement|Prend une photo
-    La potion de {n} rendrait…|Invisible|Riche|Bavard|Endormi
+    La potion de {n} donnerait…|L'invisibilité|La richesse|La parole facile|Le sommeil
     Dans le grenier, {n} trouverait…|Un trésor|Un fantôme|Des araignées|Ses jouets
     Le cri de {n} :|Très aigu|Silencieux|Un gros mot|Un rire`);
   mettre(Q, 'connaisAnniversaire', `
@@ -822,20 +822,20 @@
     {n} craque le plus pour {m} quand {m}…|Rit aux éclats|Se concentre|Sort bien habillé|Se réveille à peine
     Le baiser préféré de {n} avec {m} ?|Celui du réveil|Celui sous la pluie|Le tout premier|Celui qu'on vole en cachette
     Une soirée en amoureux avec {m}, {n} choisit…|Bougies et bon plat|Bain à deux|Slow dans le salon|Couette et confidences
-    Ce que {n} aimerait entendre plus souvent de {m} ?|Tu me plais|Je suis fier de toi|Tu m'as manqué|Merci
+    Ce que {n} aimerait entendre plus souvent de {m} ?|Tu me plais|Je t'admire|Tu m'as manqué|Merci
     Pour séduire {m}, l'arme secrète de {n} ?|Le sourire|La cuisine|L'humour|Les yeux doux
     {n} tombe sous le charme de {m} surtout…|Le matin|Sur la piste de danse|Aux fourneaux|Quand {m} défend ses idées
     La tenue de {m} que {n} préfère ?|Très chic|Le vieux tee-shirt|La tenue de sport|Le pyjama
     Dans les bras de {m}, {n}…|S'endort|Parle sans fin|Demande un massage|Ne veut plus bouger
     Quand {m} manque à {n}, c'est surtout…|Son odeur|Sa voix|Sa chaleur|Ses bêtises
-    Le petit mot que {n} aimerait trouver dans sa poche ?|J'ai envie de te voir|Tu es ma personne|Ce soir, je cuisine|Devine à quoi je pense
+    Le petit mot que {n} aimerait trouver dans sa poche ?|J'ai envie de te voir|Tu es tout pour moi|Ce soir, je cuisine|Devine à quoi je pense
     Le moment où {n} se sent le plus proche de {m} ?|Au lit, à discuter|En voiture|Après un fou rire|En se serrant sans rien dire
     La surprise romantique que {n} rêve de recevoir ?|Une nuit ailleurs|Une lettre|Un dîner préparé|Un massage aux bougies
     {n} avoue un faible chez {m} pour…|La voix|Les mains|Le regard|La nuque
     Pour dire « viens près de moi », {n}…|Tapote le canapé|Fait les yeux doux|Vole la télécommande|Le dit tout net
     Le secret d'un couple qui dure, pour {n} ?|Rire ensemble|Se parler|Se toucher souvent|Garder du mystère
     Ce que {n} a gardé en secret de vos débuts ?|Un message|Un ticket|Une photo|Juste le souvenir
-    {n} voit {m} de l'autre côté d'une salle pleine :|Fait un clin d'œil|Fonce l'embrasser|Regarde sans rien dire|Envoie un message
+    {n} aperçoit {m} de loin dans une salle pleine :|Fait un clin d'œil|Fonce l'embrasser|Regarde sans rien dire|Envoie un message
     Le week-end sans personne avec {m}, {n} veut…|Ne pas quitter le lit|Partir à la mer|Cuisiner à deux|Se promener main dans la main
     Ce qui rend {n} un peu timide devant {m} ?|Un compliment|Un long regard|Danser|Dire ses sentiments
     La façon préférée de {n} de s'endormir avec {m} ?|En cuillère|Une main posée|Les pieds mêlés|Chacun son côté
@@ -877,7 +877,7 @@
     Le jeu de séduction préféré de {n} ?|Faire durer le suspense|Taquiner|Les yeux dans les yeux|Aller droit au but
     Au premier baiser avec {m}, {n} avait surtout…|Le cœur qui cogne|Peur de rater|Un grand calme|Envie de recommencer
     La grasse matinée idéale de {n} avec {m} ?|Des câlins sans fin|Le petit déjeuner au lit|Des confidences|Se rendormir enlacés
-    Un compliment de {m} sur son charme, et {n}…|Fond|Fait le modeste|En rajoute|Rend la pareille
+    Un compliment de {m} sur son charme, et {n}…|Fond|Joue la modestie|En rajoute|Rend la pareille
     Ce que {n} voudrait ralentir pour mieux savourer avec {m} ?|Les matins|Les dîners|Les câlins|Les vacances
     La petite attention de {m} qui fait le plus d'effet à {n} ?|Un bain qui coule|Un mot sur le miroir|Le plat préféré|Un massage des pieds`);
   mettre(Q.persoQui, 'couple', `
@@ -901,14 +901,14 @@
   mettre(Q.persoConnais, 'couple', `
     Ce que {m} fait sans le savoir et qui charme {n} ?|Fredonner|Froncer les sourcils|Se passer la main dans les cheveux|Parler avec passion
     Quand {m} pose la tête sur son épaule, {n}…|Ne bouge plus d'un millimètre|Embrasse ses cheveux|Passe un bras autour|Parle tout bas
-    La saison où {n} se sent le plus amoureux de {m} ?|Sous la neige|Au printemps|En plein été|Sous la pluie d'automne
+    La saison où {n} a le plus le cœur qui bat pour {m} ?|Sous la neige|Au printemps|En plein été|Sous la pluie d'automne
     Le rendez-vous surprise que {n} organiserait pour {m} ?|Pique-nique au coucher du soleil|Dîner aux chandelles|Nuit sous les étoiles|Retour sur le lieu du premier
     Ce que {n} aime sentir quand {m} dort tout près ?|Son souffle|Sa main|La chaleur|Ses pieds froids
     Pour se réconcilier avec {m}, le geste de {n} ?|Ouvrir les bras|Embrasser sans prévenir|Glisser un mot doux|Préparer un café
     Le slow parfait avec {m}, pour {n}, c'est…|Dans la cuisine|Sur une terrasse|À un mariage|Pieds nus dans le salon
     Ce que {m} porte et qui fait tourner la tête à {n} ?|Du rouge|Une chemise|Un vêtement emprunté|Rien de spécial, juste le sourire
     Si la lumière s'éteint pendant le dîner avec {m}, {n}…|Cherche sa main|Vole un baiser|Allume des bougies|Raconte un secret
-    L'aveu que {n} ferait plus facilement à {m} dans le noir ?|Tu me rends fou de joie|J'ai peur sans toi|Je te regarde souvent|J'ai encore le trac
+    L'aveu que {n} ferait plus facilement à {m} dans le noir ?|Avec toi, je suis bien|J'ai peur sans toi|Je te regarde souvent|J'ai encore le trac
     La photo de {m} que {n} regarde en secret ?|Un fou rire|Un portrait endormi|Une tenue de fête|Un souvenir de vacances
     Le « bonne nuit » idéal de {n} avec {m} ?|Un long baiser|Des confidences|Une caresse dans les cheveux|S'endormir enlacés
     Au milieu d'une foule, {n} garde le contact avec {m} par…|La main|La taille|Des regards|Des messages

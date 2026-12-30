@@ -1,5 +1,13 @@
 # Suivi
 
+## 29/12/2026 — 0.18.2 (publiée le 30/12) : deux bugs vus sur iPhone
+- `{m}` affiché : le 2e téléphone était resté en 0.18.0. Désormais l'organisateur envoie sa version ; un téléphone en retard se recharge seul, une fois (`update.suivre`). Ne joue qu'à partir de 0.18.2.
+- `&#39;` affiché dans « Tu me connais ? » : question protégée deux fois. Corrigé ; `tests/affichage_connais_test.js` rend toutes les questions des deux côtés.
+- « Tu me connais ? » : questions et réponses reformulées pour marcher au féminin comme au masculin ; « de Max côté » réparé. Seul ce jeu a été relu.
+- Garde-fous : `francais_test.js` (accords, phrases cassées), texte brut refusé sur chaque écran filmé, soirées des autres jeux ajoutées à `verifs.sh` (elles n'y étaient pas).
+- `verifs.sh` : limite de temps sur chaque programme, pour ne plus rester bloqué en silence.
+- Copie d'avant : `sauvegardes/2026-12-29-avant-0.18.2/`. Vérifié avant publication (30/12) : suites, 106 + 101 + 67 + 40 écrans filmés, 0 alerte ; pannes A à L dans les deux moteurs (D relancé seul après correction d’un faux positif du contrôle). Pas testé : rechargement sur vrais téléphones.
+
 ## 29/12/2026 — 0.18.1 (publiée) : « Tu me connais ? » plus clair
 - La personne concernée lit « tu » (`js/jeu/questions_tu.js`), l'autre lit les prénoms ; « l'autre » remplacé par le prénom.
 - Questions de couple sans contexte réécrites ; 60 questions « connais », 28 « Qui de nous » et 16 débats de couple plus intimes.
