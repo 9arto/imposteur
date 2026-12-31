@@ -12,7 +12,7 @@ Projet `game-d249a` (nom affiché « Game »), forfait gratuit Spark, séparé d
 ## Clé web
 - **27/12/2026, accord de Jérémy** : limitée à 2 API, Identity Toolkit et Token Service (console Google Cloud › Identifiants › Browser key). Vraie partie d'essai réussie ensuite.
 - Retour arrière : recocher les 25 API d'avant et enregistrer : Cloud Datastore, Cloud Firestore, Cloud Logging, Cloud SQL Admin, Cloud Storage for Firebase, FCM Registration, Firebase AI Logic, Firebase App Check, Firebase App Distribution, Firebase App Hosting, Firebase App Testers, Firebase Hosting, Firebase In-App Messaging, Firebase Installations, Firebase Management, Firebase ML, Firebase Phone Number Verification, Firebase Realtime Database Management, Firebase Remote Config, Firebase Remote Config Realtime, Firebase Rules, Firebase SQL Connect, Identity Toolkit, ML Kit, Token Service.
-- **Limite par site** : possible depuis la v0.18.3 (31/12/2026, les appels Google envoient l'adresse du site), mais seulement quand TOUS les téléphones ont cette version. Avant, ils n'envoyaient rien et Google les refuserait.
+- **Limite par site** : Clé limitée le 31/12/2026 (accord de Jérémy, téléphones à jour) à `https://9arto.github.io/*`, `https://game-d249a.firebaseapp.com/*` et `http://localhost:8765/*` ; un autre site ou aucun site : refusé (403), vérifié. Connexion depuis le site en ligne : bonne. Les essais sur la vraie base passent donc par le port 8765. Retour arrière : console Google Cloud › Identifiants › Browser key › « Aucun ».
 
 Partie d'essai `UMW3B` effacée le 27/12/2026 (console, accord de Jérémy).
 

@@ -1,6 +1,8 @@
 // Téléphone simulé sans écran, et robot qui y joue. Sert aux essais de parties et aux captures d'écran.
 const load = require('./load.js');
 const ref = { E: null }; // serveur d'essai en cours ; ref.reel = vraie base (tools/essai_reel.js)
+// Vraie base : la clé Google n'accepte que nos adresses. Node n'en envoie aucune, on l'ajoute pour les appels à Google.
+const vraiFetch = global.fetch; global.fetch = (u, o) => vraiFetch(u, ref.reel && /^https:\/\/\w+\.googleapis\.com\//.test(u) ? Object.assign({}, o, { headers: Object.assign({}, o && o.headers, { Referer: 'http://localhost:8765/' }) }) : o);
 /* EventSource minimal pour Node. tel.coupe = téléphone sans réseau. */
 const lienDe = (tel) => class { constructor(url) { this.l = {}; this.stop = new AbortController(); this.lire(url); tel.es.add(this); }
   addEventListener(t, f) { (this.l[t] = this.l[t] || []).push(f); } close() { this.fin = true; this.stop.abort(); tel.es.delete(this); }
