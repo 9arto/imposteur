@@ -12,7 +12,7 @@ Projet `game-d249a` (nom affiché « Game »), forfait gratuit Spark, séparé d
 ## Clé web
 - **27/12/2026, accord de Jérémy** : limitée à 2 API, Identity Toolkit et Token Service (console Google Cloud › Identifiants › Browser key). Vraie partie d'essai réussie ensuite.
 - Retour arrière : recocher les 25 API d'avant et enregistrer : Cloud Datastore, Cloud Firestore, Cloud Logging, Cloud SQL Admin, Cloud Storage for Firebase, FCM Registration, Firebase AI Logic, Firebase App Check, Firebase App Distribution, Firebase App Hosting, Firebase App Testers, Firebase Hosting, Firebase In-App Messaging, Firebase Installations, Firebase Management, Firebase ML, Firebase Phone Number Verification, Firebase Realtime Database Management, Firebase Remote Config, Firebase Remote Config Realtime, Firebase Rules, Firebase SQL Connect, Identity Toolkit, ML Kit, Token Service.
-- **Ne pas la limiter par site en l'état** : `app/index.html` envoie `no-referrer`, Google refuserait toutes les connexions. Il faudrait d'abord ajouter `referrerPolicy: 'origin'` aux appels Google, publier, puis limiter à `https://9arto.github.io/*` (et prévoir `tools/essai_reel.js`).
+- **Limite par site** : possible depuis la v0.18.3 (31/12/2026, les appels Google envoient l'adresse du site), mais seulement quand TOUS les téléphones ont cette version. Avant, ils n'envoyaient rien et Google les refuserait.
 
 Partie d'essai `UMW3B` effacée le 27/12/2026 (console, accord de Jérémy).
 

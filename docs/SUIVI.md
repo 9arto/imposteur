@@ -1,5 +1,9 @@
 # Suivi
 
+## 31/12/2026 — 0.18.3 : préparation de la clé Google
+- Les connexions à Google envoient l'adresse du site (`referrerPolicy: 'origin'`, `reseau.js`). Rien ne change à l'écran. La clé Google n'est PAS encore limitée au site : attendre que tous les téléphones soient à jour, sinon ceux restés sur l'ancienne version ne se connectent plus.
+- `verifs.sh` complet et `essai_reel.js` passés. Une fois la clé limitée, `essai_reel.js` devra envoyer lui aussi une adresse autorisée. Copie d'avant : `sauvegardes/2026-12-31-avant-0.18.3/`.
+
 ## 29/12/2026 — 0.18.2 (publiée le 30/12) : deux bugs vus sur iPhone
 - `{m}` affiché : le 2e téléphone était resté en 0.18.0. Désormais l'organisateur envoie sa version ; un téléphone en retard se recharge seul, une fois (`update.suivre`). Ne joue qu'à partir de 0.18.2.
 - `&#39;` affiché dans « Tu me connais ? » : question protégée deux fois. Corrigé ; `tests/affichage_connais_test.js` rend toutes les questions des deux côtés.
