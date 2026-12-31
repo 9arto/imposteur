@@ -8,7 +8,7 @@
 - Rien ne revient avant d'avoir tout vu : ajouté pour Même mot, les lettres du Petit bac et le mot sans rapport de l'imposteur (les autres jeux le faisaient déjà) ; mémoire d'Imposteur portée de 200 à 500 mots.
 - À plus de 8 joueurs, les points de « Même longueur d'onde » sortaient de l'écran : corrigé.
 - Copies d'avant : `sauvegardes/2026-12-31-avant-tu-preferes/` et `2026-12-31-avant-trois-modes/`.
-- Contrôle complet (`tools/verifs.sh`) passé sur cette version. Pas testé : vrais téléphones.
+- Contrôle complet (`tools/verifs.sh`) passé ; 128 anciens profils relus sans perte ; site en ligne identique au Mac (45 fichiers) ; `essai_reel.js` passé sur la vraie base, « Tu préfères ? » compris. Pas testé : vrais téléphones.
 
 ## 31/12/2026 — 0.18.3 : préparation de la clé Google
 - Les connexions à Google envoient l'adresse du site (`referrerPolicy: 'origin'`, `reseau.js`). Rien ne change à l'écran. Clé Google limitée au site le 31/12/2026, une fois les téléphones à jour (détail : `docs/FIREBASE.md`).

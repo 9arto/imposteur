@@ -25,7 +25,7 @@ const attendre = async (f, m, ms) => { const t = Date.now(); while (!f()) { if (
     const avant = V.reseau.moi.court; await V.reseau.jeton(true); ok(V.reseau.moi.court && V.reseau.moi.uid, 'identité renouvelée' + (V.reseau.moi.court === avant ? ' (même jeton)' : ''));
     const mot = S.mot;
     if (process.argv[2] !== 'reprise') { // les autres jeux de Ramdam, jusqu'au bout ; à deux pour les derniers
-      for (const k of ['dessin', 'qui', 'onde', 'connais', 'meme']) {
+      for (const k of ['dessin', 'qui', 'pref', 'onde', 'connais', 'meme']) {
         if (k === 'connais') { for (const A of T.slice(2)) await A.P.quitter(); await attendre(() => H.table.ici(H.P.S).indexOf('connais') >= 0, 'plus que deux joueurs'); }
         const la = T.filter((A) => A.P.pub && A.P.code); ok(H.P.commander((m, S) => { H.table.salon(S); return H.table.lancer(S, k); }), 'lancer ' + k + ' à ' + la.length);
         if (k === 'onde') { await attendre(() => { const g = T.find((A) => A.P.moi() === H.P.S.x.guide); return g.P.carte && g.P.carte.x === H.P.S.x.cible; }, 'cible reçue par le guide'); await dodo(1500); ok(la.every((A) => A.P.pub.x.cible === -1), 'cible absente de ce que tout le monde lit'); }
