@@ -32,6 +32,9 @@ But : faire rire et **faire raconter**. Une bonne question provoque « oh, tu te
 | Halloween | peur pour rire | déguisements, films, bruits dans la maison |
 | Anniversaire | festif | gâteau, surprise, cadeaux, âge avec humour |
 
+## « Tu préfères ? » (`app/js/jeu/questions_pref.js`)
+Un cas de conscience ou un vrai désaccord, pas un petit choix rigolo : on doit avoir envie d'en parler après le vote. Au besoin, une mise en situation devant (`situation|choix A|choix B`, 62 signes au plus). Deux choix qui coupent la table en deux, 48 signes au plus chacun, à l'infinitif ou sans verbe. Ni « tu », ni « ton », ni accord : le même texte sert à « Que voterait Max ? ». Comparer avec Le Débat, qui a déjà des « Tu préfères ».
+
 ## Exemples
 | À éviter | Mieux |
 |---|---|

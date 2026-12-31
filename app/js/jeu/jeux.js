@@ -85,6 +85,34 @@ App.JEUX = {
     vue(S) { const x = S.x, vu = x.e !== 'q'; return { tot: x.tot, q: x.q, o: x.o, camps: vu && x.e !== 'r' ? x.camps : {}, avant: x.e === 'b' ? x.avant : {}, gains: x.e === 'b' ? x.gains : {} }; }
   },
 
+  /* Tu préfères ? : deux choix, vote secret, 1 point à qui est dans le camp le plus nombreux. Égalité : aucun point, la question suivante vaut double.
+     Toutes les 3 questions, une variante : on vote comme une personne précise (sujet), qui répond pour de vrai. Elle marque si la moitié des autres au moins a trouvé. */
+  pref: {
+    min: 3, max: 12, QUESTIONS: 10, CHACUN: 3, forme: { tot: 'n', q: 't', o: 'textes', sujet: 'id', camps: 'dico', gains: 'dico', haut: 'n', mise: 'n' },
+    debut(S) { S.x.tot = this.QUESTIONS; S.x.mise = 1; S.x.sujet = ''; S.x.passes = []; S.x.haut = -1; this.suivant(S); },
+    suivant(S) {
+      const x = S.x, la = App.moteur.dedans(S);
+      if (x.n >= x.tot) return App.moteur.finir(S);
+      if (x.e === 'b') x.mise = x.haut < 0 && !x.sujet ? 2 : 1;
+      x.n++; x.o = App.table.piocherSoir(S, 'pref', App.QUESTIONS.pref).split('|'); x.q = x.o.length > 2 ? x.o.shift() : ''; x.camps = {}; x.gains = {}; x.haut = -1; x.sujet = '';
+      if (x.n % this.CHACUN === 0) { const neufs = la.filter((id) => x.passes.indexOf(id) < 0); x.sujet = App.moteur.tirer(neufs.length ? neufs : la); x.passes.push(x.sujet); }
+      App.table.etape(S, 'q');
+    },
+    doit(S) { return S.x.e === 'q' ? App.moteur.dedans(S) : null; },
+    lire(S, a) { return a === 0 || a === 1 ? a : undefined; },
+    clore(S) {
+      const x = S.x, la = App.moteur.dedans(S), nb = (k) => la.filter((id) => x.camps[id] === k).length;
+      x.camps = {}; x.gains = {}; la.forEach((id) => { if (x.rep[id] !== undefined) x.camps[id] = x.rep[id]; });
+      if (x.sujet) x.haut = x.camps[x.sujet] !== undefined ? x.camps[x.sujet] : -1; // sans sa réponse : aucun point
+      else x.haut = nb(0) === nb(1) ? -1 : nb(0) > nb(1) ? 0 : 1;
+      la.forEach((id) => { x.gains[id] = x.haut >= 0 && x.camps[id] === x.haut ? x.mise : 0; });
+      if (x.sujet) { const l = la.filter((id) => id !== x.sujet && x.camps[id] !== undefined); x.gains[x.sujet] = x.haut >= 0 && l.length && 2 * l.filter((id) => x.camps[id] === x.haut).length >= l.length ? x.mise : 0; }
+      la.forEach((id) => App.table.gagner(S, id, x.gains[id])); App.table.mancheFinie(S); x.e = 'b';
+    },
+    depart(S) { if (S.x.e === 'q' && S.x.sujet && App.moteur.dedans(S).indexOf(S.x.sujet) < 0) { S.x.sujet = ''; App.table.etape(S, 'q'); } }, // la personne est partie : on revote, comme la table
+    vue(S) { const x = S.x, b = x.e === 'b'; return { tot: x.tot, q: x.q, o: x.o, sujet: x.sujet, mise: x.mise, camps: b ? x.camps : {}, gains: b ? x.gains : {}, haut: b ? x.haut : -1 }; }
+  },
+
   /* Même longueur d'onde : une personne voit où est la cible entre deux contraires et donne UN indice à voix haute ; les autres placent le curseur. */
   onde: {
     min: 2, max: 12, forme: { tot: 'n', g: 't', d: 't', guide: 'id', coop: 'b', cible: 'n', places: 'dico', gains: 'dico', total: 'n' },
@@ -151,10 +179,10 @@ App.JEUX = {
     /* Deux mots tirés au hasard comme point de départ, tant que personne n'a rien écrit. */
     tirer(S) {
       const x = S.x; if (x.e !== 'q' || x.mots.length || Object.keys(x.rep).length) return false;
-      const choisis = S.reglages.themes || App.moteur.themesDe('famille'), tous = [];
+      const choisis = App.moteur.themesDuSoir(S.reglages), tous = [];
       App.MOTS.forEach((t) => { if (choisis.indexOf(t.id) >= 0) t.paires.forEach((p) => p.split('|').forEach((m) => { if (m.length <= 24 && tous.indexOf(m) < 0) tous.push(m); })); });
       if (tous.length < 2) App.MOTS[0].paires.forEach((p) => tous.push(...p.split('|')));
-      const a = App.moteur.tirer(tous); x.mots.push([a, App.moteur.tirer(tous.filter((m) => m !== a))]); x.tire = 1;
+      const a = App.table.piocher(S, 'meme', tous); x.mots.push([a, App.table.piocher(S, 'meme', tous.filter((m) => m !== a))]); x.tire = 1;
       App.table.etape(S, 'q'); return true;
     },
     vue(S) { return { tot: S.x.tot, mots: S.x.mots, trouve: S.x.trouve, tire: S.x.tire || 0 }; }
@@ -196,7 +224,7 @@ App.JEUX = {
       const x = S.x;
       if (x.e === 'v') { if (x.k + 1 < x.cats.length) { x.k++; App.table.etape(S, 'v'); return; } return this.compter(S); }
       if (x.n >= x.tot) return App.moteur.finir(S);
-      x.n++; x.l = App.moteur.tirer(this.LETTRES.split('').filter((c) => x.deja.indexOf(c) < 0)); x.deja += x.l;
+      x.n++; x.l = App.table.piocher(S, 'lettre', this.LETTRES.split('').filter((c) => x.deja.indexOf(c) < 0)); x.deja += x.l;
       x.cats = []; for (let i = 0; i < this.CATS[x.niv || 2]; i++) x.cats.push(App.table.piocherSoir(S, 'bac', App.QUESTIONS.bac.filter((c) => x.cats.indexOf(c) < 0)));
       x.k = 0; x.mots = {}; x.non = []; x.gains = {}; App.table.etape(S, 'q');
     },

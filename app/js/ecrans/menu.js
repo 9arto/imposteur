@@ -35,6 +35,7 @@ App.fenetres.menu = function () {
   const l = (nom, texte, icone, c) => App.B('ui.ouvrir', '', { c: 'ligne' + (c || ''), a: nom, html: App.icon(icone) + '<span>' + texte + '</span>' });
   return App.tete('Partie ' + P.code) + '<div class="groupe">'
     + (p.phase === 'salon' || p.phase === 'choix' || (p.phase === 'jeu' && (App.JEUX[p.jeu].aDeux || p.x.coop)) ? '' : l('scores', 'Scores', 'trophy')) + (p.phase === 'salon' && !p.jeu ? '' : l('qr', 'Faire entrer quelqu\'un', 'users')) + (App.aUnClassement() ? App.B('classement.voir', '', { c: 'ligne', a: '', html: App.icon('trophy') + '<span>Classement</span>' }) : '') + l('regles', 'Règles', 'book-open') + l('appli', 'Réglages', 'sliders-horizontal')
+    + (P.hote && p.phase === 'salon' && !p.jeu ? l('niveau', 'Difficulté : ' + App.NIVEAUX[P.S.reglages.niveau || 2], 'flag') : '')
     + (P.hote && p.joueurs.some((j) => j.la && j.id !== P.moi()) ? l('retirer', 'Retirer un joueur', 'x') : '')
     + (P.hote && ['cartes', 'indices', 'debat'].indexOf(p.phase) >= 0 ? l('changerMot', 'Changer de mot', 'pencil') : '')
     + (P.hote && p.phase !== 'salon' && p.phase !== 'fin' && !(p.phase === 'jeu' && p.x.e === 'fin') ? l('terminer', 'Terminer maintenant', 'flag') : '') + l('quitter', 'Quitter la partie', 'log-out', ' danger') + '</div>';

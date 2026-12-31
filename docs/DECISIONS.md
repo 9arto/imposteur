@@ -1,5 +1,8 @@
 # Décisions
 
+- **31/12/2026 — Un seul mode à la fois, choisi dès le salon** (demande de Jérémy : enrichir les modes sans les diviser). Les choix de thèmes en double dans Imposteur, Qui de nous et Le Débat sont retirés ; les mots d'Imposteur choisis un par un restent dans « Plus d'options ». Un ancien réglage à plusieurs passe à Amis s'il y était, sinon à Famille.
+- **31/12/2026 — Trois ambiances : Famille, Amis, Couple** (demande de Jérémy : plus de contenu dans chacune). Choix de Claude : rien n'est supprimé, les anciens thèmes sont rangés dedans ; Fêtes, Réveillon, Été et Halloween sortent d'eux-mêmes à leur date, pour ne pas avoir de bûche en juillet. Pas de saison en Couple seul.
+- **31/12/2026 — Nouveau jeu « Tu préfères ? »** (Jérémy) : voter comme le plus de monde autour de la table, avec parfois « Que voterait Max ? ». Choix de Claude : 10 questions, variante aux questions 3, 6 et 9, égalité = suivante double, 3 joueurs au moins.
 - **29/12/2026 — Pas de skill séparé pour les tests** (Jérémy) : la liste commune et la commande unique vivent dans `appli-iphone` (`verifs.md`, `outils/verifs.sh`) ; `docs/VERIFS.md` ne garde que ce qui est propre à Ramdam. Raison : un seul endroit à tenir à jour, essais plus rapides. Copie d'avant : `sauvegardes/skill-verifs-2026-12-29`.
 - **29/12/2026 — Tous les ajouts avant le 31** (Jérémy, risque de dernière minute accepté). Pas de blind test avec de vraies chansons (droits d'auteur).
 - 29/12/2026 (choix de Claude) : Petit bac = 3 lettres, 4 catégories, 90 s, 2 points pour un mot unique, 1 sinon, l'organisateur peut refuser un mot. Mimes = 2 points à qui trouve, 1 au mime.

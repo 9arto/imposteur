@@ -1,5 +1,15 @@
 # Suivi
 
+## 31/12/2026 — 0.19.0 publiée (« publie ») : « Tu préfères ? » et trois ambiances
+- Nouveau jeu « Tu préfères ? » (3 à 12) : règles dans `REGLES.md`. 211 dilemmes (`js/jeu/questions_pref.js`), refaits une fois à la demande de Jérémy : cas de conscience qui divisent, avec une mise en situation facultative.
+- Ambiances réduites à Famille, Amis, Couple ; saisons ajoutées d'elles-mêmes à leur date. Un ancien réglage (Réveillon, Été…) est converti.
+- Un seul mode à la fois, choisi au salon. Amis enrichi dans tous les jeux : Qui de nous 184, Débat 86, Tu me connais 153, Longueur d'onde 60, Mimes 55, Dessin 43, Petit bac 40, Tu préfères 75, Imposteur 133 paires de mots (fin de `questions_lot1.js`, `questions_pref.js`, `mots.js`).
+- Mots de saison d'Imposteur et de Même mot : seulement à leur date (demande de Jérémy).
+- Rien ne revient avant d'avoir tout vu : ajouté pour Même mot, les lettres du Petit bac et le mot sans rapport de l'imposteur (les autres jeux le faisaient déjà) ; mémoire d'Imposteur portée de 200 à 500 mots.
+- À plus de 8 joueurs, les points de « Même longueur d'onde » sortaient de l'écran : corrigé.
+- Copies d'avant : `sauvegardes/2026-12-31-avant-tu-preferes/` et `2026-12-31-avant-trois-modes/`.
+- Contrôle complet (`tools/verifs.sh`) passé sur cette version. Pas testé : vrais téléphones.
+
 ## 31/12/2026 — 0.18.3 : préparation de la clé Google
 - Les connexions à Google envoient l'adresse du site (`referrerPolicy: 'origin'`, `reseau.js`). Rien ne change à l'écran. Clé Google limitée au site le 31/12/2026, une fois les téléphones à jour (détail : `docs/FIREBASE.md`).
 - `verifs.sh` complet et `essai_reel.js` passés. Copie d'avant : `sauvegardes/2026-12-31-avant-0.18.3/`.

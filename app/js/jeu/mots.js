@@ -105,28 +105,35 @@ App.MOTS = [
   { id: 'marques', pour: 'amis', nom: 'Marques', paires: [
     'Apple|Sony', 'Nike|Levi\'s', 'McDonald\'s|Starbucks', 'Coca-Cola|Red Bull', 'Ikea|Decathlon',
     'Zara|Sephora', 'Fnac|Leroy Merlin', 'Lidl|Picard', 'Peugeot|Tesla', 'Nutella|Haribo',
-    'Gucci|Rolex', 'Samsung|Nespresso', 'Adidas|Kinder'] },
+    'Gucci|Rolex', 'Samsung|Nespresso', 'Adidas|Kinder',
+    'Puma|Lacoste', 'Burger King|Domino\'s', 'Orangina|Perrier', 'Oreo|Pringles', 'Darty|Castorama', 'Renault|Ferrari', 'Chanel|Dior', 'Carrefour|Action'] },
   { id: 'reseaux', pour: 'amis', nom: 'Réseaux et applis', paires: [
     'Snapchat|Spotify', 'Facebook|Leboncoin', 'Tinder|BlaBlaCar', 'Uber|Airbnb', 'Uber Eats|Vinted',
     'Instagram|Twitch', 'Google Maps|Shazam', 'ChatGPT|Wikipédia', 'Discord|LinkedIn', 'Doctolib|Ameli',
-    'PayPal|Amazon', 'Deezer|Booking', 'Skype|Waze'] },
+    'PayPal|Amazon', 'Deezer|Booking', 'Skype|Waze',
+    'Strava|Yuka', 'Duolingo|Too Good To Go', 'Pinterest|Zoom'] },
   { id: 'series', pour: 'amis', nom: 'Séries', paires: [
     'Friends|Game of Thrones', 'How I Met Your Mother|Grey\'s Anatomy', 'Breaking Bad|Kaamelott', 'La Casa de papel|Emily in Paris', 'Squid Game|La Chronique des Bridgerton',
     'The Walking Dead|Desperate Housewives', 'Vikings|The Big Bang Theory', 'Lupin|Dr House', 'Bref|Lost', 'Prison Break|Malcolm',
-    'Black Mirror|Caméra Café', 'Scènes de ménages|The Crown', 'Gossip Girl|Narcos'] },
+    'Black Mirror|Caméra Café', 'Scènes de ménages|The Crown', 'Gossip Girl|Narcos',
+    'Stranger Things|Peaky Blinders', 'Dexter|Sherlock', 'The Office|Mercredi', 'Un gars, une fille|Buffy', 'Sex and the City|24 heures chrono'] },
   { id: 'jeuxvideo', pour: 'amis', nom: 'Jeux vidéo', paires: [
     'Call of Duty|Mario Kart', 'GTA|Les Sims', 'FIFA|Just Dance', 'Animal Crossing|Resident Evil', 'Zelda|Candy Crush',
     'League of Legends|Among Us', 'PlayStation|Game Boy', 'Crash Bandicoot|Tomb Raider', 'World of Warcraft|Fall Guys', 'Guitar Hero|Rocket League',
-    'Red Dead Redemption|Counter-Strike', 'Street Fighter|Assassin\'s Creed', 'Pokémon Go|The Witcher'] },
+    'Red Dead Redemption|Counter-Strike', 'Street Fighter|Assassin\'s Creed', 'Pokémon Go|The Witcher',
+    'Minecraft|Tetris', 'Fortnite|Pac-Man', 'Sonic|Rayman', 'Wii Sports|Dofus', 'Donkey Kong|Mortal Kombat'] },
   { id: 'souvenirs', pour: 'amis', nom: 'Souvenirs 90-2000', paires: [
     'Tamagotchi|Pogs', 'Furby|Cartes Pokémon', 'Cassette vidéo|Cabine téléphonique', 'Walkman|Nokia 3310', 'MSN Messenger|Minitel',
-    'Club Dorothée|Loft Story', 'Spice Girls|Power Rangers', 'La Tecktonik|Pin\'s', 'Diddl|Tortues Ninja', 'Skyblog|Encyclopédie sur CD-ROM', 'Yu-Gi-Oh|Scoubidou', 'Beyblade|Malabar', 'Carambar|Game Boy Color'] },
+    'Club Dorothée|Loft Story', 'Spice Girls|Power Rangers', 'La Tecktonik|Pin\'s', 'Diddl|Tortues Ninja', 'Skyblog|Encyclopédie sur CD-ROM', 'Yu-Gi-Oh|Scoubidou', 'Beyblade|Malabar', 'Carambar|Game Boy Color',
+    'Fax|Disquette', 'Télécarte|Appareil jetable', 'Bal de fin d\'année|Boum'] },
   { id: 'soirees', pour: 'amis', nom: 'Soirées et sorties', paires: [
     'Mojito|Café', 'Bière|Champagne', 'Apéro|Dîner aux chandelles', 'Pique-nique|Soirée jeux de société', 'Boîte de nuit|Soirée pyjama',
     'Festival|Mariage', 'Blind test|Action ou vérité', 'Beer-pong|Baby-foot', 'Kebab|Brunch', 'Crémaillère|Enterrement de vie de garçon',
-    'Happy hour|After', 'Playlist|Photomaton', 'Gueule de bois|Fou rire'] },
+    'Happy hour|After', 'Playlist|Photomaton', 'Gueule de bois|Fou rire',
+    'Escape game|Bowling', 'Cocktail|Shooter', 'Soirée déguisée|Feu de camp', 'Food truck|Terrasse', 'Videur|Barman', 'Dernier métro|Taxi', 'Poker|Jeu de la bouteille', 'Tequila|Rhum arrangé'] },
   { id: 'boulot', pour: 'amis', nom: 'Boulot et quotidien', paires: [
     'Réunion|Pause déjeuner', 'Open space|Parking', 'Crédit immobilier|Salaire', 'Impôts|Courses de la semaine', 'Colocation|Belle-famille',
     'Déménagement|Vacances', 'Salle de sport|Sieste', 'Entretien d\'embauche|Premier rendez-vous', 'Baby-sitter|Femme de ménage', 'Embouteillage|Panne de réveil',
-    'Lundi matin|Jour férié', 'Démission|Retraite', 'Ticket restaurant|Carte de fidélité'] }
+    'Lundi matin|Jour férié', 'Démission|Retraite', 'Ticket restaurant|Carte de fidélité',
+    'Machine à café|Imprimante', 'Badge|Mail', 'Pot de départ|Séminaire', 'Stagiaire|Patron', 'Heures sup|Arrêt maladie', 'Prime|Fiche de paie', 'Voisin bruyant|Propriétaire', 'Contrôle technique|Amende', 'Code Wi-Fi|Clé USB', 'Ex|Coup de foudre'] }
 ];

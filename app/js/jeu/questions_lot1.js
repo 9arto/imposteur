@@ -928,4 +928,233 @@
     La plus belle preuve de tendresse :|Un massage sans rien demander|Un petit déjeuner surprise
     Pour les retrouvailles du soir :|D'abord un baiser|D'abord raconter la journée
     Le rendez-vous idéal :|Prévu et attendu|Décidé à la dernière minute`);
+
+  /* ---------- Mode Amis enrichi (0.19.0) ---------- */
+  mettre(Q.persoQui, 'amis', `
+    arrive en retard à une fête organisée chez soi ?
+    aurait déjà trouvé un surnom au serveur ?
+    finirait la nuit à refaire le monde avec le videur ?
+    dit « une dernière et on y va » cinq fois par soirée ?
+    a déjà quitté une soirée par la fenêtre ?
+    se fait des amis dans la file des toilettes ?
+    a déjà gardé un gobelet de festival comme un trophée ?
+    change le morceau en plein milieu du refrain ?
+    s'endort dans un coin pendant que la fête continue ?
+    a déjà cherché son téléphone en téléphonant avec ?
+    survivrait le moins longtemps sans batterie ?
+    envoie dix messages d'une ligne au lieu d'un seul ?
+    répond « mdr » avec un visage de pierre ?
+    supprime un message juste après l'envoi ?
+    enquête sur un rendez-vous amoureux mieux que la police ?
+    aurait un faux profil pour espionner tranquille ?
+    connaît le prénom de tous les ex du groupe ?
+    a déjà présenté le même « amour de ma vie » trois fois ?
+    tomberait sous le charme du moniteur de ski ?
+    ferait une demande en mariage dans un fast-food ?
+    donnerait un faux numéro avec un grand sourire ?
+    se remettrait avec son ex « juste pour voir » ?
+    raconterait son rendez-vous minute par minute dès le lendemain ?
+    fait croire qu'il connaît le vin en faisant tourner le verre ?
+    commande le plat le plus cher quand on partage l'addition ?
+    disparaît au moment de payer ?
+    a toujours un bon de réduction périmé ?
+    vendrait nos secrets pour un burger à deux heures du matin ?
+    remplit sa valise la veille à minuit ?
+    part trois jours avec six paires de chaussures ?
+    perdrait son passeport dans la file d'embarquement ?
+    ferait un planning minuté pour des vacances ?
+    réserverait un logement affreux « mais très bien placé » ?
+    ronfle le plus fort et le nie le lendemain ?
+    prend la meilleure chambre sans demander ?
+    laisserait la vaisselle « tremper » toute la semaine ?
+    colle un mot anonyme sur le frigo de la colocation ?
+    mange le yaourt d'un autre et accuse le chat ?
+    rendrait une voiture prêtée avec le réservoir vide ?
+    se fait passer pour un expert après une seule vidéo ?
+    a commencé six sports et gardé seulement les baskets ?
+    s'inscrit à la salle de sport et y va deux fois ?
+    quitterait son travail en chantant ?
+    enverrait à son chef un message destiné au groupe ?
+    écrirait « bien à vous » à un ami ?
+    fait des captures d'écran « au cas où » ?
+    a un avis sur un film après la bande-annonce ?
+    tricherait à un jeu où il n'y a rien à gagner ?
+    relit la règle du jeu pour prouver qu'il avait raison ?
+    boude après une partie perdue ?
+    ferait le meilleur menteur dans une émission de télé ?
+    serait éliminé le premier dans une émission de survie ?
+    nous vendrait pour gagner une télé-réalité ?
+    finirait en garde à vue par malentendu ?
+    serait le cerveau d'un braquage ?
+    ferait tout rater en riant pendant le braquage ?
+    aurait un alibi avant même la question ?
+    avouerait tout après deux minutes au commissariat ?
+    négocierait une trêve avec les zombies ?
+    serait mordu en voulant filmer le zombie ?
+    pourrait devenir célèbre pour une très mauvaise raison ?
+    mériterait un film sur sa vie sentimentale ?`);
+  mettre(Q.persoDebat, 'amis', `
+    Un ami met ton appel sur haut-parleur sans le dire :|Trahison|Pas grave
+    Voir un message arriver et répondre trois jours après :|Normal|Malpoli
+    Un groupe de discussion sans l'un des amis :|C'est utile|C'est cruel
+    On découvre un profil de rencontre d'un ami en couple :|On parle|On se tait
+    Le nouvel amour d'un ami vient à toutes les soirées :|Bienvenue|Parfois non
+    Un ami invité arrive avec trois inconnus :|Plus on est de fous|Dehors
+    Celui qui ne boit pas paie-t-il autant ?|Oui, on partage|Non, sa part
+    Un ami gagne beaucoup plus que les autres :|Il paie plus|Pareil que tous
+    Celui qui dort au salon paie-t-il moins ?|Oui, logique|Non, même prix
+    Les vacances entre amis avec les enfants des autres :|La joie|Le piège
+    Un ami veut se remettre avec un ex affreux :|On l'arrête|On le soutient
+    On peut couper les ponts par message.|Ça suffit|C'est lâche
+    Un ami copie ton style de la tête aux pieds :|C'est flatteur|C'est gênant
+    Le témoin raconte un dossier au mariage :|Obligatoire|Interdit
+    Un enterrement de vie de célibataire à 400 € :|On y va|On dit non
+    Un cadeau commun :|Tout le monde paie pareil|Chacun met ce qu'il veut
+    Un ami vend quelque chose à un ami :|Prix d'ami|Prix normal
+    Une soirée « sans cadeau » :|On vient les mains vides|On apporte quand même
+    La pire trahison entre amis :|Répéter un secret|Draguer son ex
+    Passer la soirée sur son téléphone :|Chacun fait comme il veut|On confisque
+    Un ami publie ta photo sans demander :|C'est le jeu|Il l'enlève
+    Partager sa position avec ses amis en permanence :|Rassurant|Flippant
+    Un ami raconte la fin d'une série :|On pardonne|On ne pardonne pas
+    Un ami arrive toujours les mains vides :|On le lui dit|On s'en moque
+    Un ami au chômage part en vacances :|Il a raison|Il exagère
+    Dire non à une soirée sans donner de raison :|C'est sain|C'est froid
+    Le bon moment pour quitter une soirée :|Tant qu'on s'amuse|À la fermeture
+    Réveiller un ami à 4 h pour une peine de cœur :|Toujours|Demain matin
+    Avoir un ami que personne d'autre ne supporte :|On l'invite|On le voit seul
+    Faire semblant d'aimer un cadeau :|Par gentillesse|C'est mentir
+    Un ami arrête l'alcool :|On adapte la soirée|On ne change rien
+    Au karaoké :|Tout le monde chante|On a le droit de refuser
+    Emménager avec son meilleur ami :|Le rêve|La fin de l'amitié
+    Un ami te demande d'être garant de son loyer :|J'accepte|Je refuse
+    Une amitié qui ne tient que par les souvenirs :|On la garde|On la laisse filer
+    Un collègue t'ajoute sur ton réseau privé :|J'accepte|J'ignore
+    Un chef peut-il venir à la soirée ?|Oui, sans souci|Jamais
+    Dire à un ami que son bébé pleure trop :|Ça se dit|On supporte
+    Un ami triche pour rire :|C'est drôle|La partie s'arrête
+    Le perdant du jeu fait la vaisselle :|Bonne règle|Mauvaise idée`);
+  mettre(Q.persoConnais, 'amis', `
+    {n} découvre 200 messages non lus dans le groupe. Son réflexe ?|Tout lire|Lire les trois derniers|Demander un résumé|Tout marquer comme lu
+    Le message que {n} enverrait par erreur au mauvais groupe ?|Une critique|Une photo ridicule|Un secret|Une liste de courses
+    La raison la plus probable d'un retard de {n} ?|Les vêtements|Les clés|La sieste|Une série à finir
+    Dans un braquage de cinéma, le rôle de {n} ?|Le cerveau|Le volant|Le guet|L'otage volontaire
+    Ce que {n} sauverait en premier d'une colocation en feu ?|Le téléphone|Les photos|La console|Le fromage
+    En colocation, le vrai défaut de {n} ?|La vaisselle|Le bruit|La salle de bain occupée|Les mots sur le frigo
+    Le rôle de {n} dans un groupe de rock ?|Chanter devant|Taper sur la batterie|Gérer l'argent|Vendre les t-shirts
+    Une émission où {n} irait loin ?|Survie sur une île|Cuisine|Culture générale|Chanson
+    L'argument de {n} pour convaincre tout le monde de sortir ?|On n'a qu'une vie|Juste un verre|Je conduis|Il y aura à manger
+    Le SMS que {n} regrette encore ?|À un ex|À un chef|À trois heures du matin|À la mauvaise personne
+    La technique de drague de {n} ?|L'humour|Le regard mystérieux|Les questions|Attendre un miracle
+    Au premier rendez-vous, ce qui ferait fuir {n} ?|Le téléphone sur la table|Parler de son ex|Les gros retards|Ne rien laisser goûter
+    Le lieu d'un premier rendez-vous choisi par {n} ?|Un bar|Un musée|Une balade|Un kebab assumé
+    La chanson qui fait courir {n} vers la piste ?|Un tube des années 80|Du rap|De l'électro|Une chanson de mariage
+    À deux heures du matin, l'envie de {n} ?|Un kebab|Son lit|Une autre fête|Une grande discussion
+    Le lendemain de fête, le remède de {n} ?|Dormir|Manger gras|Marcher dehors|Jurer que c'est la dernière
+    Ce que {n} emprunte et ne rend jamais ?|Des livres|Des vêtements|Des chargeurs|Des boîtes en plastique
+    La phrase que {n} répète le plus aux amis ?|Je te rembourse demain|J'arrive|Je te l'avais dit|On remet ça bientôt
+    Pour un pari, {n} irait jusqu'à…|Se raser la tête|Chanter dans le métro|Manger un piment|Rien, trop risqué
+    Le tatouage que {n} pourrait vraiment se faire ?|Un mot|Un animal|Un dessin d'ami|Une pizza
+    Avec 1 000 € à dépenser ce week-end, {n} choisit…|Un voyage|Des vêtements|Une fête pour tous|Le livret A
+    La place préférée de {n} en voiture entre amis ?|Au volant|À la musique|Au fond, pour dormir|Près de la fenêtre
+    Le premier objet dans la valise de {n} ?|Un chargeur|Une trousse à pharmacie|Un maillot|Des jeux
+    En vacances entre amis, ce qui agace {n} ?|Les levers tardifs|Les visites|La vaisselle|Les comptes d'argent
+    Le mensonge préféré de {n} au travail ?|Je suis en réunion|Mon micro ne marche pas|C'est presque fini|Je n'ai pas vu le mail
+    Pendant une réunion trop longue, {n} pense à…|Au déjeuner|Aux vacances|À une liste de courses|À une démission théâtrale
+    Le dossier que le groupe garde sur {n} ?|Une photo|Une vidéo|Un message|Une histoire de vacances
+    Le film que {n} adore sans l'avouer ?|Une romance de Noël|Un dessin animé|Un film d'action idiot|Un vieux nanar
+    La superstition de {n} avant un moment important ?|Un vêtement fétiche|Toucher du bois|Une chanson|Aucune, promis
+    Le rôle de {n} à un mariage ?|Lancer la danse|Vider le buffet|Pleurer au discours|Consoler les cousins`);
+  mettre(Q.persoOnde, 'amis', `
+    Message innocent|Message de drague
+    Bon plan|Arnaque
+    Ex oublié|Ex toujours là
+    Petit potin|Scandale
+    Film culte|Navet assumé
+    Tenue classe|Tenue de clown
+    Compliment sincère|Compliment intéressé
+    Métier tranquille|Métier de fou
+    Bon colocataire|Colocataire à fuir
+    Chef cool|Chef cauchemar
+    Achat malin|Achat ridicule
+    Geste romantique|Geste gênant
+    Bonne raison d'annuler|Raison minable
+    Plat de lendemain de fête|Plat de grand restaurant
+    Chanson qui vide la piste|Chanson qui la remplit
+    Mensonge poli|Mensonge honteux
+    Bar tranquille|Bar louche
+    Se raconte au travail|Ne se raconte qu'ici
+    Danger réel|Peur ridicule
+    Surnom mignon|Surnom humiliant
+    Vacances de rêve|Vacances de survie
+    Pari amusant|Pari stupide
+    Objet qu'on prête|Objet intouchable
+    Tatouage discret|Tatouage regretté
+    Voisin de rêve|Voisin de cauchemar`);
+  mettre(Q.persoMimes, 'amis', `
+    Se prendre une porte vitrée
+    Draguer au supermarché
+    Un selfie raté dix fois de suite
+    Porter six verres à la fois
+    Descendre une piste noire quand on débute
+    Un DJ qui se prend au sérieux
+    Se faire refuser l'entrée d'une boîte
+    Faire croire qu'on prend des notes
+    Chercher du réseau en pleine montagne
+    Dormir debout dans le métro
+    Un influenceur devant son assiette
+    Mettre une housse de couette
+    Un serveur qui renverse le plateau
+    Cacher un cadeau trop gros
+    Marcher sur la pointe des pieds à quatre heures
+    Se battre avec un parasol
+    Un arbitre insulté par tout le stade
+    Un premier cours de yoga
+    Une dispute au téléphone
+    Avaler un piment sans rien montrer
+    Un voisin qui écoute aux portes
+    Une audition pour une émission de chant
+    Un démineur très nerveux
+    Se réveiller en retard pour un examen
+    Un zombie qui cherche ses lunettes`);
+  mettre(Q.persoDessin, 'amis', `
+    Un zombie en boîte de nuit
+    Le chef coincé dans la photocopieuse
+    Un kebab couronné roi
+    Un premier rendez-vous avec un pingouin
+    Un DJ qui mixe avec des pizzas
+    Un déménagement à dos de chameau
+    Un licenciement par pigeon voyageur
+    Un extraterrestre refusé en boîte
+    Un canapé qui court un marathon
+    Une réunion au fond de la piscine
+    Un selfie devant un volcan en colère
+    Un chat qui lit les messages de son maître
+    Un mariage dans un fast-food
+    Un tatouage qui s'enfuit du bras
+    Un camping-car garé sur la lune
+    Un ex qui revient en montgolfière
+    Un barman avec huit bras
+    Un requin dans la file d'attente
+    Une trottinette avec une remorque de fêtards
+    Un réveil poursuivi par un marteau`);
+  mettre(Q.persoBac, 'amis', `
+    Mensonge pour sécher le sport
+    Appli du téléphone
+    Phrase de drague ratée
+    Raison de quitter quelqu'un
+    Chose à ne pas dire au chef
+    Cocktail ou boisson
+    Série ou film
+    Marque connue
+    Chanson de karaoké
+    Tatouage à éviter
+    Chose oubliée en vacances
+    Raison de rappeler son ex
+    Métier improbable
+    Mot d'un message de rupture
+    Trouvé sous un canapé
+    Nom de boîte de nuit
+    Talent inutile
+    Dépense honteuse`);
 })(window.App.QUESTIONS);

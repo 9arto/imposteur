@@ -1,13 +1,14 @@
 // Les jeux de Ramdam : choix du jeu, règles, secret, départs, et ce que lisent les autres téléphones.
-const load = require('./load.js'), A = load(['js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/questions_lot1.js', 'js/jeu/questions_tu.js', 'js/jeu/jeux.js', 'js/jeu/table.js'], {}), M = A.moteur || A.App && A.App.moteur;
+const load = require('./load.js'), A = load(['js/jeu/mots.js', 'js/jeu/moteur.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/questions_lot1.js', 'js/jeu/questions_pref.js', 'js/jeu/questions_tu.js', 'js/jeu/jeux.js', 'js/jeu/table.js'], {}), M = A.moteur || A.App && A.App.moteur;
 const App = A.table ? A : A.App, T = App.table; let ko = 0;
+const HORS = () => new Date(2027, 2, 15); T.jour = HORS; // hors saison : les essais ne dépendent pas du jour où on les lance
 const ok = (n, v) => { if (!v) { ko++; console.log('ÉCHEC : ' + n); } };
 const partie = (n) => { const S = App.moteur.nouvelle({}, [], []), l = {}; for (let i = 0; i < n; i++) l['j' + i] = 'Joueur' + i; T.synchro(S, l); S._l = l; return S; };
 const tous = (S, f) => T.doit(S).slice().forEach((id) => T.coup(S, id, { r: S.r, a: f(id) }));
 const suite = (S) => T.forcer(S, T.repere(S)), bon = (id) => typeof id === 'string';
 // Jeux possibles selon le nombre
 ok('à 1 : rien', T.possibles(1).length === 0 && !T.voter(partie(1)));
-ok('à 2', T.possibles(2).join() === 'onde,connais,meme,bac'); ok('à 3', T.possibles(3).join() === 'qui,debat,onde,mimes,bac'); ok('à 4', T.possibles(4).join() === 'imposteur,qui,debat,onde,mimes,bac'); ok('à 12', T.possibles(12).length === 6);
+ok('à 2', T.possibles(2).join() === 'onde,connais,meme,bac'); ok('à 3', T.possibles(3).join() === 'qui,debat,pref,onde,mimes,bac'); ok('à 4', T.possibles(4).join() === 'imposteur,qui,debat,pref,onde,mimes,bac'); ok('à 12', T.possibles(12).length === 7);
 // Vote
 { const S = partie(4); ok('voter', T.voter(S) && S.phase === 'choix'); ok('jeu inventé refusé', !T.coup(S, 'j0', { r: S.r, a: 'zzz' }));
   T.coup(S, 'j0', { r: S.r, a: 'qui' }); ok('un seul vote', !T.coup(S, 'j0', { r: S.r, a: 'onde' })); T.coup(S, 'j1', { r: S.r, a: 'qui' }); T.coup(S, 'j2', { r: S.r, a: 'onde' });
@@ -57,9 +58,17 @@ ok('barème', [5, 6, 12, 13, 20, 21].map((e) => App.JEUX.onde.points(e)).join() 
 { const S = partie(3); S.reglages.themesQ = ['couple']; S.maison = App.moteur.maison([{ j: 'qui', q: 'fait la sieste ?' }, { j: 'x', q: 'non' }]); const p = T.paquet(S, 'qui'); ok('thème et questions maison', p.indexOf('fait la sieste ?') >= 0 && p.length === App.QUESTIONS.paquets.couple.qui.length + 1); }
 { const M = App.moteur, de = (r) => JSON.stringify(M.ambiancesDe(M.reglages(r)));
   ok('ambiance : chacune se reconnaît', M.AMBIANCES.every((a) => de(M.ambiances([a])) === JSON.stringify([a])));
-  ok('ambiance : départ = Famille, réglé à la main = aucune reconnue', de({}) === '["famille"]' && de({ themesQ: ['boulot'] }) === 'null');
-  const deux = M.reglages(M.ambiances(['ete', 'halloween']));
-  ok('deux ambiances : mots et questions additionnés', deux.themes.join() === 'ete,halloween' && deux.themesQ.join() === 'ete,halloween' && de(deux) === '["ete","halloween"]');
+  ok('ambiance : départ = Famille, réglé à la main = aucune reconnue', de({}) === '["famille"]' && de({ themes: ['ete'] }) === 'null');
+  const deux = M.ambiances(['famille', 'couple']), un = (l, t) => { const x = M.reglages(Object.assign({}, M.ambiances(l), t)); return x.themesQ.join() + '/' + (x.themes ? x.themes.length : 'famille'); };
+  ok('un seul mode : Famille + Couple gardés passent à Famille', un(['famille', 'couple']) === 'famille/famille');
+  ok('un seul mode : tout coché passe à Amis', un(['famille', 'amis', 'couple']) === 'amis/' + M.themesDe('amis').length);
+  ok('un seul mode : mots choisis à la main gardés', un(['famille', 'amis'], { themes: ['cuisine'] }) === 'amis/1');
+  ok('mode affiché', M.AMBIANCES.every((a) => M.modeDe(M.reglages(M.ambiances([a]))) === a));
+  ok('deux ambiances : mots et questions additionnés', deux.themes.length === App.MOTS.length && deux.themesQ.join() === 'famille,couple');
+  ok('trois ambiances', M.AMBIANCES.join() === 'famille,amis,couple' && M.THEMES_Q.join() === 'famille,amis,couple');
+  ok('ancien réglage Réveillon : passe à Famille', de({ ambiances: ['reveillon'], themes: ['noel', 'reveillon'], themesQ: ['reveillon', 'fetes'] }) === '["famille"]' || de({ ambiances: ['reveillon'], themes: ['noel', 'reveillon'], themesQ: ['reveillon', 'fetes'] }) === '[]');
+  ok('ancien réglage Réveillon + Amis : reste Amis', de({ ambiances: ['reveillon', 'amis'], themes: ['noel', 'reveillon'].concat(M.themesDe('amis')), themesQ: ['reveillon', 'amis', 'boulot', 'souvenirs', 'fetes'] }) === '["amis"]');
+  ok('mots choisis à la main : gardés', M.reglages({ ambiances: ['reveillon'], themes: ['noel', 'cuisine'], themesQ: ['reveillon'] }).themes.join() === 'noel,cuisine');
   ok('tout décoché : En famille', M.reglages(M.ambiances([])).themes === null && de(M.ambiances([])) === '[]'); }
 // Trois difficultés
 { const J = App.JEUX, jeu = (k, niveau, n) => { const S = partie(n || 2); S.reglages.niveau = niveau; T.lancer(S, k); return S; };
@@ -70,8 +79,10 @@ ok('barème', [5, 6, 12, 13, 20, 21].map((e) => App.JEUX.onde.points(e)).join() 
   const S = jeu('meme', 3); ok('difficulté envoyée aux téléphones', T.vue(S).x.niv === 3);
   ok('deux mots au hasard', J.meme.tirer(S) && S.x.mots.length === 1 && S.x.mots[0][0] !== S.x.mots[0][1] && S.x.tire === 1 && !J.meme.tirer(S));
   const S2 = jeu('meme', 2); T.coup(S2, 'j0', { r: S2.r, a: 'sapin' }); ok('pas de tirage si un mot est déjà parti', !J.meme.tirer(S2)); }
-{ const S = partie(3), Q = App.QUESTIONS; S.reglages.themesQ = ['reveillon']; const l = Q.ondeReveillon.map(() => T.piocherSoir(S, 'onde', Q.onde)); ok('réveillon : ses questions d\'abord, sans redite', new Set(l).size === Q.ondeReveillon.length && l.every((t) => Q.ondeReveillon.indexOf(t) >= 0)); ok('réveillon épuisé : questions habituelles', Q.onde.indexOf(T.piocherSoir(S, 'onde', Q.onde)) >= 0); }
-{ const P = App.QUESTIONS.paquets, tout = Object.keys(P).map((k) => P[k]); ok('paquets : doublons', ['qui', 'debat'].every((j) => { const a = [].concat(...tout.map((p) => p[j])); return new Set(a).size === a.length; })); ok('débats : deux camps', [].concat(App.QUESTIONS.debatNom, ...tout.map((p) => p.debat)).every((x) => x.split('|').length === 3)); ok('thèmes connus', Object.keys(P).join() === App.moteur.THEMES_Q.join()); }
+{ const S = partie(3), Q = App.QUESTIONS, soir = Q.ondeReveillon.concat(Q.ondeFetes || []), n = soir.length + Q.persoOnde.famille.length; T.jour = () => new Date(2026, 11, 31);
+  const l = Array.from({ length: n }, () => T.piocherSoir(S, 'onde', Q.onde)); ok('le 31 : questions du réveillon et de la famille d\'abord, sans redite', new Set(l).size === n && soir.every((t) => l.indexOf(t) >= 0));
+  const reste = Q.onde.concat(Q.ondeAnniversaire); ok('épuisées : questions habituelles', reste.indexOf(T.piocherSoir(S, 'onde', Q.onde)) >= 0); T.jour = HORS; }
+{ const P = App.QUESTIONS.paquets, tout = Object.keys(P).map((k) => P[k]); ok('paquets : doublons', ['qui', 'debat'].every((j) => { const a = [].concat(...tout.map((p) => p[j])); return new Set(a).size === a.length; })); ok('débats : deux camps', [].concat(App.QUESTIONS.debatNom, ...tout.map((p) => p.debat)).every((x) => x.split('|').length === 3)); { const range = new Set([].concat(...Object.values(T.CONTENU), Object.keys(T.SAISONS))); ok('aucun paquet oublié', Object.keys(P).every((k) => range.has(k)) && [...range].every((k) => P[k])); } }
 { const Q = App.QUESTIONS, u = (l) => new Set(l).size === l.length; ok('doublons', u(Q.qui) && u(Q.onde) && u(Q.connais)); ok('onde : deux bouts', Q.onde.every((x) => x.split('|').length === 2)); ok('connais : 4 réponses', Q.connais.every((x) => x.split('|').length === 5 && x.includes('{n}') && x.split('|')[0].length < 160)); console.log([Q.qui, Q.onde, Q.connais].map((l) => l.length).join(' / ') + ' questions'); }
 // Mimes
 { const S = partie(3); T.lancer(S, 'mimes'); const g = S.x.guide, a = S.ordre.find((i) => i !== g); ok('mimes : 6 tours à 3', S.x.tot === 6);
@@ -79,6 +90,50 @@ ok('barème', [5, 6, 12, 13, 20, 21].map((e) => App.JEUX.onde.points(e)).join() 
   ok('mimes : seul le mime désigne', !T.coup(S, a, { r: S.r, a }) && !T.coup(S, g, { r: S.r, a: g }) && T.coup(S, g, { r: S.r, a }));
   ok('mimes : 2 et 1', S.x.e === 'b' && S.x.gains[a] === 2 && S.x.gains[g] === 1 && T.vue(S).x.mot === S.x.mot);
   for (let i = 0; i < 20 && S.phase === 'jeu'; i++) suite(S); ok('mimes : se termine', S.phase === 'fin'); }
+// Jamais deux fois la même chose, d'une partie et d'une soirée à l'autre (la mémoire repasse par le téléphone), et dans un ordre différent à chaque fois
+['famille', 'amis', 'couple'].forEach((m) => {
+  let S = partie(4); Object.assign(S.reglages, App.moteur.ambiances([m])); const vus = {}, note = (k, t) => { vus[k] = vus[k] || []; vus[k].push(t); }, soir = () => { const f = JSON.parse(JSON.stringify(S.faites || {})), j = S.joues.slice(); S = partie(4); Object.assign(S.reglages, App.moteur.ambiances([m]), { modes: ['hasard'] }); S.faites = f; S.joues = j; };
+  for (let s = 0; s < 6; s++) { soir();
+    for (let i = 0; i < 12; i++) ['qui', 'debat', 'pref', 'mimes', 'dessin'].forEach((k) => note(k, T.piocherSoir(S, k, k === 'qui' || k === 'debat' ? T.paquet(S, k) : App.QUESTIONS[k])));
+    for (let i = 0; i < 12; i++) ['onde', 'connais'].forEach((k) => note(k, T.piocherSoir(S, k, T.amis(S, k))));
+    for (let i = 0; i < 15; i++) { App.moteur.piocher(S); note('imposteur', S.mot); note('imposteur', S.autre); }
+    for (let i = 0; i < 3; i++) { S.x = { e: 'q', mots: [], rep: {}, n: 1 }; App.JEUX.meme.tirer(S); S.x.mots[0].forEach((t) => note('meme', t)); } }
+  Object.keys(vus).forEach((k) => ok('six soirées ' + m + ', ' + k + ' : rien ne revient (' + (vus[k].length - new Set(vus[k]).size) + ')', new Set(vus[k]).size === vus[k].length));
+  const debut = () => { const N = partie(4); Object.assign(N.reglages, App.moteur.ambiances([m])); return Array.from({ length: 8 }, () => T.piocherSoir(N, 'qui', T.paquet(N, 'qui'))).join(); }; ok('ordre au hasard : ' + m, new Set([debut(), debut(), debut()]).size === 3);
+});
+{ const S = partie(3), l = []; for (let g = 0; g < 6; g++) { S.faites = JSON.parse(JSON.stringify(S.faites || {})); S.phase = 'salon'; T.lancer(S, 'bac'); l.push(S.x.l); } ok('petit bac : la lettre change à chaque partie (' + l + ')', new Set(l).size === 6); }
+{ const M = App.moteur, S = partie(4); Object.assign(S.reglages, M.ambiances(['amis'])); S.joues = ['Mamie Jo'].concat(...App.MOTS.filter((t) => M.themesDuSoir(S.reglages).indexOf(t.id) >= 0).map((t) => t.paires.join('|').split('|'))); M.piocher(S); ok('tout joué dans un mode : les autres gardent leur mémoire', S.joues[0] === 'Mamie Jo' && S.joues.length < 4); }
+// Mots de saison (Imposteur, Même mot) : à leur date ; choisis à la main, toujours
+{ const M = App.moteur, S4 = ['noel', 'reveillon', 'ete', 'halloween'], le = (m, j) => { T.jour = () => new Date(2027, m - 1, j); }, soir = (r) => M.themesDuSoir(M.reglages(r)).filter((t) => S4.indexOf(t) >= 0).join();
+  const attendu = (n, m, j, f, a) => { le(m, j); ok('mots ' + n + ' : Famille', soir(M.ambiances(['famille'])) === f); ok('mots ' + n + ' : Amis', soir(M.ambiances(['amis'])) === a); ok('mots ' + n + ' : Couple', soir(M.ambiances(['couple'])) === f); };
+  attendu('en mars', 3, 15, '', ''); attendu('10 décembre', 12, 10, 'noel', ''); attendu('31 décembre', 12, 31, 'noel,reveillon', 'reveillon'); attendu('juillet', 7, 14, 'ete', 'ete'); attendu('31 octobre', 10, 31, 'halloween', 'halloween');
+  le(3, 15); ok('mots choisis à la main : gardés', soir({ themes: ['noel', 'cuisine'] }) === 'noel');
+  const noms = App.MOTS.filter((t) => S4.indexOf(t.id) >= 0), mots = new Set([].concat(...noms.map((t) => t.paires.join('|').split('|')))), autres = new Set([].concat(...App.MOTS.filter((t) => noms.indexOf(t) < 0).map((t) => t.paires.join('|').split('|')))), sort = (r) => { const S = M.nouvelle(r, [], []); let n = 0; for (let i = 0; i < 1500; i++) { M.piocher(S); [S.mot, S.autre].forEach((m) => { if (mots.has(m) && !autres.has(m)) n++; }); } return n; };
+  ['famille', 'amis', 'couple'].forEach((m) => { const r = Object.assign({ modes: ['hasard'] }, M.ambiances([m])); le(3, 15); ok('tirage en mars (' + m + ') : aucun mot de saison', sort(r) === 0); le(12, 31); ok('tirage le 31 (' + m + ') : il y en a', sort(r) > 0); });
+  T.jour = HORS; }
+// Saisons : à leur date, jamais en Couple seul ; les anciens thèmes restent joignables
+{ const S = partie(3), le = (m, j) => { T.jour = () => new Date(2027, m - 1, j); return T.saison().join(); };
+  ok('saisons', le(12, 31) === 'fetes,reveillon' && le(1, 1) === 'fetes,reveillon' && le(1, 2) === 'fetes' && le(1, 7) === '' && le(11, 30) === '' && le(7, 14) === 'ete' && le(10, 31) === 'halloween');
+  le(12, 31); S.reglages.themesQ = ['couple']; ok('couple : pas de saison', T.contenu(S).join() === 'couple'); S.reglages.themesQ = ['famille', 'amis']; ok('contenu sans double', T.contenu(S).join() === 'famille,souvenirs,anniversaire,amis,boulot,fetes,reveillon');
+  T.jour = HORS; S.reglages.themesQ = ['amis']; const p = T.paquet(S, 'qui'), P = App.QUESTIONS.paquets; ok('Amis contient Boulot et Souvenirs, pas Noël', p.indexOf(P.boulot.qui[0]) >= 0 && p.indexOf(P.souvenirs.qui[0]) >= 0 && p.indexOf(P.fetes.qui[0]) < 0);
+  ['famille', 'amis', 'couple'].forEach((m) => { const s = partie(3); s.reglages.themesQ = [m]; const l = App.QUESTIONS['pref' + m[0].toUpperCase() + m.slice(1)], t = l.map(() => T.piocherSoir(s, 'pref', App.QUESTIONS.pref)); ok('pref ' + m + ' : ses dilemmes d\'abord', l.length >= 38 && new Set(t).size === l.length && t.every((x) => l.indexOf(x) >= 0)); }); }
+// Tu préfères ? : majorité, égalité qui double la suite, et de temps en temps « Que voterait Max ? »
+{ const S = partie(4), vus = new Set(), sujets = []; T.lancer(S, 'pref'); let v = T.vue(S).x;
+  ok('pref : deux choix, rien ne fuit', v.o.length === 2 && typeof v.q === 'string' && !v.sujet && v.haut === -1); ok('pref : réponses refusées', !T.coup(S, 'j0', { r: S.r, a: 2 }) && !T.coup(S, 'j0', { r: S.r, a: '1' }));
+  T.coup(S, 'j0', { r: S.r, a: 1 }); v = T.vue(S).x; ok('pref : vote caché', !Object.keys(v.camps).length && !Object.keys(v.gains).length && v.haut === -1); vus.add(S.x.o.join());
+  tous(S, (id) => (id === 'j3' ? 0 : 1)); ok('pref : la majorité marque 1', S.x.haut === 1 && S.x.gains.j0 === 1 && S.x.gains.j3 === 0); suite(S); vus.add(S.x.o.join());
+  tous(S, (id) => (id < 'j2' ? 0 : 1)); ok('pref : égalité, aucun point', S.x.haut === -1 && Object.values(S.x.gains).every((g) => g === 0)); suite(S); vus.add(S.x.o.join());
+  const s = S.x.sujet, autres = S.ordre.filter((i) => i !== s); ok('pref : 3e question sur quelqu\'un, compte double', !!s && S.x.mise === 2 && T.vue(S).x.sujet === s);
+  tous(S, (id) => (id === s || id === autres[0] ? 0 : 1)); ok('pref : seul le bon devineur marque, pas la personne', S.x.gains[autres[0]] === 2 && S.x.gains[autres[1]] === 0 && S.x.gains[s] === 0); suite(S); ok('pref : retour à 1 point et à la table', S.x.mise === 1 && !S.x.sujet);
+  sujets.push(s); for (let i = 0; i < 30 && S.phase === 'jeu'; i++) { if (T.doit(S)) { vus.add(S.x.o.join()); if (S.x.sujet) sujets.push(S.x.sujet); tous(S, () => 0); if (S.x.sujet) ok('pref : la personne marque si la moitié trouve', S.x.gains[S.x.sujet] === 1); } else suite(S); }
+  ok('pref : 10 questions, 3 personnes différentes', S.phase === 'fin' && vus.size === 10 && new Set(sujets).size === 3 && sujets.length === 3); }
+{ const S = partie(4); T.lancer(S, 'pref'); suite(S); ok('pref : personne n\'a voté', S.x.haut === -1); for (let i = 0; i < 3; i++) suite(S); const s = S.x.sujet, r = S.r;
+  T.coup(S, S.ordre.find((i) => i !== s), { r, a: 0 }); suite(S); ok('pref : la personne n\'a pas répondu, aucun point', !!s && S.x.e === 'b' && S.x.haut === -1 && Object.values(S.x.gains).every((g) => g === 0)); }
+{ const S = partie(4); T.lancer(S, 'pref'); for (let i = 0; i < 4; i++) suite(S); const s = S.x.sujet, r = S.r; T.coup(S, S.ordre.find((i) => i !== s), { r, a: 0 }); delete S._l[s]; T.synchro(S, S._l);
+  ok('pref : la personne part, on revote comme la table', S.phase === 'jeu' && S.x.e === 'q' && !S.x.sujet && S.r > r && !Object.keys(S.x.rep).length); }
+{ const Q = App.QUESTIONS, l = [].concat(...Object.keys(Q).filter((k) => /^pref/.test(k)).map((k) => Q[k])); console.log(l.length + ' dilemmes');
+  ok('pref : deux choix, sans doublon', l.length >= 150 && new Set(l).size === l.length && l.every((t) => [2, 3].includes(t.split('|').length) && t.split('|').every(Boolean) && t.split('|').slice(-2).every((c) => c.length <= 48)));
+  l.forEach((t) => ok('pref : ni « tu » ni « ton » : ' + t, !/(^|[ |'])(tu|ton|ta|tes|toi)(?![a-zà-ÿ])/i.test(t))); }
 // Petit bac
 { const S = partie(3), J = App.JEUX.bac; T.lancer(S, 'bac'); const l = S.x.l, m = (t) => [l + t, l + t, 'zzz', ''];
   ok('bac : 4 catégories', new Set(S.x.cats).size === 4); ok('bac : réponse mal formée', !T.coup(S, 'j0', { r: S.r, a: ['x'] }) && !T.coup(S, 'j0', { r: S.r, a: 'x' }));
@@ -109,8 +164,8 @@ ok('barème', [5, 6, 12, 13, 20, 21].map((e) => App.JEUX.onde.points(e)).join() 
 // Réveillon + Famille : ni les questions du mode ni celles de l'occasion ne cachent les autres
 ['qui', 'debat', 'connais', 'onde'].forEach((k) => {
   const Q = App.QUESTIONS, K = k[0].toUpperCase() + k.slice(1), n = { p: 0, o: 0 }, occ = new Set([].concat(Q[k + 'Reveillon'] || [], Q[k + 'Fetes'] || [], ...['reveillon', 'fetes'].map((t) => Q.paquets[t][k] || []))), perso = new Set(Q['perso' + K].famille);
-  for (let i = 0; i < 60; i++) { const S = partie(3); S.reglages.themesQ = ['famille', 'fetes', 'reveillon']; for (let j = 0; j < 8; j++) { const q = T.piocherSoir(S, k, ['générale']); if (perso.has(q)) n.p++; else if (occ.has(q)) n.o++; } }
-  ok('réveillon + famille, mélange : ' + k + ' ' + JSON.stringify(n), n.p + n.o === 480 && n.p > 160 && n.o > 160);
+  for (let i = 0; i < 60; i++) { const S = partie(3); S.reglages.themesQ = ['famille']; T.jour = () => new Date(2026, 11, 31); for (let j = 0; j < 8; j++) { const q = T.piocherSoir(S, k, ['générale']); if (perso.has(q)) n.p++; else if (occ.has(q)) n.o++; } }
+  ok('réveillon + famille, mélange : ' + k + ' ' + JSON.stringify(n), n.p + n.o === 480 && n.p > 160 && n.o > 160); T.jour = HORS;
   const S = partie(3); S.reglages.themesQ = ['famille']; S.maison = [{ j: k, q: 'maison ?' }]; const l = []; for (let j = 0; j < 40; j++) l.push(T.piocherSoir(S, k, ['générale'])); if (k === 'qui' || k === 'debat') ok('questions maison : elles sortent vite : ' + k, l.some((q) => q.startsWith('maison')));
 });
 // Assez de stock pour enchaîner les parties

@@ -15,7 +15,7 @@ App.db = {
     d.nom = typeof d.nom === 'string' ? d.nom : '';                 // prénom proposé d'office
     d.reglages = d.reglages && typeof d.reglages === 'object' ? d.reglages : {}; // réglages de partie préférés
     d.famille = mots(d.famille);                                      // mots de la famille : restent sur ce téléphone
-    d.joues = mots(d.joues).slice(-200);                              // mots déjà joués, pour ne pas les revoir
+    d.joues = mots(d.joues).slice(-500);                              // mots déjà joués, pour ne pas les revoir
     d.maison = (Array.isArray(d.maison) ? d.maison : []).filter((m) => m && typeof m.q === 'string' && (m.j === 'qui' || m.j === 'debat')); // questions écrites ici
     d.posees = d.posees && typeof d.posees === 'object' && !Array.isArray(d.posees) ? d.posees : {}; // questions déjà posées (traces), pour ne pas les revoir
     d.aide = d.aide && typeof d.aide === 'object' && !Array.isArray(d.aide) ? Object.assign({}, d.aide) : {}; // aide de départ et rappels déjà vus (voir ecrans/aide.js)

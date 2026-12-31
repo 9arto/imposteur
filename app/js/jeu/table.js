@@ -7,7 +7,7 @@
 window.App = window.App || {};
 App.table = {
   MODES: ['vote', 'moi', 'hasard', 'programme'],
-  ORDRE: ['qui', 'imposteur', 'onde', 'dessin', 'mimes', 'connais', 'meme', 'bac', 'debat'], // ordre du programme de soirée
+  ORDRE: ['qui', 'imposteur', 'onde', 'dessin', 'mimes', 'connais', 'meme', 'pref', 'bac', 'debat'], // ordre du programme de soirée
   PROG: 5, // qui choisit le jeu
   MIN: 2,
 
@@ -100,21 +100,29 @@ App.table = {
   },
   /* Trois sources sortent d'abord : les questions personnelles du mode (couple, amis, famille), celles de l'occasion (réveillon, été…), les questions maison.
      On tire la source au hasard, à chances égales, pour qu'aucune ne cache les autres ; ensuite viennent les habituelles. */
-  OCCASIONS: ['fetes', 'reveillon', 'ete', 'halloween', 'anniversaire'],
+  /* Trois ambiances seulement : les anciens thèmes sont rangés dedans, et ceux d'une saison sortent d'eux-mêmes à leur date (jamais en Couple seul). */
+  CONTENU: { famille: ['famille', 'souvenirs', 'anniversaire'], amis: ['amis', 'boulot', 'souvenirs', 'anniversaire'], couple: ['couple'] },
+  SAISONS: { fetes: [1201, 106], reveillon: [1228, 101], ete: [601, 915], halloween: [1015, 1102] }, // du mois-jour au mois-jour compris
+  jour() { return new Date(); },
+  saison() { const d = this.jour(), n = (d.getMonth() + 1) * 100 + d.getDate(); return Object.keys(this.SAISONS).filter((k) => { const [a, b] = this.SAISONS[k]; return a <= b ? n >= a && n <= b : n >= a || n <= b; }); },
+  themes(S) { return S.reglages.themesQ || ['famille']; },
+  saisonDe(S) { return this.themes(S).some((t) => t !== 'couple') ? this.saison() : []; },
+  toujours(S) { return [...new Set([].concat(...this.themes(S).map((t) => this.CONTENU[t] || [])))]; },
+  contenu(S) { return this.toujours(S).concat(this.saisonDe(S)); },
   piocherSoir(S, cle, liste) {
-    const Q = App.QUESTIONS, th = S.reglages.themesQ || ['famille'], perso = Q['perso' + cle[0].toUpperCase() + cle.slice(1)] || {}, vues = new Set((S.faites || {})[cle] || []);
-    const occ = (t) => (this.OCCASIONS.indexOf(t) >= 0 && Q.paquets[t] && Q.paquets[t][cle]) || [];
+    const Q = App.QUESTIONS, th = this.themes(S), perso = Q['perso' + cle[0].toUpperCase() + cle.slice(1)] || {}, vues = new Set((S.faites || {})[cle] || []);
+    const de = (t) => Q[cle + t[0].toUpperCase() + t.slice(1)] || [], saison = this.saisonDe(S);
     const sources = [
       [].concat(...th.map((t) => perso[t] || [])),
-      [].concat(...th.map((t) => (Q[cle + t[0].toUpperCase() + t.slice(1)] || []).concat(occ(t)))),
+      [].concat(...th.map(de), ...saison.map((t) => de(t).concat(((Q.paquets || {})[t] || {})[cle] || []))),
       (S.maison || []).filter((m) => m.j === cle).map((m) => (cle === 'debat' ? m.q + '|Pour|Contre' : m.q))
     ].map((l) => l.filter((t) => !vues.has(this.trace(t)))).filter((l) => l.length);
-    return this.piocher(S, cle, sources.length ? App.moteur.tirer(sources) : liste);
+    return this.piocher(S, cle, sources.length ? App.moteur.tirer(sources) : [...new Set(liste.concat(...this.toujours(S).map(de)))]);
   },
   /* Les questions des thèmes choisis, plus celles écrites par la famille. */
   paquet(S, jeu) {
     const P = App.QUESTIONS.paquets, maison = (S.maison || []).filter((m) => m.j === jeu).map((m) => (jeu === 'debat' ? m.q + '|Pour|Contre' : m.q));
-    return [].concat(...(S.reglages.themesQ || ['famille']).map((th) => P[th][jeu]), maison);
+    return [].concat(...this.contenu(S).map((th) => P[th][jeu]), maison);
   },
   amis(S, cle) { const th = S.reglages.themesQ || []; return th.indexOf('amis') >= 0 || th.indexOf('couple') >= 0 ? App.QUESTIONS[cle].concat(App.QUESTIONS[cle + 'Amis']) : App.QUESTIONS[cle]; },
   doit(S) { return S.phase === 'choix' ? App.moteur.dedans(S) : this.jeu(S) ? this.jeu(S).doit(S) : null; },

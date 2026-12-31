@@ -11,6 +11,7 @@ App.moteur = {
   MODES: ['sait', 'proche', 'hasard'], // ce que reçoit l'imposteur : rien, un mot proche, un mot au hasard (textes : App.IMPOSTEUR)
   CHOIX: 12, // mots proposés à l'imposteur démasqué
   COMPLICE: [6, 9], // joueurs minimum pour un complice : avec 1 imposteur, avec 2
+  JOUES: 500, // mots d'Imposteur retenus d'une soirée à l'autre, pour ne pas les revoir
   DEFIS: 24, // nombre de petits défis (textes : App.DEFIS)
   REGLAGES: { modes: ['sait'], nb: 1, manches: 5, tours: 2, debat: 0, themes: null, famille: true, forme: 'surprise', defis: true, appui: false, complice: false, choisit: 'vote', themesQ: ['famille'], prenoms: true, niveau: 2, ambiances: null }, // debat = minutes de discussion (0 = sans minuteur) ; surprise = une façon de jouer différente à chaque manche
 
@@ -27,13 +28,19 @@ App.moteur = {
 
   nouvelle(reglages, famille, joues, soiree) {
     return { v: 1, rev: 1, phase: 'salon', manche: 0, r: 0, reglages: this.reglages(reglages), famille: this.famille(famille), joueurs: [],
-      ordre: [], imp: [], mot: '', autre: '', theme: '', forme: '', sac: [], mode: '', sacMode: [], defi: null, sacDefis: [], choix: [], vus: [], t: 0, vote: 0, sieges: 0, candidats: [], votes: [{}, {}], surs: {}, complice: '', elus: [], devine: {}, gains: {}, annule: '', joues: (joues || []).slice(-200), soiree: soiree || null };
+      ordre: [], imp: [], mot: '', autre: '', theme: '', forme: '', sac: [], mode: '', sacMode: [], defi: null, sacDefis: [], choix: [], vus: [], t: 0, vote: 0, sieges: 0, candidats: [], votes: [{}, {}], surs: {}, complice: '', elus: [], devine: {}, gains: {}, annule: '', joues: (joues || []).slice(-this.JOUES), soiree: soiree || null };
   },
   /* Modes d'imposteur choisis (un ou plusieurs), dans l'ordre de MODES. Avant la 0.6.1 : un seul « mode », ou « surprise » pour tous. */
   /* Thèmes d'un groupe : famille (de 7 à 90 ans), amis (les trentenaires), tous. */
   themesDe(g) { return App.MOTS.filter((t) => g === 'tous' || (g === 'amis' ? !!t.pour : t.pour !== 'amis')).map((t) => t.id); },
   /* Groupe correspondant à la sélection ('' si elle est faite à la main). */
   groupe(themes) { return themes ? ['amis', 'tous'].find((g) => this.themesDe(g).join() === themes.join()) || '' : 'famille'; },
+  /* Thèmes joués ce soir : ceux du mode, sans ceux d'une saison hors de sa date (App.table.SAISONS). Choisis un par un : tels quels. */
+  SAISON: { noel: 'fetes', reveillon: 'reveillon', ete: 'ete', halloween: 'halloween' },
+  themesDuSoir(r) {
+    const l = r.themes || this.themesDe('famille'); if (!App.table || !this.groupe(r.themes)) return l;
+    const s = App.table.saison(); return l.filter((id) => !this.SAISON[id] || s.indexOf(this.SAISON[id]) >= 0);
+  },
   aUnComplice(S, n) { return !!S.reglages.complice && n >= this.COMPLICE[this.nbImposteurs(S, n) - 1]; },
   lireModes(r, sinon) {
     const l = Array.isArray(r.modes) ? this.MODES.filter((m) => r.modes.indexOf(m) >= 0) : r.mode === 'surprise' ? this.MODES.slice() : this.MODES.filter((m) => m === r.mode);
@@ -41,7 +48,7 @@ App.moteur = {
   },
   /* Réglages venus de la mémoire du téléphone : on ne garde que des valeurs permises. */
   reglages(r) {
-    r = r && typeof r === 'object' ? r : {};
+    r = this.unSeul(this.ancienne(r && typeof r === 'object' ? r : {}));
     const d = this.REGLAGES, un = (v, permis, sinon) => (permis.indexOf(v) >= 0 ? v : sinon);
     const connus = App.MOTS.map((t) => t.id);
     const th = Array.isArray(r.themes) ? connus.filter((id) => r.themes.indexOf(id) >= 0) : null;
@@ -51,14 +58,26 @@ App.moteur = {
       ambiances: Array.isArray(r.ambiances) ? this.AMBIANCES.filter((a) => r.ambiances.indexOf(a) >= 0) : null };
   },
   /* Ambiance de soirée : règle d'un coup les mots d'Imposteur et les thèmes des autres jeux. Rien de plus n'est gardé. */
-  AMBIANCES: ['reveillon', 'famille', 'amis', 'couple', 'ete', 'halloween', 'anniversaire'],
+  AMBIANCES: ['famille', 'amis', 'couple'],
   ambiance(a) {
-    if (a === 'reveillon') return { themes: ['noel', 'reveillon'], themesQ: ['reveillon', 'fetes'] };
-    if (a === 'ete' || a === 'halloween' || a === 'anniversaire') return { themes: [a], themesQ: [a] };
-    if (a === 'amis') return { themes: this.themesDe('amis'), themesQ: ['amis', 'boulot', 'souvenirs'] };
+    if (a === 'amis') return { themes: this.themesDe('amis'), themesQ: ['amis'] };
     if (a === 'couple') return { themes: this.themesDe('tous'), themesQ: ['couple'] };
     return { themes: null, themesQ: ['famille'] };
   },
+  /* Avant la 0.19 : sept ambiances. Un réglage gardé avec Réveillon, Été… passe aux trois d'aujourd'hui ; des mots choisis à la main ne bougent pas. */
+  ancienne(r) {
+    const mots = { reveillon: ['noel', 'reveillon'], ete: ['ete'], halloween: ['halloween'], anniversaire: ['anniversaire'] }, l = Array.isArray(r.ambiances) ? r.ambiances : [];
+    if (!l.some((a) => mots[a]) || !Array.isArray(r.themes)) return r;
+    const avant = [].concat(...l.map((a) => mots[a] || (this.AMBIANCES.indexOf(a) >= 0 ? this.ambiance(a).themes || this.themesDe('famille') : [])));
+    return App.MOTS.every((t) => (avant.indexOf(t.id) >= 0) === (r.themes.indexOf(t.id) >= 0)) ? Object.assign({}, r, this.ambiances(l)) : r;
+  },
+  /* Un seul mode à la fois : un réglage gardé avec plusieurs passe à Amis s'il y était, sinon à Famille. Des mots choisis à la main ne bougent pas. */
+  unSeul(r) {
+    const q = this.themesQ(r.themesQ); if (q.length < 2) return r;
+    const m = [q.indexOf('amis') >= 0 ? 'amis' : 'famille'], l = Array.isArray(r.ambiances) ? r.ambiances : [], ids = (t) => (Array.isArray(t) ? t : this.themesDe('famille')).slice().sort().join();
+    return ids(r.themes) === ids(this.ambiances(l).themes) ? Object.assign({}, r, this.ambiances(m)) : Object.assign({}, r, { themesQ: m, ambiances: null });
+  },
+  modeDe(r) { return this.themesQ(r.themesQ)[0]; },
   /* Plusieurs ambiances à la fois : leurs mots et leurs thèmes s'additionnent. Aucune : « En famille ». */
   ambiances(l) {
     const a = this.AMBIANCES.filter((x) => l.indexOf(x) >= 0).map((x) => this.ambiance(x));
@@ -74,7 +93,7 @@ App.moteur = {
     const une = this.AMBIANCES.find((a) => cle(this.ambiance(a)) === ici);
     return une ? [une] : null;
   },
-  THEMES_Q: ['reveillon', 'famille', 'amis', 'couple', 'boulot', 'souvenirs', 'fetes', 'ete', 'halloween', 'anniversaire'], // thèmes des questions et des débats
+  THEMES_Q: ['famille', 'amis', 'couple'], // thèmes des questions et des débats ; ce que chacun contient : table.CONTENU
   themesQ(l) { const r = this.THEMES_Q.filter((t) => Array.isArray(l) && l.indexOf(t) >= 0); return r.length ? r : ['famille']; },
   /* Questions écrites par la famille : { j: 'qui' ou 'debat', q }. 60 au plus, 140 signes, sans doublon. */
   maison(l) {
@@ -196,21 +215,22 @@ App.moteur = {
   mode(S) { const l = this.lireModes(S.reglages); return l.indexOf(S.mode) >= 0 ? S.mode : l[0]; },
   /* Choisit un thème, puis un mot pas encore joué. */
   piocher(S) {
-    const choisi = (t) => (S.reglages.themes ? S.reglages.themes.indexOf(t.id) >= 0 : t.pour !== 'amis');
+    const soir = this.themesDuSoir(S.reglages), choisi = (t) => soir.indexOf(t.id) >= 0;
     const themes = App.MOTS.filter(choisi).map((t) => ({ nom: t.nom, pour: t.pour, paires: t.paires.map((p) => p.split('|')) }));
     if (this.famillePrete(S)) themes.push({ nom: 'La famille', famille: true, paires: S.famille.map((m) => [m]) });
     const neuves = (t) => t.paires.filter((p) => !p.some((m) => S.joues.indexOf(m) >= 0));
     let restants = themes.filter((t) => neuves(t).length);
-    if (!restants.length) { S.joues = []; restants = themes; } // tout a été joué : on recommence
+    if (!restants.length) { const ici = new Set([].concat(...themes.map((t) => [].concat(...t.paires)))); S.joues = S.joues.filter((m) => !ici.has(m)); restants = themes; } // tout a été joué : on recommence ces thèmes-là, sans oublier ceux des autres modes
     const t = this.tirer(restants), paire = this.tirer(neuves(t)), i = Math.floor(this.hasard() * paire.length);
     S.theme = t.nom; S.mot = paire[i];
     S.autre = t.famille ? this.tirer(S.famille.filter((m) => m !== S.mot)) : paire[1 - i];
     S.themeAutre = S.theme; const voisin = S.autre;
     if (this.mode(S) === 'hasard') { // un mot sans rapport : un autre thème choisi, sinon un thème du même public
       const autres = App.MOTS.filter((x) => x.nom !== t.nom), permis = autres.filter(choisi);
-      const loin = this.tirer(permis.length ? permis : autres.filter((x) => (t.pour === 'amis' ? !!x.pour : x.pour !== 'amis'))); S.themeAutre = loin.nom; S.autre = this.tirer(this.tirer(loin.paires).split('|'));
+      const loin = this.tirer(permis.length ? permis : autres.filter((x) => (t.pour === 'amis' ? !!x.pour : x.pour !== 'amis'))); S.themeAutre = loin.nom;
+      const mots = loin.paires.join('|').split('|'), frais = mots.filter((m) => S.joues.indexOf(m) < 0); S.autre = this.tirer(frais.length ? frais : mots);
     }
-    S.joues = S.joues.concat([S.mot]).slice(-200);
+    S.joues = S.joues.concat([S.mot], S.themeAutre !== S.theme ? [S.autre] : []).slice(-this.JOUES); // le mot sans rapport a été vu aussi
     // Dernière chance : le mot voisin d'abord (le meilleur piège), puis des mots pas encore joués (un mot déjà vu serait vite éliminé).
     // En « mot proche », l'imposteur a eu ce voisin sur sa carte : il l'écarterait tout de suite, donc on ne le propose pas.
     const pieges = this.mode(S) === 'proche' ? [] : [voisin], leurres = this.melanger([].concat(...t.paires).filter((m) => m !== S.mot && m !== voisin && m !== S.autre)), vu = (m) => S.joues.indexOf(m) >= 0;

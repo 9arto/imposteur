@@ -9,6 +9,8 @@ App.FICHES = {
     regles: ['Une question s\'affiche : « Qui de nous finirait la bûche en cachette ? »', 'Chacun désigne quelqu\'un en secret. On peut se désigner soi-même.', 'La personne la plus désignée est dévoilée. 1 point pour tous ceux qui l\'ont choisie. Si personne n\'a deux voix, aucun point.'], plus: '8 questions, de 3 à 12 joueurs.' },
   debat: { nom: 'Le Débat', court: 'Choisis ton camp, puis convaincs.', debut: 'Fais changer les autres d\'avis : ton camp marque s\'il grossit.',
     regles: ['Une question s\'affiche. Chacun choisit son camp en secret.', 'On découvre les camps. Débattez à voix haute : chacun défend le sien.', 'On revote. Si un camp a gagné du monde, chacun de ses membres marque 1 point.'], plus: '6 débats, de 3 à 12 joueurs.' },
+  pref: { nom: 'Tu préfères ?', court: 'Vote comme la majorité.', debut: 'Vote comme la majorité : 1 point si tu es dans le camp le plus nombreux.',
+    regles: ['Deux choix s\'affichent. Vote en secret pour celui que la majorité va prendre.', 'On découvre les pourcentages. 1 point pour chaque personne du camp le plus nombreux.', 'Égalité : aucun point, et la question suivante vaut double.', 'De temps en temps : « Que voterait Max ? ». Max répond pour de vrai, les autres devinent. Max marque aussi si la moitié des autres au moins a trouvé.'], plus: '10 questions, de 3 à 12 joueurs.' },
   onde: { nom: 'Même longueur d\'onde', court: 'Un indice, un curseur.', debut: 'Plus le curseur est près de la cible, plus ça rapporte : 4, 3 ou 2 points.',
     regles: ['Une personne voit une cible cachée entre deux contraires, par exemple entre « Froid » et « Chaud ».', 'Elle donne un seul indice à voix haute. Pour une cible presque tout à droite : « un volcan ».', 'Les autres placent leur curseur. Tout près de la cible : 4 points, puis 3, puis 2.', 'La personne qui a donné l\'indice marque la moyenne des autres.'], plus: 'De 2 à 12 joueurs. À deux, vous jouez ensemble : 6 manches, 24 points à atteindre.' },
   connais: { nom: 'Tu me connais ?', court: 'Devine ce que l\'autre répond.', debut: 'L\'un répond pour de vrai, l\'autre devine. Puis on échange.',
@@ -42,7 +44,7 @@ App.piedFin = function (p) {
   if (!P.hote) return '<p class="doux centre">' + App.ui.esc(App.vraiNom(P.hoteId())) + ' lance la suite.</p>';
   return App.boutonJeu(p, true) + '<div class="deux" data-k="fin2">' + App.B('jeux.rejouer', 'Rejouer', { a: p.jeu, k: 're' }) + App.B('jeux.salon', 'Salon', { k: 'sal', l: 'Retour au salon' }) + '</div>';
 };
-App.ICONE_JEU = { imposteur: 'venetian-mask', qui: 'users', debat: 'flag', onde: 'waves', connais: 'heart', meme: 'equal', dessin: 'pencil', mimes: 'hand', bac: 'type' };
+App.ICONE_JEU = { imposteur: 'venetian-mask', qui: 'users', debat: 'flag', pref: 'scale', onde: 'waves', connais: 'heart', meme: 'equal', dessin: 'pencil', mimes: 'hand', bac: 'type' };
 App.badge = (k, c) => (App.ICONE_JEU[k] ? '<i class="badge j-' + k + (c ? ' ' + c : '') + '" aria-hidden="true">' + App.icon(App.ICONE_JEU[k]) + '</i>' : '');
 App.ligneJeu = (k) => App.badge(k) + '<span><b>' + App.nomJeu(k) + '</b><small>' + App.FICHES[k].court + '</small></span>';
 App.fenetres.jeux = function () {
@@ -58,7 +60,7 @@ App.actions['jeux.lancer'] = (k) => { App.fermer(); App.partie.commander((m, S) 
 App.actions['jeux.rejouer'] = (k) => { App.fermer(); App.partie.commander((m, S) => App.table.lancer(S, k)); }; // part tout de suite
 App.actions['jeux.salon'] = () => App.partie.commander((m, S) => App.table.libre(S) && App.table.salon(S));
 App.actions['jeux.regles'] = (k) => App.ouvrir('regles', k);
-App.actions['jeux.repondre'] = (r) => { const a = App.sel.l[0]; if (a !== undefined && +r === App.partie.pub.r) App.partie.jouer({ a: ['connais', 'debat'].indexOf(App.partie.pub.jeu) >= 0 ? +a : a }); };
+App.actions['jeux.repondre'] = (r) => { const a = App.sel.l[0]; if (a !== undefined && +r === App.partie.pub.r) App.partie.jouer({ a: ['connais', 'debat', 'pref'].indexOf(App.partie.pub.jeu) >= 0 ? +a : a }); };
 
 /* Ma réponse à cette question est-elle partie ? */
 App.repondu = (p) => p.ont.indexOf(App.partie.moi()) >= 0 || App.partie.mien.a !== undefined;
@@ -218,6 +220,26 @@ App.JEU = {
     if (App.repondu(p)) return { id: id + 'a', corps: q + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre') };
     App.nbChoix = 1; const l = ['0', '1'], s = App.selection(id, l);
     return { id, son: 'cartes', corps: '<div class="titre"><p class="doux">' + (x.e === 'r' ? 'Après le débat, ton camp ?' : 'Choisis ton camp') + '</p>' + q + '</div>' + App.dejaOnt(p) + App.rappelJeu(p) + App.listeChoix(l, s, (i) => x.o[+i]), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '') };
+  },
+
+  pref(p, x, id) {
+    const moi = App.partie.moi(), e = App.ui.esc, nom = x.sujet ? App.vraiNom(x.sujet) : '', aMoi = x.sujet === moi, o = (k) => App.fin(x.o[k] || '');
+    const double = x.mise > 1 ? '<p class="centre"><b class="double">Compte double</b></p>' : '';
+    if (x.e === 'b') {
+      const l = [0, 1].map((k) => p.ordre.filter((i) => i !== x.sujet && x.camps[i] === k)), n = l[0].length + l[1].length, a = n ? Math.round(100 * l[0].length / n) : 0, pc = [a, n ? 100 - a : 0], g = x.gains[moi];
+      const titre = x.sujet ? (x.haut < 0 ? e(nom) + ' n\'a pas répondu' : (aMoi ? 'Tu as choisi' : e(nom) + ' a choisi') + ' : ' + o(x.haut)) : x.haut < 0 ? (n ? 'Égalité !' : 'Personne n\'a voté') : pc[x.haut] === 100 ? 'Tous d\'accord !' : 'La majorité a parlé';
+      const bilan = g ? '+' + g + (g > 1 ? ' points' : ' point') + ' pour toi.' : x.haut < 0 ? 'Aucun point.' + (x.sujet || x.n >= x.tot ? '' : ' La prochaine compte double.') : g === 0 ? 'Pas de point pour toi cette fois.' : '';
+      return {
+        id, son: 'revele', corps: '<div class="titre"><p class="doux">' + (x.q ? App.fin(x.q) : x.sujet ? 'Ce que la table a deviné' : 'Tu préfères…') + '</p><h1>' + titre + '</h1></div>'
+          + (n ? '<svg class="partage" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="' + pc[0] + ' % contre ' + pc[1] + ' %"><rect class="cote1" width="100" height="10"/><rect class="cote0" width="' + pc[0] + '" height="10"/></svg>' : '')
+          + '<div class="paire pref">' + [0, 1].map((k) => '<div class="mot cote' + k + (x.haut === k ? ' gagne' : '') + '"><strong>' + pc[k] + ' %</strong><b>' + o(k) + '</b><p>' + (l[k].length ? e(App.liste(l[k].map(App.vraiNom))) : 'Personne') + '</p></div>').join('') + '</div>'
+          + '<p class="centre doux">' + bilan + '</p>', pied: App.suivantJeu(p, 'Voir le classement')
+      };
+    }
+    const q = '<div class="titre"><p class="doux">' + (!x.sujet ? 'Vote comme la majorité' : aMoi ? 'Réponds pour de vrai, les autres devinent' : 'Vote comme ' + e(nom)) + '</p><h1>' + (x.q ? App.fin(x.q) : !x.sujet ? 'Tu préfères…' : aMoi ? 'Et toi, tu préfères…' : 'Que voterait ' + e(nom) + ' ?') + '</h1>' + double + '</div>';
+    if (App.repondu(p)) return { id: id + 'a', corps: q + App.quiARepondu(p.doit, App.resteA(p)) + App.attente(App.resteA(p)), pied: App.forcer('Compter sans attendre') };
+    App.nbChoix = 1; const l = ['0', '1'], s = App.selection(id, l);
+    return { id, son: 'cartes', c: aMoi ? 'a-toi' : '', corps: q + App.dejaOnt(p) + App.rappelJeu(p) + App.listeChoix(l, s, (i) => x.o[+i]), pied: App.B('jeux.repondre', 'Valider', { c: 'btn-primary', a: p.r, x: !s.length, k: 'ok' }) + (p.ont.length ? App.forcer('Compter sans attendre') : '') };
   },
 
   onde(p, x, id) {

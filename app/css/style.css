@@ -233,7 +233,7 @@ input.code::placeholder { letter-spacing: normal; text-transform: none; }
 
 /* Jeux de Ramdam (ecrans/jeux.js) */
 .jeux small { display: block; color: var(--text-2); font-size: 15px; font-weight: 400; line-height: 1.3; }
-.jeux .choisir { min-height: 64px; border-radius: var(--radius); text-align: left; } .jeux .choisir[aria-pressed=true] small { color: var(--vert-2); }
+.jeux .choisir { min-height: 64px; border-radius: var(--radius); text-align: left; } .jeux .choisir:first-child:nth-last-child(n+8), .jeux .choisir:first-child:nth-last-child(n+8) ~ .choisir { min-height: 58px; padding-top: 5px; padding-bottom: 5px; } .jeux .choisir[aria-pressed=true] small { color: var(--vert-2); }
 .jeux .ligne { min-height: 60px; text-align: left; } .jeux .ligne span { flex: 1; min-width: 0; }
 .choisit { text-align: center; }
 .grand-score { font-size: 48px; color: var(--vert-txt); overflow-wrap: anywhere; }
@@ -334,3 +334,15 @@ canvas.feuille { width: min(100%, calc(100dvh - 380px)); touch-action: none; -we
 /* Quelqu'un a déjà répondu */
 .dejaont { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 0; color: var(--vert-txt); font-weight: 600; font-size: 0.95rem; }
 .dejaont svg { width: 18px; height: 18px; flex: none; }
+/* Tu préfères ? : la barre se partage entre les deux camps, puis les deux cartes. */
+.j-pref { --jeu: #3F5F9E; }
+.partage { display: block; width: 100%; height: 22px; border-radius: 11px; }
+.partage .cote0 { fill: var(--vert); transform-origin: left; animation: partager .9s var(--ease) backwards; } .partage .cote1 { fill: var(--rouge); }
+@keyframes partager { from { transform: scaleX(0); } }
+.pref .mot strong { display: block; font-size: 34px; line-height: 1.1; } .pref .mot b { display: block; margin: 4px 0 6px; font-size: 16px; line-height: 1.2; } .pref .mot p { margin: 0; font-size: 15px; line-height: 1.25; }
+.pref .cote1 { background: var(--rouge); color: var(--rouge-ink); }
+.pref .gagne { box-shadow: 0 0 0 2px var(--text); }
+.double { display: inline-block; padding: 3px 12px; border-radius: 999px; background: var(--vert); color: var(--vert-ink); font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .partage .cote0 { animation: none; } }
+/* Plus de 8 joueurs : les points restent à l'écran, un nom très long passe à la ligne. */
+.gains.nombreux { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; } .gains.nombreux li { font-size: 15px; } .gains.nombreux li span { white-space: normal; overflow-wrap: anywhere; }

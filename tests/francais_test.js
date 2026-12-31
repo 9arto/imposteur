@@ -1,6 +1,6 @@
 // Français à l'écran : on ne sait pas si la personne nommée ({n}, {m}) ou tutoyée est une femme ou un homme.
 // Aucune question à prénom ne doit donc s'accorder au masculin, ni contenir de tournure déjà repérée comme fautive.
-const App = require('./load.js')(['js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/questions_lot1.js', 'js/jeu/questions_tu.js']);
+const App = require('./load.js')(['js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/questions_lot1.js', 'js/jeu/questions_pref.js', 'js/jeu/questions_tu.js']);
 const textes = new Set();
 const ramasser = (v) => { if (typeof v === 'string') { if (/\{[nm]\}/.test(v)) textes.add(v); } else if (v && typeof v === 'object') Object.values(v).forEach(ramasser); };
 ramasser(App.QUESTIONS);

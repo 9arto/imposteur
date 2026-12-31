@@ -1,6 +1,6 @@
 // « Tu me connais ? » : chaque question, vue par les deux joueurs, sans trou ({n}, {m}) ni apostrophe protégée deux fois.
 const assert = require('assert');
-const App = require('./load.js')(['js/ui.js', 'js/ecrans/formes.js', 'js/ecrans/jeux.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/questions_lot1.js', 'js/jeu/questions_tu.js']);
+const App = require('./load.js')(['js/ui.js', 'js/ecrans/formes.js', 'js/ecrans/jeux.js', 'js/jeu/questions.js', 'js/jeu/questions_plus.js', 'js/jeu/questions_perso.js', 'js/jeu/questions_encore.js', 'js/jeu/questions_lot1.js', 'js/jeu/questions_pref.js', 'js/jeu/questions_tu.js']);
 const Q = App.QUESTIONS, lignes = new Set();
 const ramasser = (v, cle) => { if (Array.isArray(v)) { if (/connais/i.test(cle)) v.forEach((l) => lignes.add(l)); } else if (v && typeof v === 'object') Object.entries(v).forEach(([k, w]) => ramasser(w, cle + '.' + k)); };
 ramasser(Q, '');
